@@ -1151,3 +1151,17 @@ notify pgrst, 'reload schema';
 alter table public.materials add column if not exists urls text[] not null default '{}';
 update public.materials set urls = array[url] where cardinality(urls) = 0 and url is not null and url <> '';
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- Особиста бібліотека сенсея (розминка тощо): бачить і змінює ТІЛЬКИ тренер
+create table if not exists public.coach_library (
+  key         text primary key,
+  data        jsonb not null,
+  updated_at  timestamptz not null default now()
+);
+alter table public.coach_library enable row level security;
+drop policy if exists coach_all on public.coach_library;
+create policy coach_all on public.coach_library for all to authenticated using (public.is_coach()) with check (public.is_coach());
+revoke all on public.coach_library from anon;
+grant select, insert, update, delete on public.coach_library to authenticated;
+notify pgrst, 'reload schema';
