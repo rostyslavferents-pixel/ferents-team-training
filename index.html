@@ -888,6 +888,14 @@
     .rv-card { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px #0000000d; margin-bottom: 12px; }
     .rv-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; background: #111; cursor: pointer; }
     .rv-thumb img, .rv-thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+    .rv-media { position: relative; }
+    .rv-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .rv-strip::-webkit-scrollbar { display: none; }
+    .rv-strip > .rv-thumb { flex: 0 0 100%; scroll-snap-align: start; }
+    .rv-count { position: absolute; right: 10px; top: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: #000000a6; color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
+    .rv-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 0; }
+    .rv-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .2s, width .2s; }
+    .rv-dots i.on { width: 16px; border-radius: 3px; background: var(--gold); }
     .rv-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; border-radius: 50%; background: #ffffffe6; color: #111; display: grid; place-items: center; box-shadow: 0 4px 16px #0004; }
     .rv-play .ic-svg { width: 26px; height: 26px; margin-left: 3px; }
     .rv-body { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; }
@@ -1179,7 +1187,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.76';
+  const APP_VERSION = 'v3.77';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -4283,6 +4291,8 @@ notify pgrst, 'reload schema';`;
     const m = String(url || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
     return m ? m[1] : null;
   }
+  // Усі посилання на відео вправи (нове поле urls; старі записи мають лише url)
+  const rvUrls = v => { const a = Array.isArray(v && v.urls) ? v.urls.filter(Boolean) : []; return a.length ? a : (v && v.url ? [v.url] : []); };
   async function recoveryView() {
     const coach = isCoach();
     setActions('');
@@ -4298,9 +4308,13 @@ notify pgrst, 'reload schema';`;
       q(db.from('recovery_plans').select('*')),
     ]);
     const planOf = z => (plans.find(p => p.zone === z) || {}).text || '';
-    const card = (v, i) => { const id = ytId(v.url);
+    const thumb = (id, title) => `<button type="button" class="rv-thumb" data-yt="${esc(id)}" aria-label="Дивитися: ${esc(title)}"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><span class="rv-play">${icon('play')}</span></button>`;
+    const card = (v, i) => { const ids = rvUrls(v).map(ytId).filter(Boolean);
+      const media = ids.length > 1
+        ? `<div class="rv-media"><span class="rv-count">1 / ${ids.length}</span><div class="rv-strip">${ids.map(id => thumb(id, v.title)).join('')}</div><div class="rv-dots">${ids.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div></div>`
+        : ids.length ? thumb(ids[0], v.title) : '';
       return `<div class="rv-card">
-        ${id ? `<button type="button" class="rv-thumb" data-yt="${esc(id)}" aria-label="Дивитися: ${esc(v.title)}"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><span class="rv-play">${icon('play')}</span></button>` : ''}
+        ${media}
         <div class="rv-body"><span class="rc-num">${i + 1}</span><div class="grow"><strong>${esc(v.title)}</strong>${v.note ? `<span>${esc(v.note)}</span>` : ''}</div>
           ${coach ? `<button type="button" class="btn light" data-edit="${esc(v.id)}">Змінити</button>` : ''}</div></div>`; };
     const slot = (z, n) => `<button type="button" class="rv-slot" data-add="${z}" data-n="${n}"><span class="rc-num">${n}</span><span>Вправа ${n} — додати відео</span><span class="rv-plus">+</span></button>`;
@@ -4316,6 +4330,11 @@ notify pgrst, 'reload schema';`;
       ${sore >= 3 ? `<p class="muted small rv-today">Сьогодні ти відмітив: мʼязи ${sore}/5 · ${RV_ZONE_IN[zone] || ''}</p>` : ''}
       <div class="chips seg rv-tabs">${tab('upper', 'Верх тіла')}${tab('lower', 'Низ тіла')}${coach ? '' : tab('all', 'Усе тіло')}</div>
       ${zone === 'all' ? block('upper') + block('lower') : block(zone)}`;
+    $('#view').querySelectorAll('.rv-strip').forEach(st => st.addEventListener('scroll', () => {
+      const n = st.children.length, k = Math.min(n - 1, Math.max(0, Math.round(st.scrollLeft / (st.clientWidth || 1)))), m = st.parentElement;
+      m.querySelector('.rv-count').textContent = `${k + 1} / ${n}`;
+      m.querySelectorAll('.rv-dots i').forEach((d, j) => d.classList.toggle('on', j === k));
+    }, { passive: true }));
     $('#view').onclick = e => {
       const z = e.target.closest('[data-zone]'); if (z) { location.hash = '#recovery/' + z.dataset.zone; return; }
       const y = e.target.closest('[data-yt]');
@@ -4326,23 +4345,35 @@ notify pgrst, 'reload schema';`;
     };
   }
   function rvForm(v, zone, n) {
+    const init = v ? rvUrls(v) : [];
+    const urlRow = (u = '') => `<div class="rv-url" style="display:flex;gap:6px;margin-top:6px;align-items:center">
+        <input data-rvu type="text" inputmode="url" autocapitalize="off" value="${esc(u)}" maxlength="500" placeholder="https://youtu.be/…" style="flex:1;min-width:0">
+        <button type="button" class="linkbtn" data-rvu-del aria-label="Прибрати">✕</button></div>`;
     openForm({
       title: v ? 'Змінити вправу' : `${RV_ZONES[zone]} · вправа ${n}`,
       values: v || { zone, sort: n },
       fields: [
         { name: 'zone', label: 'Зона', type: 'select', required: true, options: [['upper', 'Верх тіла'], ['lower', 'Низ тіла']] },
         { name: 'title', label: 'Назва вправи', required: true },
-        { name: 'url', label: 'Посилання на YouTube', type: 'url', required: true, attrs: 'placeholder="https://youtu.be/…"' },
         { name: 'note', label: 'Підказка спортсмену', type: 'textarea', rows: 2 },
         { name: 'sort', label: 'Номер у списку', type: 'number', attrs: 'min="1" max="99"' },
       ],
+      extra: `<b>${icon('play')}Відео з YouTube</b><br><span class="muted small">Можна додати кілька відео — спортсмен гортатиме їх у картці вправи.</span>
+        <div id="rvUrls">${(init.length ? init : ['']).map(urlRow).join('')}</div>
+        <button type="button" class="linkbtn" id="rvUrlAdd" style="margin-top:8px">+ ще відео</button>`,
       onSave: obj => {
-        if (!ytId(obj.url)) { toast('Це не схоже на посилання YouTube — скопіюйте його кнопкою «Поділитися»', true); throw new Error('bad_url'); }
+        const urls = [...document.querySelectorAll('#rvUrls [data-rvu]')].map(i => i.value.trim()).filter(Boolean);
+        if (!urls.length) { toast('Додайте хоча б одне посилання на відео', true); throw new Error('no_url'); }
+        if (urls.some(u => !ytId(u))) { toast('Одне з посилань не схоже на YouTube — скопіюйте його кнопкою «Поділитися»', true); throw new Error('bad_url'); }
+        obj.urls = urls.map(u => u.slice(0, 500)); obj.url = obj.urls[0];
         obj.sort = Number(obj.sort) || 1;
         return v ? q(db.from('recovery_videos').update(obj).eq('id', v.id)) : q(db.from('recovery_videos').insert(obj));
       },
       onDelete: v ? () => q(db.from('recovery_videos').delete().eq('id', v.id)) : null,
     });
+    const box = $('#rvUrls');
+    $('#rvUrlAdd').onclick = () => { box.insertAdjacentHTML('beforeend', urlRow()); box.lastElementChild.querySelector('input').focus(); };
+    box.onclick = e => { const d = e.target.closest('[data-rvu-del]'); if (d) { d.closest('.rv-url').remove(); if (!box.children.length) box.insertAdjacentHTML('beforeend', urlRow()); } };
   }
   function rvPlanForm(zone, text) {
     openForm({

@@ -1042,6 +1042,9 @@ create policy coach_all on public.recovery_videos for all to authenticated using
 create policy athlete_read on public.recovery_videos for select to authenticated using (public.is_athlete_member());
 revoke all on public.recovery_videos from anon;
 grant select, insert, update, delete on public.recovery_videos to authenticated;
+-- Кілька відео в одній вправі (url лишається = перше посилання, для сумісності)
+alter table public.recovery_videos add column if not exists urls text[] not null default '{}';
+update public.recovery_videos set urls = array[url] where cardinality(urls) = 0 and url is not null;
 create table if not exists public.recovery_plans (
   zone        text primary key check (zone in ('upper', 'lower')),
   text        text not null default '',
