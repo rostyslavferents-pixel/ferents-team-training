@@ -413,6 +413,10 @@
     dialog.sheet::backdrop { animation: fadeIn .25s ease-out; }
     dialog.sheet.closing::backdrop { animation: fadeOut .2s ease-in forwards; }
     dialog.sheet::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--border); margin: 10px auto 0; }
+    .emo-bar { flex-basis: 100%; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-bottom: 4px; }
+    .emo-bar::-webkit-scrollbar { display: none; }
+    .emo-bar button { flex: none; width: 40px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg, transparent); font-size: 19px; line-height: 1; cursor: pointer; padding: 0; }
+    .emo-bar button:active { transform: scale(.92); }
     dialog.sheet .dlg-actions { position: sticky; bottom: 0; z-index: 1; background: var(--card); margin: 16px -20px -20px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
     @media (max-width: 700px) {
       dialog.sheet { margin: auto 0 0; width: 100%; max-width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; }
@@ -1205,7 +1209,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.79';
+  const APP_VERSION = 'v3.80';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -2712,6 +2716,7 @@ notify pgrst, 'reload schema';`;
   }
 
   // ===== Універсальна форма у спливаючому вікні =====
+  const EMO_QUICK = ['❗', '‼️', '⚠️', '🔥', '❌', '✅', '👉', '📌', '💪', '⏱️'];
   function openForm({ title, fields, values = {}, onSave, onDelete, deleteText, onUndo, extra = '', top = '' }) {
     const dlg = $('#dlg');
     const field = f => {
@@ -2734,6 +2739,7 @@ notify pgrst, 'reload schema';`;
         ${fields.map(field).join('')}
         ${extra ? `<div class="dlg-extra">${extra}</div>` : ''}
         <div class="dlg-actions">
+          ${(fields.some(f => f.type === 'textarea') || /<textarea/.test(extra)) ? `<div class="emo-bar" role="toolbar" aria-label="Швидкі знаки">${EMO_QUICK.map(e => `<button type="button" data-emo="${e}" aria-label="Вставити ${e}">${e}</button>`).join('')}</div>` : ''}
           ${onDelete ? '<button type="button" class="btn danger" data-act="delete">Видалити</button>' : ''}
           <span class="spacer"></span>
           <button type="button" class="btn light" data-act="cancel">Скасувати</button>
@@ -2742,6 +2748,22 @@ notify pgrst, 'reload schema';`;
       </form>`;
 
     const form = dlg.querySelector('form');
+    // Швидкі знаки: вставляються туди, де стоїть курсор (в останнє поле, куди писали)
+    let lastField = null;
+    form.addEventListener('focusin', e => { if (e.target.matches('textarea, input[type=text], input:not([type])')) lastField = e.target; });
+    const bar = form.querySelector('.emo-bar');
+    if (bar) {
+      bar.addEventListener('mousedown', e => e.preventDefault());
+      bar.addEventListener('click', e => {
+        const b = e.target.closest('[data-emo]'); if (!b) return;
+        const el = lastField && form.contains(lastField) ? lastField : form.querySelector('textarea');
+        if (!el) return;
+        const ins = b.dataset.emo + ' ', st = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? st;
+        el.value = el.value.slice(0, st) + ins + el.value.slice(en);
+        el.focus(); el.setSelectionRange(st + ins.length, st + ins.length);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
     form.onsubmit = async e => {
       e.preventDefault();
       const fd = new FormData(form);
