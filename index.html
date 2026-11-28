@@ -1187,7 +1187,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.77';
+  const APP_VERSION = 'v3.78';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -1383,7 +1383,7 @@
   const WEEKDAYS = ['', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
   const TITLES = {
     home: 'Особистий кабінет', athletes: 'Мої спортсмени', attendance: 'Відвідування',
-    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', trip: 'Памʼятка до виїзду', messages: 'Особисто від сенсея'
+    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', mtrain: 'Тренування', mteam: 'Команда', trip: 'Памʼятка до виїзду', messages: 'Особисто від сенсея'
   };
 
   // Стан фільтрів (зберігається між екранами)
@@ -2992,6 +2992,8 @@ notify pgrst, 'reload schema';`;
         .order('created_at', { ascending: false }).limit(3).then(r => r.data || []),
       pushCard(),
     ]);
+    const kidGroups = [...new Set(kids0.map(a => a.group_name).filter(Boolean))];
+    const plansSoon = canSee('plans') && kidGroups.length ? await db.from('training_plans').select('group_name, date').in('group_name', kidGroups).gte('date', t).lte('date', shiftDate(t, 7)).then(r => r.data || [], () => []) : [];
     const pmNew = await db.from('coach_messages').select('id, body').is('read_at', null).order('created_at', { ascending: false }).limit(20).then(r => r.data || [], () => []);
     const pollsNow = canSee('news') ? ((await loadPolls(10).catch(() => null)) || []).filter(p => !p.closed && !p.mine) : [];
     const kids = kids0.filter(isActive).length ? kids0.filter(isActive) : kids0;
@@ -3023,8 +3025,9 @@ notify pgrst, 'reload schema';`;
         else { const at = new Date(nextDay.date + 'T' + hhmm(nextDay.list[0].start_time)); when = `сьогодні, <span data-countdown="${at.toISOString()}">${cdText(at - Date.now())}</span>`; }
       } else when = nextDay.d === 1 ? 'завтра, ' + fmtDate(nextDay.date, { weekday: 'long' }) : fmtDate(nextDay.date, { weekday: 'long', day: 'numeric', month: 'long' });
       const lines = nextDay.list.map(s => `${hhmm(s.start_time)}${s.end_time ? '–' + hhmm(s.end_time) : ''} — ${esc([kids.length > 1 ? s.group_name : '', s.place].filter(Boolean).join(' · ') || s.group_name)}`).join('<br>');
-      nextBlock = `<div class="now soon"><i class="dot"></i>
-        <div><b>Наступне тренування: ${when}</b><span>${lines}</span></div></div>`;
+      const hasPlan = plansSoon.some(p => p.date === nextDay.date && nextDay.list.some(s => s.group_name === p.group_name));
+      nextBlock = `<a class="now soon" href="#${hasPlan ? 'plans' : canSee('schedule') ? 'schedule' : 'home'}"><i class="dot"></i>
+        <div><b>${icon('training')}Наступне тренування: ${when}</b><span>${lines}${hasPlan ? `<br>${icon('note')}Завдання від сенсея готове` : ''}</span></div><i class="go">›</i></a>`;
     }
 
     // Картка кожного спортсмена: пояс, група, відвідування цього місяця, місце в рейтингу
@@ -3065,8 +3068,9 @@ notify pgrst, 'reload schema';`;
       }).join('')}</div>` : '';
     // Оголошення: важливі за 3 тижні + звичайні за тиждень, максимум 2; решта — у вкладці «Оголошення»
     const fresh = news.filter(n => n.important || Date.now() - new Date(n.created_at) < 7 * 864e5).slice(0, 2);
-    const newsHtml = fresh.length && canSee('news') ? `<div class="sec"><h3>Оголошення</h3><a class="link small" href="#news">усі ›</a></div>
-      <div class="list">${fresh.map(n => annItem(n, false)).join('')}</div>` : '';
+    const ann = canSee('news') ? fresh[0] : null;
+    const newsHtml = ann ? `<a class="now soon" href="#news"><i class="dot"></i>
+        <div><b>${icon('megaphone')}${ann.important ? 'Важливе оголошення' : 'Нове оголошення'}</b><span>${esc(String(ann.title || ann.body || '').slice(0, 90))}</span></div><i class="go">›</i></a>` : '';
     const tile = (route, ic, title, sub) =>
       `<a class="tile" href="#${route}"><span class="ic">${icon(ic)}</span><span><strong>${title}</strong><small>${sub}</small></span></a>`;
 
@@ -3098,6 +3102,8 @@ notify pgrst, 'reload schema';`;
       monoFeed = feed.length ? `<h3>Історія</h3><div class="list m-feed">${feed.map(f => `<a class="row" href="${f.href}"><span class="m-ic" style="--mc:${f.c}">${icon(f.ic)}</span>
           <div class="grow"><strong>${esc(f.t)}</strong><span>${esc(f.s)}</span></div><b class="m-val" style="color:${f.vc}">${f.v}</b></a>`).join('')}</div>` : '';
     }
+    const hi = kids.length && isAthleteM() ? `Привіт, ${esc(firstNameOf(kids[0].full_name))}` : state.name ? `Вітаю, ${esc(String(state.name).split(' ')[0])}` : '';
+    if (hi && !BETA) $('#pageTitle').textContent = hi;
     $('#view').innerHTML = `
       ${monoTop}
       ${readyHtml}
@@ -3108,22 +3114,55 @@ notify pgrst, 'reload schema';`;
       ${myEvBlock}
       ${nextBlock}
       ${monoFeed}
-      ${kids.length ? `<h3>${kids.length > 1 ? 'Мої спортсмени' : (isAthleteM() ? 'Моя картка' : 'Мій спортсмен')}</h3><div class="list">${kids.map(kidCard).join('')}</div>` : noKids}
+      ${kids.length ? '' : noKids}
       ${pollsNow.length ? `<a class="now soon" href="#news"><i class="dot"></i>
         <div><b>${icon('chart')}Нове опитування${pollsNow.length > 1 ? ' (' + pollsNow.length + ')' : ''}</b><span>${esc(pollsNow[0].question)} · відповісти ›</span></div><i class="go">›</i></a>` : ''}
       ${newsHtml}
-      ${evHtml}
-      <div class="tiles">
-        ${canSee('schedule') ? tile('schedule', 'training', 'Розклад', 'Дні, час і зал') : ''}
-        ${canSee('links') ? tile('links', 'links', 'Відео', 'Ката і техніка') : ''}
-        ${canSee('plans') && !isAthleteM() ? tile('plans', 'plans', 'Завдання', 'На тренування') : ''}
-        ${canSee('chat') && !isAthleteM() ? tile('chat', 'chat', 'Чат', 'Чат команди') : ''}
-        ${canSee('rating') ? tile('rating', 'events', 'Рейтинг', 'Місця та заслуги') : ''}
-        ${isAthleteM() ? tile('timer', 'timer', 'Таймер', 'Табата, EMOM, секундомір') : ''}
-        ${canSee('news') ? tile('news', 'news', 'Оголошення', 'Усі новини') : ''}
-        ${tile('messages', 'chat', 'Від сенсея', 'Особисті повідомлення')}
-        ${kids.filter(canNutri).slice(0, 1).map(a => tile('nutrition/' + encodeURIComponent(a.id), 'drop', 'Харчування і сон', 'БЖВ, рецепти, відновлення')).join('')}
+      ${kids.length && !(pmNew.length || myEvBlock || nextBlock || pollsNow.length || newsHtml) ? '<div class="empty">На сьогодні нічого нового. Гарного дня!</div>' : ''}
+      ${kids.length ? `<h3>Усе інше</h3>${memberTabs().slice(1).map(([href, label, ic]) => hubCard(href, ic, label,
+          href === 'mtrain' ? 'Розклад, завдання' + (isAthleteM() ? ', таймер' : '') + ', відео' : href === 'mteam' ? 'Події, рейтинг, оголошення, чат' : isAthleteM() ? 'Моя картка, повідомлення від сенсея, здоровʼя' : 'Відвідування, пояс, рейтинг')).join('')}` : ''}
+      <div>
       </div>`;
+  }
+
+  // ----- Розділи для батьків і спортсменів -----
+  const hubCard = (href, ic, title, sub) => `<a class="card ncard" href="#${href}"><span class="ic-box">${icon(ic)}</span><span><strong>${title}</strong><span>${sub}</span></span><span class="chev">›</span></a>`;
+  async function memberTrainView() {
+    setActions(''); drawTabbar('mtrain');
+    const h = memberHubs().train, t = today();
+    const [kids, sch, pl] = await Promise.all([
+      q(db.from('athletes').select('id, full_name, group_name, section, active')),
+      h.includes('schedule') ? q(db.from('schedule').select('*').order('start_time')) : [],
+      h.includes('plans') ? db.from('training_plans').select('group_name, date, title').gte('date', t).order('date').limit(20).then(r => r.data || [], () => []) : [],
+    ]);
+    const act = kids.filter(isActive).length ? kids.filter(isActive) : kids;
+    const forKid = (s, a) => s.group_name === a.group_name && (!s.section || !a.section || s.section === a.section);
+    const mine = sch.filter(s => act.some(a => forKid(s, a))).sort((x, y) => Number(x.weekday) - Number(y.weekday) || String(x.start_time).localeCompare(String(y.start_time)));
+    const groups = new Set(act.map(a => a.group_name));
+    const nextPlan = pl.find(p => groups.has(p.group_name));
+    const wdNow = weekdayOf(t);
+    const schHtml = mine.length ? `<h3>${act.length > 1 ? 'Розклад груп' : 'Мій розклад'}</h3><div class="list">${mine.map(s => `<div class="row${Number(s.weekday) === wdNow ? ' today' : ''}"><div class="grow"><strong>${WEEKDAYS[Number(s.weekday)]}${Number(s.weekday) === wdNow ? ' · сьогодні' : ''}</strong>
+        <span>${hhmm(s.start_time)}${s.end_time ? '–' + hhmm(s.end_time) : ''}${act.length > 1 ? ' · ' + esc(s.group_name) : ''}${s.place ? ' · ' + esc(s.place) : ''}</span></div></div>`).join('')}</div>` : '';
+    $('#view').innerHTML = `${schHtml}
+      ${h.length > (h.includes('schedule') ? 1 : 0) ? '<h3>Усе для тренувань</h3>' : ''}
+      ${h.includes('plans') ? hubCard('plans', 'plans', 'Завдання від сенсея', nextPlan ? `Найближче: ${fmtDate(nextPlan.date, { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Що робити на тренуванні і вдома') : ''}
+      ${h.includes('timer') ? hubCard('timer', 'timer', 'Таймер', 'Інтервали, Табата, EMOM, секундомір') : ''}
+      ${h.includes('links') ? hubCard('links', 'film', 'Відео', 'Ката, техніка й інші матеріали') : ''}
+      ${h.includes('schedule') ? hubCard('schedule', 'clock', 'Розклад усієї команди', 'Дні, час і зал усіх груп') : ''}`;
+  }
+  async function memberTeamView() {
+    setActions(''); drawTabbar('mteam');
+    const h = memberHubs().team, t = today();
+    const [ev, news] = await Promise.all([
+      h.includes('events') ? db.from('events').select('title, date').gte('date', t).order('date').limit(1).then(r => r.data || [], () => []) : [],
+      h.includes('news') ? db.from('announcements').select('title, body, created_at').order('created_at', { ascending: false }).limit(1).then(r => r.data || [], () => []) : [],
+    ]);
+    const e = ev[0], n = news[0];
+    $('#view').innerHTML = `
+      ${h.includes('events') ? hubCard('events', 'calendar', 'Події', e ? `Найближча: ${esc(e.title)} · ${fmtDate(e.date, { day: 'numeric', month: 'long' })}` : 'Змагання, атестації, збори') : ''}
+      ${h.includes('rating') ? hubCard('rating', 'trophy', 'Рейтинг', 'Місця та заслуги спортсменів') : ''}
+      ${h.includes('news') ? hubCard('news', 'megaphone', 'Оголошення', n ? esc(String(n.title || n.body || '').slice(0, 70)) : 'Новини й опитування команди') : ''}
+      ${h.includes('chat') ? hubCard('chat', 'chatb', 'Чат команди', 'Спілкування з командою') : ''}`;
   }
 
   // Вік і підпис дати народження
@@ -3806,10 +3845,13 @@ notify pgrst, 'reload schema';`;
       </div>
       ${coach && pms.length ? `<div class="sec"><h3>Особисті повідомлення</h3><button type="button" class="linkbtn" id="pmMore">+ написати</button></div>
         <div class="list">${pms.map(m => pmItem(m, true)).join('')}</div>` : ''}
-      ${days.size ? `<h3>Відвідування у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</h3><div class="panel">${attCalendar(ym, new Set(att.map(x => x.date)), new Set([...days].map(Number)), t)}</div>` : ''}
+      ${coach && days.size ? `<h3>Відвідування у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</h3><div class="panel">${attCalendar(ym, new Set(att.map(x => x.date)), new Set([...days].map(Number)), t)}</div>` : ''}
+      ${!coach ? `<a class="card ncard" href="#messages"><span class="ic-box">${icon('chat')}</span><span><strong>Особисто від сенсея</strong><span>Повідомлення і поради тільки ${isAthleteM() ? 'для тебе' : 'для вашої дитини'}</span></span><span class="chev">›</span></a>` : ''}
+      ${!coach && (canNutri(a) || (canReady(a) && isAthleteM())) ? '<h3>Здоровʼя</h3>' : ''}
       ${canReady(a) && (coach || isAthleteM()) ? `<a class="card ncard" href="#sleep/${encodeURIComponent(a.id)}"><span class="ic-box">${icon('moon')}</span><span><strong>Сон і готовність</strong><span>Графіки сну й готовності за весь час, середні по місяцях, перед змаганнями</span></span><span class="chev">›</span></a>
         <a class="card ncard" href="#recovery"><span class="ic-box">${icon('play')}</span><span><strong>Відновлення мʼязів</strong><span>План і відео від сенсея, коли болить верх чи низ тіла</span></span><span class="chev">›</span></a>` : ''}
       ${canNutri(a) ? `<a class="card ncard" href="#nutrition/${encodeURIComponent(a.id)}"><span class="ic-box">${icon('drop')}</span><span><strong>Харчування і відновлення</strong><span>Білки, жири, вуглеводи на кожен день, рецепти, сон і поради з відновлення</span></span><span class="chev">›</span></a>` : ''}
+      ${!coach && days.size ? `<h3>Відвідування у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</h3><div class="panel">${attCalendar(ym, new Set(att.map(x => x.date)), new Set([...days].map(Number)), t)}</div>` : ''}
       <h3>Відвідування за пів року</h3>
       <div class="panel">
         <div class="bars">${perMonth.map(n => `<div class="bcol ${n ? '' : 'zero'}"><span class="bval">${n}</span><div class="bbar" style="height:${n / maxV * 100}%"></div></div>`).join('')}</div>
@@ -4296,7 +4338,7 @@ notify pgrst, 'reload schema';`;
   async function recoveryView() {
     const coach = isCoach();
     setActions('');
-    $('#backLink').href = coach ? '#readiness' : '#home';
+    $('#backLink').href = coach ? '#readiness' : '#' + (memberKidHref() || 'home');
     let zone = RV_ZONES[state.param] ? state.param : null, sore = null;
     if (!coach && (state.kidIds || []).length) {
       const { data } = await db.from('readiness').select('sore, sore_zone').eq('athlete_id', state.kidIds[0]).eq('date', today());
@@ -8049,25 +8091,41 @@ end $$;\n` });
     training: trainingView, plans: plansView, tests: testsView,
     schedule: scheduleView, events: eventsView, materials: materialsView,
     links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, messages: messagesView,
+    mtrain: memberTrainView, mteam: memberTeamView,
   };
   // Що бачать батьки і спортсмени
   // Завжди доступні; решта — за перемикачами в «Керування командою»
-  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip'] : [])]; }
+  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip'] : [])]; }
   const PARENT_ROUTE = { trip: 'events', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
   // Нижня панель для тренера: вкладка → які екрани до неї належать
   const TABS = [['home', 'Головна'], ['attendance', 'Відмітки'], ['payments', 'Оплати'], ['athletes', 'Спортсмени'], ['chat', 'Чат']];
   const TAB_OF = { athlete: 'athletes', rating: 'athletes' };
   // Нижня панель для батьків і спортсменів: [посилання, підпис, іконка]
-  function memberTabs() {
-    const ids = state.kidIds || [];
-    const kid = ids.length ? 'athlete/' + encodeURIComponent(ids[0]) : 'home';
-    const extra = (isAthleteM()
-      ? [['plans', 'Завдання', 'plans'], ['chat', 'Чат', 'chat'], ['events', 'Події', 'training'], ['news', 'Оголошення', 'news']]
-      : [['events', 'Події', 'training'], ['news', 'Оголошення', 'news'], ['plans', 'Завдання', 'plans'], ['chat', 'Чат', 'chat']])
-      .filter(([r]) => canSee(r)).slice(0, 3);
-    return [['home', 'Головна', 'home'], [kid, isAthleteM() ? 'Я' : ids.length > 1 ? 'Діти' : 'Дитина', 'kid'], ...extra];
+  // Розділи для батьків і спортсменів: кожна функція має одне місце
+  function memberHubs() {
+    return {
+      train: [canSee('schedule') && 'schedule', canSee('plans') && 'plans', isAthleteM() && 'timer', canSee('links') && 'links'].filter(Boolean),
+      team: ['events', 'rating', 'news', 'chat'].filter(canSee),
+    };
   }
-  const MEMBER_TAB_OF = { messages: 'home', trip: 'home', rating: 'home', schedule: 'home', links: 'home', join: 'home', settings: 'home', plans: 'home', chat: 'home', events: 'home', news: 'home' };
+  function memberKidHref() { const ids = state.kidIds || []; return ids.length ? 'athlete/' + encodeURIComponent(ids[0]) : null; }
+  function memberTabs() {
+    const ids = state.kidIds || [], kid = memberKidHref(), h = memberHubs();
+    return [['home', 'Сьогодні', 'home'],
+      h.train.length && ['mtrain', 'Тренування', 'training'],
+      h.team.length && ['mteam', 'Команда', 'users'],
+      kid && [kid, isAthleteM() ? 'Я' : ids.length > 1 ? 'Діти' : 'Дитина', 'kid']].filter(Boolean);
+  }
+  const MEMBER_TAB_OF = { schedule: 'mtrain', plans: 'mtrain', timer: 'mtrain', links: 'mtrain',
+    events: 'mteam', trip: 'mteam', rating: 'mteam', news: 'mteam', chat: 'mteam',
+    messages: 'athlete', nutrition: 'athlete', sleep: 'athlete', recovery: 'athlete', recipes: 'athlete', join: 'home', settings: 'home' };
+  // Куди веде «Назад» у батьків і спортсменів: у свій розділ
+  function memberParent(route) {
+    const t = MEMBER_TAB_OF[route];
+    if (t === 'athlete') return memberKidHref() || 'home';
+    if (t === 'mtrain' || t === 'mteam') return memberTabs().some(([h]) => h === t) ? t : 'home';
+    return 'home';
+  }
   function tabsNow() { return isCoach() ? TABS.map(([r, l]) => [r, l, r]) : state.role === 'member' ? memberTabs() : null; }
   function drawTabbar(route) {
     const bar = $('#tabbar'), tabs = tabsNow(), on = !!tabs;
@@ -8118,7 +8176,7 @@ end $$;\n` });
     drawTabbar(route);
     const isTab = isCoach() ? (TABS.some(([r]) => r === route) || route === 'rating') : isTabRoute(route);
     $('#backLink').hidden = route === 'home' || isTab;
-    const parent = isCoach() ? PARENT_ROUTE[route] : (route !== 'home' && route !== 'settings' ? 'home' : null);
+    const parent = isCoach() ? PARENT_ROUTE[route] : (route !== 'home' ? memberParent(route) : null);
     $('#backLink').href = '#' + (parent || 'home');
     $('#view').onclick = null;
     const viewKey = location.hash;
