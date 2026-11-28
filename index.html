@@ -894,6 +894,11 @@
     .rv-thumb img, .rv-thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
     .rv-media { position: relative; }
     .wu-q { width: 100%; margin-bottom: 10px; }
+    .wu-pick { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
+    .wu-pick input { width: 100%; }
+    .wu-pick-list { margin-top: 6px; max-height: 46dvh; overflow-y: auto; }
+    .wu-pick-list .wu-row + .wu-row { border-top: 1px solid var(--line); border-radius: 0; }
+    .wu-pick-list .wu-n small { display: block; font-size: 12px; color: var(--muted); }
     .wu-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
     .wu-tabs .chip { justify-content: center; }
     .wu-sec { background: var(--card); border-radius: 16px; margin-bottom: 10px; box-shadow: 0 2px 8px #0000000d; overflow: hidden; }
@@ -1238,7 +1243,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.81';
+  const APP_VERSION = 'v3.82';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -5539,14 +5544,19 @@ notify pgrst, 'reload schema';`;
 
   // ----- Розминка: бібліотека вправ з відео (бачить тільки сенсей; дані — в базі, доступ лише тренеру) -----
   let WU = null;
+  async function loadWU() {
+    if (WU) return WU;
+    const { data, error } = await db.from('coach_library').select('data').eq('key', 'warmup').maybeSingle();
+    if (!error && data) WU = data.data;
+    return WU;
+  }
+  const wuId = u => /^[\w-]{11}$/.test(u || '') ? u : ytId(u);
+  // Рядок для завдання: назва — посиланням на відео, далі обсяг
+  const wuLine = (n, u, v) => { const id = wuId(u); return '• ' + (id ? `[${n}](https://youtu.be/${id})` : n) + (v ? ' — ' + v : ''); };
   async function warmupView() {
     setActions('');
     if (!isCoach()) { location.hash = '#home'; return; }
-    if (!WU) {
-      const { data, error } = await db.from('coach_library').select('data').eq('key', 'warmup').maybeSingle();
-      if (error || !data) { $('#view').innerHTML = '<div class="empty">Бібліотеку розминки ще не завантажено.</div>'; return; }
-      WU = data.data;
-    }
+    if (!(await loadWU())) { $('#view').innerHTML = '<div class="empty">Бібліотеку розминки ще не завантажено.</div>'; return; }
     const tab = state.wuTab || 'lib', qy = (state.wuQ || '').trim().toLowerCase();
     const yid = u => /^[\w-]{11}$/.test(u || '') ? u : ytId(u);
     const ex = (n, u, v) => { const id = yid(u);
@@ -5667,6 +5677,12 @@ notify pgrst, 'reload schema';`;
         { name: 'tasks', label: 'Завдання та план (кожне з нового рядка)', type: 'textarea', rows: 8,
           attrs: 'placeholder="1. Розминка — 10 хв\n2. Кіхон: удари руками — 15 хв\n3. Ката — відео: https://youtu.be/...\n4. ЗФП\n\nПосилання можна вставити просто так або як [Назва](https://...)"' },
       ],
+      extra: `<button type="button" class="btn light wide" id="wuPick">${icon('play')}Додати вправи з розминки</button>
+        <div id="wuPickBox" class="wu-pick" hidden>
+          <input type="search" id="wuPickQ" placeholder="Пошук: випади, шафл, мостик…" autocomplete="off">
+          <div id="wuPickList" class="wu-pick-list"></div>
+          <p class="muted small" style="margin:6px 2px 0">Натисни вправу — вона стане в текст там, де курсор, з посиланням на відео. Обсяг можна дописати після «—».</p>
+        </div>`,
       onSave: async obj => {
         if (p) return q(db.from('training_plans').update(obj).eq('id', p.id));
         await q(db.from('training_plans').insert(obj));
@@ -5675,6 +5691,48 @@ notify pgrst, 'reload schema';`;
       },
       onDelete: p ? () => q(db.from('training_plans').delete().eq('id', p.id)) : null,
     });
+    wuPicker($('#dlg form textarea[name=tasks]'));
+  }
+  // Вибір вправ із бібліотеки розминки прямо у формі завдання
+  function wuPicker(ta) {
+    const btn = $('#wuPick'), box = $('#wuPickBox'), qEl = $('#wuPickQ'), list = $('#wuPickList');
+    if (!btn || !ta) return;
+    let pos = null;
+    ta.addEventListener('blur', () => { pos = [ta.selectionStart, ta.selectionEnd]; });
+    const insert = text => {
+      const [st, en] = pos || [ta.value.length, ta.value.length];
+      const before = ta.value.slice(0, st), after = ta.value.slice(en);
+      const pre = before && !before.endsWith('\n') ? '\n' : '', post = after && !after.startsWith('\n') ? '\n' : '';
+      ta.value = before + pre + text + post + after;
+      const c = (before + pre + text).length; pos = [c, c];
+      toast('Додано в завдання');
+    };
+    const draw = () => {
+      const qy = qEl.value.trim().toLowerCase();
+      if (!WU) { list.innerHTML = '<div class="empty">Бібліотеку розминки ще не завантажено.</div>'; return; }
+      if (!qy) {
+        list.innerHTML = '<div class="wu-g in">Готова розминка цілком</div>' + WU.examples.map((e, i) => `<button type="button" class="wu-row" data-wuall="${i}"><span class="wu-th none"></span><span class="wu-n">${esc(e.title)}<small>${e.rows.length} вправ з обсягами</small></span><b class="wu-v">+ усі</b></button>`).join('')
+          + '<p class="muted small" style="margin:8px 2px 0">Або почни вводити назву вправи вище.</p>';
+        return;
+      }
+      const hits = [];
+      WU.lib.forEach(sct => sct.groups.forEach(g => g.items.forEach(it => { const inN = it.n.toLowerCase().includes(qy);
+        if (inN || g.name.toLowerCase().includes(qy)) hits.push({ ...it, g: g.name, k: inN ? 0 : 1 }); })));
+      hits.sort((x, y) => x.k - y.k);
+      list.innerHTML = hits.slice(0, 40).map((h, i) => { const id = wuId(h.u);
+        return `<button type="button" class="wu-row" data-wuadd="${i}">${id ? `<span class="wu-th"><img src="https://i.ytimg.com/vi/${esc(id)}/default.jpg" alt="" loading="lazy"><i>${icon('play')}</i></span>` : '<span class="wu-th none"></span>'}<span class="wu-n">${esc(h.n)}<small>${esc(h.g)}</small></span><b class="wu-v">+</b></button>`; }).join('')
+        || '<div class="empty">Нічого не знайдено</div>';
+      list.onclick = e => { const b = e.target.closest('[data-wuadd]'); if (b) { const h = hits[Number(b.dataset.wuadd)]; insert(wuLine(h.n, h.u)); } };
+    };
+    list.addEventListener('click', e => {
+      const a = e.target.closest('[data-wuall]'); if (!a) return;
+      const ex = WU.examples[Number(a.dataset.wuall)]; let b = null;
+      const lines = ['Розминка: ' + ex.title.toLowerCase()];
+      ex.rows.forEach(r => { if (r.b !== b) { b = r.b; lines.push(r.b + ':'); } lines.push(wuLine(r.n, r.u, r.v)); });
+      insert(lines.join('\n'));
+    });
+    btn.onclick = async () => { box.hidden = !box.hidden; if (!box.hidden) { await loadWU(); draw(); qEl.focus(); } };
+    qEl.oninput = draw;
   }
 
   // ----- Тестування (буде пізніше) -----
