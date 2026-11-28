@@ -5548,7 +5548,7 @@ notify pgrst, 'reload schema';`;
       WU = data.data;
     }
     const tab = state.wuTab || 'lib', qy = (state.wuQ || '').trim().toLowerCase();
-    const yid = u => ytId(u);
+    const yid = u => /^[\w-]{11}$/.test(u || '') ? u : ytId(u);
     const ex = (n, u, v) => { const id = yid(u);
       return `<div class="wu-ex"><button type="button" class="wu-row" ${id ? `data-wuyt="${esc(id)}"` : 'disabled'}>
           ${id ? `<span class="wu-th"><img src="https://i.ytimg.com/vi/${esc(id)}/default.jpg" alt="" loading="lazy"><i>${icon('play')}</i></span>` : '<span class="wu-th none"></span>'}
