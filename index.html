@@ -889,6 +889,13 @@
     .rv-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; background: #111; cursor: pointer; }
     .rv-thumb img, .rv-thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
     .rv-media { position: relative; }
+    .mt-vids { display: grid; gap: 8px; margin-top: 8px; }
+    .mt-vids.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mt-vids .rv-thumb { border-radius: 12px; overflow: hidden; }
+    .mt-vids .rv-play { display: grid; margin: 0; font-size: inherit; color: #111; }
+    .mt-vids .rv-play .ic-svg { margin: 0 0 0 3px; vertical-align: 0; }
+    .mt-vids.many .rv-play { width: 40px; height: 40px; }
+    .mt-vids.many .rv-play .ic-svg { width: 18px; height: 18px; }
     .rv-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .rv-strip::-webkit-scrollbar { display: none; }
     .rv-strip > .rv-thumb { flex: 0 0 100%; scroll-snap-align: start; }
@@ -6627,13 +6634,18 @@ notify pgrst, 'reload schema';`;
     const all = await q(db.from('materials').select('*').order('created_at', { ascending: false }));
     $('#view').innerHTML = `<div class="list">${all.map(m => `
       <div class="row" style="cursor:default">
-        <div style="min-width:0"><strong>${esc(m.title)}</strong>
+        <div style="min-width:0;flex:1"><strong>${esc(m.title)}</strong>
           ${m.description ? `<span>${esc(m.description)}</span>` : ''}
-          ${matUrls(m).map((u, i, a) => `<span><a class="link" href="${esc(u)}" target="_blank" rel="noopener">${ytId(u) ? icon('play') + (a.length > 1 ? 'Відео ' + (i + 1) : 'Дивитися відео') : a.length > 1 ? 'Посилання ' + (i + 1) : 'Відкрити посилання'} ↗</a></span>`).join('')}
+          ${(() => { const us = matUrls(m), yt = us.filter(u => ytId(u)), other = us.filter(u => !ytId(u));
+            return (yt.length ? `<div class="mt-vids ${yt.length > 1 ? 'many' : ''}">${yt.map(u => { const id = ytId(u);
+                return `<button type="button" class="rv-thumb" data-yt="${esc(id)}" aria-label="Дивитися: ${esc(m.title)}"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><span class="rv-play">${icon('play')}</span></button>`; }).join('')}</div>` : '')
+              + other.map((u, i) => `<span><a class="link" href="${esc(u)}" target="_blank" rel="noopener">${other.length > 1 ? 'Посилання ' + (i + 1) : 'Відкрити посилання'} ↗</a></span>`).join(''); })()}
         </div>
         ${isCoach() ? `<button class="btn light" data-id="${esc(m.id)}">Змінити</button>` : ''}
       </div>`).join('') || `<div class="empty">Матеріалів поки немає.${isCoach() ? ' Додайте відео з YouTube, правила змагань, ката тощо.' : ''}</div>`}</div>`;
     $('#view').onclick = e => {
+      const y = e.target.closest('[data-yt]');
+      if (y) { y.outerHTML = `<div class="rv-thumb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(y.dataset.yt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Відео"></iframe></div>`; return; }
       const b = e.target.closest('button[data-id]');
       if (b) materialForm(all.find(x => String(x.id) === b.dataset.id));
     };
