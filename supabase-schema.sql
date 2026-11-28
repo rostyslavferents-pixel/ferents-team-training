@@ -1145,3 +1145,9 @@ $$;
 revoke all on function public.mark_coach_messages_read(bigint[]) from anon, public;
 grant execute on function public.mark_coach_messages_read(bigint[]) to authenticated;
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- Кілька посилань у матеріалі «Відео та посилання» (url лишається = перше посилання)
+alter table public.materials add column if not exists urls text[] not null default '{}';
+update public.materials set urls = array[url] where cardinality(urls) = 0 and url is not null and url <> '';
+notify pgrst, 'reload schema';

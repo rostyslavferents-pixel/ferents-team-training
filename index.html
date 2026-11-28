@@ -6629,7 +6629,7 @@ notify pgrst, 'reload schema';`;
       <div class="row" style="cursor:default">
         <div style="min-width:0"><strong>${esc(m.title)}</strong>
           ${m.description ? `<span>${esc(m.description)}</span>` : ''}
-          ${m.url && /^https?:\/\//i.test(m.url) ? `<span><a class="link" href="${esc(m.url)}" target="_blank" rel="noopener">Відкрити посилання ↗</a></span>` : ''}
+          ${matUrls(m).map((u, i, a) => `<span><a class="link" href="${esc(u)}" target="_blank" rel="noopener">${ytId(u) ? icon('play') + (a.length > 1 ? 'Відео ' + (i + 1) : 'Дивитися відео') : a.length > 1 ? 'Посилання ' + (i + 1) : 'Відкрити посилання'} ↗</a></span>`).join('')}
         </div>
         ${isCoach() ? `<button class="btn light" data-id="${esc(m.id)}">Змінити</button>` : ''}
       </div>`).join('') || `<div class="empty">Матеріалів поки немає.${isCoach() ? ' Додайте відео з YouTube, правила змагань, ката тощо.' : ''}</div>`}</div>`;
@@ -6639,19 +6639,38 @@ notify pgrst, 'reload schema';`;
     };
   }
 
+  // Усі посилання матеріалу (нове поле urls; старі записи мають лише url)
+  function matUrls(m) {
+    const a = Array.isArray(m && m.urls) && m.urls.length ? m.urls : (m && m.url ? [m.url] : []);
+    return a.filter(u => /^https?:\/\//i.test(u || ''));
+  }
   function materialForm(m) {
+    const init = m ? matUrls(m) : [];
+    const urlRow = (u = '') => `<div class="mt-url" style="display:flex;gap:6px;margin-top:6px;align-items:center">
+        <input data-mtu type="text" inputmode="url" autocapitalize="off" value="${esc(u)}" maxlength="500" placeholder="https://youtu.be/…" style="flex:1;min-width:0">
+        <button type="button" class="linkbtn" data-mtu-del aria-label="Прибрати">✕</button></div>`;
     openForm({
       title: m ? 'Редагувати матеріал' : 'Новий матеріал',
       values: m || {},
       fields: [
         { name: 'title', label: 'Назва', required: true },
-        { name: 'url', label: 'Посилання (YouTube, Google Drive…)', type: 'url', attrs: 'placeholder="https://"' },
         { name: 'description', label: 'Опис', type: 'textarea' },
       ],
-      onSave: obj => m ? q(db.from('materials').update(obj).eq('id', m.id)) : q(db.from('materials').insert(obj)),
+      extra: `<b>${icon('link')}Посилання</b><br><span class="muted small">YouTube, Google Drive тощо. Можна додати кілька.</span>
+        <div id="mtUrls">${(init.length ? init : ['']).map(urlRow).join('')}</div>
+        <button type="button" class="linkbtn" id="mtUrlAdd" style="margin-top:8px">+ ще посилання</button>`,
+      onSave: obj => {
+        obj.urls = [...document.querySelectorAll('#mtUrls [data-mtu]')].map(i => i.value.trim()).filter(Boolean)
+          .map(u => (/^https?:\/\//i.test(u) ? u : 'https://' + u).slice(0, 500));
+        obj.url = obj.urls[0] || null;
+        return m ? q(db.from('materials').update(obj).eq('id', m.id)) : q(db.from('materials').insert(obj));
+      },
       onDelete: m ? () => q(db.from('materials').delete().eq('id', m.id)) : null,
       onUndo: m ? () => { const { id, ...rest } = m; return q(db.from('materials').insert(rest)); } : null,
     });
+    const box = $('#mtUrls');
+    $('#mtUrlAdd').onclick = () => { box.insertAdjacentHTML('beforeend', urlRow()); box.lastElementChild.querySelector('input').focus(); };
+    box.onclick = e => { const d = e.target.closest('[data-mtu-del]'); if (d) { d.closest('.mt-url').remove(); if (!box.children.length) box.insertAdjacentHTML('beforeend', urlRow()); } };
   }
 
   // ----- Чат команди -----
