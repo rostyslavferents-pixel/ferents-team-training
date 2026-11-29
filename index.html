@@ -437,6 +437,10 @@
     .confirm-body p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; white-space: pre-line; }
     .confirm-body .btns { display: grid; gap: 8px; margin-top: 18px; padding-bottom: env(safe-area-inset-bottom); }
     .confirm-body .btn { width: 100%; padding: 14px; }
+    .privacy-sheet h3 { display: flex; align-items: center; gap: 8px; }
+    .privacy-list { margin: 12px 0 0; padding: 12px 12px 4px 32px; border: 1px solid var(--line); border-radius: 12px; outline: none; max-height: 42vh; overflow-y: auto; font-size: 14px; line-height: 1.45; color: var(--ink, inherit); }
+    .privacy-list li { margin-bottom: 8px; padding-left: 2px; }
+    .confirm-body p.privacy-consent { margin-top: 12px; color: inherit; font-size: 14px; font-weight: 600; }
     .confirm-body textarea { margin-top: 10px; font-size: 14px; }
     .toast { display: flex; align-items: center; gap: 14px; }
     .toast .act { background: none; border: 0; color: var(--gold); font: inherit; font-weight: 700; padding: 2px 0; cursor: pointer; white-space: nowrap; }
@@ -1364,6 +1368,7 @@
 
   // Іконки (лінійні, беруть колір тексту)
   const ICONS = {
+    shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
     medal: '<path d="M7.5 2.5h3.5l2.2 5.8M16.5 2.5H13l-1 2.6"/><circle cx="12" cy="15" r="6.5"/><path d="m12 11.8 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     attendance: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
@@ -3430,6 +3435,43 @@ notify pgrst, 'reload schema';`;
     dlg.showModal();
   }
 
+
+  // ===== Згода на обробку персональних даних (одноразове вікно для батьків) =====
+  // Текст має збігатися з розділом «Персональні дані» в zayava.html. Змінили текст — змініть версію.
+  const PRIVACY_VERSION = '2026-11';
+  const PRIVACY_TEXT = [
+    'Персональні дані обробляють: ГО «Львівська обласна федерація кіокушинкай карате» та сенсей секції Ференц Ростислав.',
+    'Які дані: відомості із заяви (ПІБ, дата народження, контакти батьків, стан здоровʼя, підпис), а також дані, що зʼявляються під час занять у додатку: відвідуваність, оплати, пояс і атестації, результати змагань, вага для змагань; для старшої групи — самооцінка самопочуття, сну та харчування, яку спортсмен вносить сам.',
+    'Мета: організація тренувань, облік внесків, участь у змаганнях і атестаціях, звʼязок із батьками, турбота про здоровʼя та безпеку дитини.',
+    'Повні дані бачить лише сенсей. Батьки бачать дані тільки своєї дитини. Дані не продаються й не передаються стороннім особам, крім організаторів змагань і федерації — лише в обсязі, потрібному для заявки (ПІБ, дата народження, вага, пояс).',
+    'Дані зберігаються в захищеній базі даних додатку з резервними копіями. Сповіщення надходять через Telegram-бот команди, якщо ви його підключили.',
+    'Дані зберігаються, поки дитина займається, і 1 рік після припинення занять, після чого видаляються (крім записів про оплати, які потрібно зберігати за законом).',
+    'Відповідно до ст. 8 Закону України «Про захист персональних даних» ви маєте право знати, які дані зберігаються, отримати їх копію, вимагати виправлення або видалення, а також відкликати згоду. Для цього достатньо написати сенсею.',
+  ];
+  const PRIVACY_CONSENT = 'Надаю згоду на обробку персональних даних моїх і моєї дитини — зазначених у заяві та тих, що зʼявляються під час занять, — відповідно до Закону України «Про захист персональних даних» на описаних вище умовах. Про свої права мене повідомлено.';
+  let privacyAsked = false;
+  async function checkPrivacy() {
+    if (privacyAsked || state.role !== 'member' || state.memberRole !== 'parent') return;
+    privacyAsked = true;
+    const { data, error } = await db.from('privacy_consents').select('version').eq('version', PRIVACY_VERSION).limit(1);
+    if (error || (data && data.length)) return; // немає таблиці або вже погодились
+    const d = $('#confirm');
+    d.innerHTML = `<div class="confirm-body privacy-sheet"><h3>${icon('shield')}Оновлені умови обробки даних</h3>
+      <p>Ми описали, як зберігаємо й використовуємо дані вашої дитини в додатку. Прочитайте, будь ласка, і підтвердьте — це один раз.</p>
+      <ol class="privacy-list">${PRIVACY_TEXT.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+      <p class="privacy-consent">${esc(PRIVACY_CONSENT)}</p>
+      <div class="btns"><button type="button" class="btn" data-ok>Погоджуюсь</button>
+      <button type="button" class="btn light" data-no>Пізніше</button></div></div>`;
+    d.querySelector('[data-no]').onclick = () => d.close();
+    d.querySelector('[data-ok]').onclick = async e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Зберігаємо…';
+      const { error: err } = await db.rpc('accept_privacy', { p_version: PRIVACY_VERSION, p_texts: { notice: PRIVACY_TEXT, consent: PRIVACY_CONSENT } });
+      if (err) { b.disabled = false; b.textContent = 'Погоджуюсь'; toast('Не вдалося зберегти. Спробуйте ще раз', true); return; }
+      d.close(); toast('Дякуємо! Згоду збережено');
+    };
+    d.showModal();
+  }
+
   // ===== Хто підключився: застосунок і Telegram (лише тренер) =====
   async function linkStatus() {
     const [mem, ma, tg] = await Promise.all([
@@ -3461,8 +3503,10 @@ notify pgrst, 'reload schema';`;
   }
   async function connectionsView() {
     setActions('');
-    const [ath, ls] = await Promise.all([q(db.from('athletes').select('*').order('full_name')), linkStatus()]);
+    const [ath, ls, pc] = await Promise.all([q(db.from('athletes').select('*').order('full_name')), linkStatus(),
+      db.from('privacy_consents').select('email').eq('version', PRIVACY_VERSION)]);
     if (!ls) { $('#view').innerHTML = sqlCard('Батьки бачать лише свою дитину', KIDS_SQL); return; }
+    const agreed = pc.error ? null : new Set((pc.data || []).map(r => String(r.email).toLowerCase()));
     const active = ath.filter(isActive);
     const noApp = [], noTg = [], ok = [];
     for (const a of active) {
@@ -3497,7 +3541,22 @@ notify pgrst, 'reload schema';`;
       ${block('Без застосунку', noApp, 'Ніхто з батьків чи сам спортсмен ще не зареєструвався. Надішліть посилання з розділу «Учасники».')}
       ${ls.tgOk ? block('Без Telegram', noTg, 'Є акаунт, але Telegram не підключено: Налаштування → Підключити Telegram.') : ''}
       ${block(ls.tgOk ? 'Все підключено' : 'Є акаунт у застосунку', ls.tgOk ? ok : [...noTg, ...ok])}
-      ${recentRows ? `<h3 style="margin:18px 0 6px">Останні підключення Telegram</h3><div class="list">${recentRows}</div>` : ''}`;
+      ${recentRows ? `<h3 style="margin:18px 0 6px">Останні підключення Telegram</h3><div class="list">${recentRows}</div>` : ''}
+      ${agreed ? consentBlock() : ''}`;
+    function consentBlock() {
+      // Діти, у яких є батьки в додатку: хто з батьків уже погодився з умовами обробки даних
+      const yes = [], no = [];
+      for (const a of active) {
+        const st = ls.by.get(String(a.id));
+        const parents = st ? st.people.filter(p => p.role === 'parent') : [];
+        if (!parents.length) continue;
+        (parents.some(p => agreed.has(p.email)) ? yes : no).push(a);
+      }
+      if (!yes.length && !no.length) return '';
+      return `<h3 style="margin:22px 0 6px">${icon('shield')}Згода на обробку даних — ${yes.length}/${yes.length + no.length}</h3>
+        <p class="muted small" style="margin:0 0 8px">Батьки бачать вікно з умовами при вході в додаток і натискають «Погоджуюсь». Нижче — ті, хто ще не підтвердив.</p>
+        ${no.length ? `<div class="list">${no.map(row).join('')}</div>` : '<p class="muted small">Усі батьки в додатку погодились ✓</p>'}`;
+    }
   }
 
   async function athletesView() {
@@ -8415,6 +8474,7 @@ end $$;\n` });
       if (pendingJoin() && state.role !== 'coach') await claimJoin();
       render();
       flushQueue();
+      checkPrivacy().catch(() => {});
     } else {
       hideSplash();
       state.role = null;
