@@ -1242,7 +1242,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.82';
+  const APP_VERSION = 'v3.83';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -4611,6 +4611,7 @@ notify pgrst, 'reload schema';`;
       <div class="list">${done.filter(a => !warn.has(String(a.id))).map(row).join('') || (warned.length ? '' : '<div class="empty">Сьогодні ще ніхто не відмітився</div>')}</div>
       ${not.length ? `<h3>Не відмітились (${not.length})</h3><div class="list">${not.map(row).join('')}</div>` : ''}
       <h3>За місяць</h3>
+      <a class="link st-link" href="#stats/hlth">${icon('chart')}Хто скільки разів відмітився за місяць →</a>
       <div class="chips seg">${mBtn(ym, 'Цей місяць')}${mBtn(shiftMonth(ym, -1), MONTHS[Number(shiftMonth(ym, -1).slice(5)) - 1])}</div>
       <div class="list">${table.map(x => { const z = x.sc != null && readyZone(Math.round(x.sc));
         return `<a class="row" href="#sleep/${encodeURIComponent(x.a.id)}"><div class="grow"><strong>${esc(x.a.full_name)}</strong>
@@ -5042,7 +5043,8 @@ notify pgrst, 'reload schema';`;
       ${rows.length ? '<button class="btn light wide" id="allBtn">Відмітити всіх присутніми</button>' : ''}
       <h3>${fmtMonth(state.date.slice(0, 7))}: відвідування</h3>
       <div class="list" id="stats"></div>
-      <a class="link st-link" href="#stats/att">${icon('chart')}Таблиця і статистика відвідувань →</a>`;
+      <a class="link st-link" href="#stats/att">${icon('chart')}Таблиця і статистика відвідувань →</a>
+      <a class="link st-link" href="#stats/hlth">${icon('chart')}Відмітки стану здоровʼя: хто скільки разів відмітився →</a>`;
 
     const updateSum = () => {
       const n = $('#attList').querySelectorAll('input:checked').length;
@@ -5211,19 +5213,26 @@ notify pgrst, 'reload schema';`;
   async function statsView() {
     if (!isCoach()) { location.hash = '#home'; return; }
     // Перехід з «Відміток» чи «Оплат»: відкриваємо потрібну таблицю за той самий місяць
+    // Відмітки стану здоровʼя живуть у вкладці «Відмітки» (#stats/hlth), а не серед вкладок статистики
+    const hlth = state.param === 'hlth';
+    if (hlth) {
+      if (state.statTab !== 'hlth') { state.statTab = 'hlth'; state.statMonth = today().slice(0, 7); }
+      $('#pageTitle').textContent = 'Відмітки стану здоровʼя';
+      $('#backLink').href = '#attendance'; $('#backLink').hidden = false;
+    } else if (state.statTab === 'hlth') { state.statTab = 'att'; state.statMonth = today().slice(0, 7); }
     if (state.param === 'att' || state.param === 'pay') {
       state.statTab = state.param; state.statPeriod = 'month';
       state.statMonth = state.param === 'att' ? state.date.slice(0, 7) : state.month;
       history.replaceState(null, '', '#stats');
     }
     setActions('<button class="btn light" id="stXls" aria-label="Скачати таблицю в Excel">⬇️ Excel</button>');
-    const tabs = `<div class="chips seg st-tabs">
+    const tabs = hlth ? '' : `<div class="chips seg st-tabs">
         <button type="button" class="chip ${state.statTab === 'att' ? 'on' : ''}" data-stab="att">✓ Відвідування</button>
         <button type="button" class="chip ${state.statTab === 'pay' ? 'on' : ''}" data-stab="pay">₴ Оплати</button></div>`;
     const periods = state.statTab === 'att' ? `<div class="chips seg">
         <button type="button" class="chip ${state.statPeriod === 'month' ? 'on' : ''}" data-speriod="month">По днях місяця</button>
         <button type="button" class="chip ${state.statPeriod === 'season' ? 'on' : ''}" data-speriod="season">За сезон</button></div>` : '';
-    const bySeason = state.statTab === 'pay' || state.statPeriod === 'season';
+    const bySeason = state.statTab === 'pay' || (state.statTab === 'att' && state.statPeriod === 'season');
     const sy = seasonOf(state.statMonth);
     const bar = `<div class="bar">
         <button class="btn light sq" data-sshift="-1" aria-label="Назад">‹</button>
@@ -5231,12 +5240,13 @@ notify pgrst, 'reload schema';`;
         <button class="btn light sq" data-sshift="1" aria-label="Вперед">›</button></div>`;
     const sortChips = `<div class="chips st-sort"><span class="muted small">Сортувати:</span>
         <button type="button" class="chip ${state.statSort === 'name' ? 'on' : ''}" data-ssort="name">за прізвищем</button>
-        <button type="button" class="chip ${state.statSort === 'top' ? 'on' : ''}" data-ssort="top">${state.statTab === 'att' ? 'за відвідуваністю' : 'за боргом'}</button></div>`;
+        <button type="button" class="chip ${state.statSort === 'top' ? 'on' : ''}" data-ssort="top">${state.statTab === 'att' ? 'за відвідуваністю' : state.statTab === 'hlth' ? 'хто менше відмічався' : 'за боргом'}</button></div>`;
 
     const ath = await q(db.from('athletes').select('*').order('full_name'));
     noteSection(ath);
-    const rows = ath.filter(a => isActive(a) && inFilter(a));
-    const res = state.statTab === 'att'
+    const rows = ath.filter(a => isActive(a) && inFilter(a) && (state.statTab !== 'hlth' || canReady(a)));
+    const res = state.statTab === 'hlth' ? await hlthMonthStats(rows)
+      : state.statTab === 'att'
       ? await (bySeason ? attSeasonStats(rows, sy) : attMonthStats(rows))
       : await payStats(rows, sy);
 
@@ -5248,7 +5258,7 @@ notify pgrst, 'reload schema';`;
       <h3>${res.title}</h3>
       ${rows.length ? sortChips : ''}
       ${rows.length ? `<div class="st-wrap"><table class="stbl">${res.table}</table></div>${res.legend || ''}`
-        : '<div class="empty">У цій групі немає активних спортсменів</div>'}`;
+        : `<div class="empty">${state.statTab === 'hlth' ? 'Відмітки стану здоровʼя ведуть спортсмени старшої групи — у цьому фільтрі їх немає' : 'У цій групі немає активних спортсменів'}</div>`}`;
 
     $('#view').onclick = e => {
       const info = e.target.closest('[data-pinfo]');
@@ -5265,7 +5275,7 @@ notify pgrst, 'reload schema';`;
       try {
         const scope = [state.section !== 'Усі' && state.hasSection ? state.section : '', state.group !== 'Усі' ? state.group : ''].filter(Boolean).join('-');
         await saveFile(makeXlsx([{ name: res.title, rows: res.xls }]),
-          `Ferents-${state.statTab === 'att' ? 'Відвідування' : 'Оплати'}-${bySeason ? sy + '-' + (sy + 1) : state.statMonth}${scope ? '-' + scope : ''}.xlsx`);
+          `Ferents-${state.statTab === 'att' ? 'Відвідування' : state.statTab === 'hlth' ? 'Здоровʼя' : 'Оплати'}-${bySeason ? sy + '-' + (sy + 1) : state.statMonth}${scope ? '-' + scope : ''}.xlsx`);
         toast('Файл Excel готовий');
       } catch (err) { toast('Не вдалося зберегти файл', true); }
     };
@@ -5317,6 +5327,49 @@ notify pgrst, 'reload schema';`;
       legend: '<p class="muted small st-leg"><span class="y">●</span> був · <span class="n">–</span> пропустив тренування своєї групи · порожньо — у групи не було тренування</p>',
       xls: [['Спортсмен', 'Секція', 'Група', ...days.map(dmy), 'Разом', 'Тренувань групи', '%'],
         ...list.map(a => [a.full_name, a.section || '', a.group_name || '', ...days.map(d => pres.get(String(a.id))?.has(d) ? '+' : grpDays.get(grpKey(a))?.has(d) ? '–' : ''), n(a), of(a), pct(n(a), of(a))])],
+    };
+  }
+
+  // Відмітки стану здоровʼя (ранкова готовність) за місяць: хто скільки днів відмітився
+  async function hlthMonthStats(rows) {
+    const ym = state.statMonth, from = ym + '-01', to = shiftMonth(ym, 1) + '-01', t = today();
+    const marks = await fetchRows(() => db.from('readiness').select('athlete_id, date, score').gte('date', from).lt('date', to).order('date'));
+    const last = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0).getDate();
+    const days = Array.from({ length: last }, (_, i) => ym + '-' + String(i + 1).padStart(2, '0')).filter(d => d <= t);              // майбутні дні не рахуємо
+    const ids = new Set(rows.map(a => String(a.id))), by = new Map();
+    marks.forEach(m => { const id = String(m.athlete_id); if (!ids.has(id)) return; if (!by.has(id)) by.set(id, new Map()); by.get(id).set(m.date, m); });
+    // Рахуємо з дня першої відмітки в команді, якщо в цьому місяці вона почалась пізніше 1-го
+    const firstAll = marks.length ? marks[0].date : null;
+    const base = days.filter(d => !firstAll || d >= firstAll || firstAll < from);
+    const D = base.length;
+    const n = a => by.get(String(a.id))?.size || 0;
+    const lastOf = a => { const m = by.get(String(a.id)); return m && m.size ? [...m.keys()].sort().pop() : null; };
+    const total = rows.reduce((s, a) => s + n(a), 0);
+    const zero = rows.filter(a => !n(a)).length;
+    const low = rows.filter(a => n(a) && pct(n(a), D) < 50).length;
+    const kpis = kpi(D, 'днів у підрахунку') + kpi(pct(total, D * rows.length) + '%', 'днів з відміткою') +
+      kpi(zero, 'не відмітились жодного разу', zero ? 'warn' : '') + kpi(low, 'відмічаються рідше ніж через день', low ? 'warn' : '');
+    const list = state.statSort === 'top'
+      ? rows.slice().sort((x, y) => n(x) - n(y) || x.full_name.localeCompare(y.full_name, 'uk'))
+      : rows;
+    const dmy = d => d.split('-').reverse().slice(0, 2).join('.');
+    // Підсумок одразу біля прізвища, далі — дні (лише ті, що в підрахунку)
+    const head = `<thead><tr><th class="nm">Спортсмен</th><th>Разом</th><th>%</th><th>Остання</th>${base.map(d => `<th class="d"><b>${Number(d.slice(8))}</b><small>${WD_SHORT[weekdayOf(d)]}</small></th>`).join('')}</tr></thead>`;
+    const body = list.map(a => {
+      const m = by.get(String(a.id)), lo = lastOf(a);
+      return `<tr>${nameCell(a)}<td class="tot">${n(a)}<small>/${D}</small></td>${pctCell(pct(n(a), D))}
+        <td class="pc">${lo ? dmy(lo) : '<span style="color:#ef4444">ніколи</span>'}</td>${base.map(d => { const r = m?.get(d);
+          if (r) { const z = readyZone(r.score); return `<td class="y" style="color:${z.c}" title="${r.score}%">●</td>`; }
+          return '<td class="n">–</td>'; }).join('')}</tr>`;
+    }).join('');
+    const foot = `<tfoot><tr><th class="nm">Відмітились</th><td class="tot">${total}</td>${pctCell(pct(total, D * rows.length))}<td></td>${base.map(d => `<td>${list.filter(a => by.get(String(a.id))?.has(d)).length}</td>`).join('')}</tr></tfoot>`;
+    return {
+      kpis, title: `Відмітки стану здоровʼя · ${fmtMonth(ym)}`,
+      table: head + `<tbody>${body}</tbody>` + foot,
+      legend: `<p class="muted small st-leg"><span class="y">●</span> відмітився (колір — готовність: <span style="color:#22c55e">●</span> добре, <span style="color:#eab308">●</span> середньо, <span style="color:#ef4444">●</span> важко) · <span class="n">–</span> не відмітився. ${firstAll && firstAll > from ? `Рахуємо з ${dmy(firstAll)} — з дня, коли почались відмітки. ` : ''}Рахуються лише спортсмени старшої групи.</p>`,
+      xls: [['Спортсмен', 'Секція', 'Група', 'Разом', 'Днів у підрахунку', '%', 'Остання відмітка', ...base.map(dmy)],
+        ...list.map(a => { const m = by.get(String(a.id)), lo = lastOf(a);
+          return [a.full_name, a.section || '', a.group_name || '', n(a), D, pct(n(a), D), lo ? dmy(lo) : 'ніколи', ...base.map(d => m?.has(d) ? m.get(d).score + '%' : '–')]; })],
     };
   }
 
