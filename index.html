@@ -319,7 +319,7 @@
       background: var(--card); border-top: 1px solid var(--line);
       padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px #0000000a;
     }
-    .tabbar .tabs { max-width: 640px; margin: auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .tabbar .tabs { max-width: 640px; margin: auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .tab {
       position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
       padding: 9px 2px 8px; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 500;
