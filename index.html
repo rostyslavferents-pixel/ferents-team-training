@@ -1185,6 +1185,63 @@
       .tm-ph { width: 100%; font-size: 20px; }
       .tm-ctl { position: absolute; right: 18px; bottom: 18px; flex-direction: column; gap: 12px; }
     }
+    /* ---- Нові фішки: вогник серії, відлік до змагань, день народження ---- */
+    .fx-ov { position: fixed; inset: 0; z-index: 200; background: #05080d; color: #fff; display: flex; flex-direction: column; overflow: hidden; animation: fxFade .3s ease both; }
+    .fx-ov.out { animation: fxFade .3s ease reverse both; }
+    .fx-halo { position: absolute; left: -30%; right: -30%; top: 8%; height: 60%; border-radius: 50%; background: radial-gradient(closest-side, var(--fx-glow), transparent); animation: fxBreathe 2.4s ease-in-out infinite; }
+    .fx-em { position: absolute; bottom: -10px; width: 6px; height: 6px; border-radius: 50%; animation: fxEmber linear infinite; }
+    .fx-body { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px; }
+    .fx-flame { font-size: var(--fx-size); line-height: 1; filter: var(--fx-filter); display: inline-block; animation: fxBorn .9s cubic-bezier(.2,.8,.2,1) both; }
+    .fx-flame i { font-style: normal; display: inline-block; transform-origin: 50% 90%; animation: fxFlick 1.2s ease-in-out .9s infinite; }
+    .fx-num { font-size: 76px; font-weight: 800; line-height: 1; margin-top: 6px; color: var(--fx-c); font-variant-numeric: tabular-nums; }
+    .fx-t { font-size: 22px; font-weight: 800; margin-top: 6px; animation: fxRise .5s .8s ease both; }
+    .fx-p { font-size: 15px; color: #d1d5db; margin-top: 10px; line-height: 1.45; animation: fxRise .5s 1.1s ease both; }
+    .fx-next { margin-top: 18px; background: rgba(255,255,255,.08); border-radius: 99px; padding: 8px 16px; font-size: 13px; color: #e5e7eb; animation: fxRise .5s 1.4s ease both; }
+    .fx-btn { position: relative; margin: 0 16px max(22px, env(safe-area-inset-bottom)); min-height: 52px; border: 0; border-radius: 14px; background: var(--fx-c); color: #111827; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .fx-cd { position: relative; overflow: hidden; border-radius: 20px; padding: 18px; margin: 0 0 12px; color: #fff; text-decoration: none; display: block;
+      background: linear-gradient(120deg, #0b0f17, #1f2937, #0b0f17); background-size: 300% 100%; animation: fxPan 9s ease-in-out infinite alternate; box-shadow: 0 6px 20px #0000001f; }
+    .fx-cd small { display: block; font-size: 12px; letter-spacing: .12em; color: var(--gold); font-weight: 700; }
+    .fx-cd strong { display: block; font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .fx-cd > span { display: block; font-size: 13px; color: #d1d5db; margin-top: 2px; }
+    .fx-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; text-align: center; }
+    .fx-cells div { background: rgba(255,255,255,.08); border-radius: 12px; padding: 9px 0; perspective: 200px; }
+    .fx-cells b { display: block; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .fx-cells em { font-style: normal; font-size: 11px; color: #d1d5db; }
+    .fx-cells div:last-child { background: rgba(209,168,75,.22); } .fx-cells div:last-child b { color: var(--gold); }
+    .fx-cells b.tick { animation: fxTick .45s ease-out; }
+    .fx-cd.day { background: var(--gold); color: #111827; animation: none; }
+    .fx-cd.day strong { font-size: 30px; line-height: 1.15; } .fx-cd.day > span { color: #3b2f12; font-size: 15px; font-weight: 600; } .fx-cd.day small { color: #3b2f12; }
+    .fx-cd.day::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); animation: fxSweep 2.6s ease-in-out infinite; }
+    .fx-beat { display: inline-block; animation: fxBeat 1.4s ease-in-out infinite; }
+    .fx-bday { position: relative; overflow: hidden; background: var(--card); border: 2px solid var(--gold); border-radius: 22px; padding: 22px 18px; margin: 0 0 12px; text-align: center; box-shadow: 0 8px 30px rgba(209,168,75,.25); }
+    .fx-bday .cake { font-size: 64px; display: inline-block; animation: fxCake 1.5s ease-in-out infinite; }
+    .fx-bday h2 { margin: 8px 0 4px; font-size: 24px; line-height: 1.2; }
+    .fx-bday p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+    .fx-bday .fx-cnt { margin-top: 14px; background: var(--bg); border-radius: 14px; padding: 10px; font-size: 14px; }
+    .fx-team { display: flex; align-items: center; gap: 12px; background: var(--head); color: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 12px; position: relative; }
+    .fx-team > span { font-size: 30px; }
+    .fx-team div { flex: 1; font-size: 14px; line-height: 1.4; }
+    .fx-team button { flex: none; min-height: 44px; border: 0; border-radius: 12px; padding: 0 14px; background: var(--gold); color: #111827; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .fx-team button:disabled { background: rgba(255,255,255,.15); color: #fff; }
+    .fx-conf { position: fixed; inset: 0; pointer-events: none; z-index: 210; overflow: hidden; }
+    .fx-conf i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fxFall linear forwards; }
+    .fx-pop { position: absolute; font-size: 26px; pointer-events: none; animation: fxUp 1s ease-out forwards; }
+    .fx-test { border: 2px dashed var(--gold); border-radius: 18px; padding: 14px; margin: 0 0 14px; }
+    .fx-test b { display: block; margin-bottom: 10px; } .fx-test .chips { flex-wrap: wrap; }
+    @keyframes fxFade { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes fxBorn { 0% { transform: scale(0) translateY(40px); opacity: 0 } 60% { transform: scale(1.25); opacity: 1 } 100% { transform: scale(1) } }
+    @keyframes fxFlick { 0%, 100% { transform: scale(1) rotate(-3deg) } 50% { transform: scale(1.08, 1.14) rotate(3deg) } }
+    @keyframes fxEmber { 0% { transform: translateY(0) scale(1); opacity: 0 } 15% { opacity: 1 } 100% { transform: translateY(-75vh) scale(.2); opacity: 0 } }
+    @keyframes fxBreathe { 0%, 100% { opacity: .55; transform: scale(1) } 50% { opacity: .9; transform: scale(1.12) } }
+    @keyframes fxRise { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+    @keyframes fxPan { 0% { background-position: 0% 50% } 100% { background-position: 100% 50% } }
+    @keyframes fxTick { 0% { transform: rotateX(90deg); opacity: .2 } 100% { transform: none; opacity: 1 } }
+    @keyframes fxSweep { 0% { left: -50% } 100% { left: 150% } }
+    @keyframes fxBeat { 0%, 100% { transform: scale(1) } 15% { transform: scale(1.18) } 30% { transform: scale(1) } }
+    @keyframes fxCake { 0%, 100% { transform: rotate(-6deg) scale(1) } 50% { transform: rotate(6deg) scale(1.08) } }
+    @keyframes fxFall { 0% { transform: translateY(0) rotate(0) } 100% { transform: translateY(110vh) rotate(720deg) } }
+    @keyframes fxUp { 0% { transform: translateY(0) scale(.6); opacity: 1 } 100% { transform: translateY(-90px) scale(1.4); opacity: 0 } }
+    @media (prefers-reduced-motion: reduce) { .fx-ov *, .fx-cd, .fx-cd *, .fx-cd::after, .fx-bday *, .fx-conf i { animation: none !important; } .fx-conf { display: none; } }
   </style>
 </head>
 
@@ -1257,12 +1314,13 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.95';
+  const APP_VERSION = 'v3.96';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
-  const ROOTP = BETA ? '../' : './'; // де лежать спільні файли сайту
-  document.getElementById('appVersion').textContent = APP_VERSION + (BETA ? ' · пробна версія' : '');
+  const TEST = /\/test(\/|$)/.test(location.pathname); // тестова версія нових фішок
+  const ROOTP = BETA || TEST ? '../' : './'; // де лежать спільні файли сайту
+  document.getElementById('appVersion').textContent = APP_VERSION + (BETA || TEST ? ' · пробна версія' : '');
 
   // ===== Особисті налаштування (зберігаються на пристрої) =====
   const DEFAULT_SETTINGS = { theme: 'auto', accent: '#d1a84b', zoom: 1, motto: '', showStats: true, showToday: true, showBdays: true };
@@ -3025,7 +3083,16 @@ notify pgrst, 'reload schema';`;
           return `<a class="row" href="#attendance" data-now-group="${esc(s.group_name || '')}" data-now-section="${esc(s.section || '')}"><span class="m-ic${nowM >= st && nowM <= en ? ' on' : ''}">${hhmm(s.start_time)}</span>
             <div class="grow"><strong>${esc(s.group_name || '')}</strong><span>${esc([s.section, stat].filter(Boolean).join(' · '))}</span></div><b class="m-val">${n}/${total}</b></a>`; }).join('')}</div>` : '';
     }
+    const fxEv = TEST ? (await q(db.from('events').select('*').gte('date', t).order('date').limit(1)))[0] : null;
     $('#view').innerHTML = `
+      ${TEST ? `<div class="fx-test"><b>🧪 Тестова версія: нові фішки</b>
+        <div class="muted small" style="margin-bottom:8px">Вогник — як побачить спортсмен після серії тренувань:</div>
+        <div class="chips">${[10, 20, 30, 40, 50, 100].map(m => `<button type="button" class="chip" data-fx-demo="${m}">🔥 ${m}</button>`).join('')}</div>
+        <div class="muted small" style="margin:12px 0 8px">День народження — картки в день народження:</div>
+        <div class="chips"><button type="button" class="chip" data-fx-demo="bday">🎂 Показати</button></div>
+        <div id="fxDemoBday"></div>
+        ${fxEv ? `<div class="muted small" style="margin:12px 0 8px">Відлік — з'являється у спортсменів-учасників за 30 днів до змагань:</div>${fxCountdownHtml(fxEv, '', '#events')}
+          <div class="muted small" style="margin:4px 0 8px">А так у день змагань:</div>${fxCountdownHtml({ ...fxEv, date: t }, '', '#events')}` : ''}</div>` : ''}
       ${monoTop}
       ${installCard()}
       ${pushC}
@@ -3057,6 +3124,15 @@ notify pgrst, 'reload schema';`;
 
     // Перед переходом готуємо фільтри: сьогоднішня дата, поточний місяць, потрібна група
     $('#view').onclick = e => {
+      const demo = e.target.closest('[data-fx-demo]');
+      if (demo) {
+        if (demo.dataset.fxDemo !== 'bday') return fxFire(Number(demo.dataset.fxDemo), '');
+        const box = $('#fxDemoBday'); fxConfetti();
+        box.innerHTML = '<div style="height:10px"></div>' + fxBirthdayHtml([{ id: 'demo', full_name: 'Петренко Іван', age: 11, cheers: 14, mine: true }])
+          + '<div class="muted small" style="margin:4px 0 8px">А так бачать інші спортсмени (кнопка надішле привітання в чат):</div>'
+          + `<div class="fx-team"><span>🎂</span><div>Сьогодні свято: <b>Петренко Іван</b> — 11 років!</div><button type="button" onclick="this.disabled=true;this.textContent='Привітав ✓'">Привітати 🎉</button></div>`;
+        return;
+      }
       const nowLink = e.target.closest('[data-now-group]');
       const reset = e.target.closest('[data-reset]');
       if (nowLink) {
@@ -3068,6 +3144,123 @@ notify pgrst, 'reload schema';`;
   }
 
   // ----- Головна для батьків і спортсменів -----
+  // ===== Нові фішки: вогник за серію, відлік до змагань, день народження =====
+  const FX_LV = [
+    { m: 10, size: '110px', filter: 'none', glow: 'rgba(234,88,12,.55)', c: '#fb923c', p: 'Перший вогник запалено 🔥\nТак тримати!' },
+    { m: 20, size: '130px', filter: 'saturate(1.4)', glow: 'rgba(239,68,68,.6)', c: '#f87171', p: 'Вогонь розгорається!\nТи тренуєшся як справжній боєць 🥋' },
+    { m: 30, size: '145px', filter: 'hue-rotate(18deg) saturate(1.6) brightness(1.15)', glow: 'rgba(209,168,75,.7)', c: '#d1a84b', p: 'Золотий вогник ✨\nТакої серії немає майже ні в кого!' },
+    { m: 50, size: '155px', filter: 'hue-rotate(190deg) saturate(1.3) brightness(1.1)', glow: 'rgba(59,130,246,.65)', c: '#60a5fa', p: 'Синій вогонь — найгарячіший 💙\nЦе рівень чемпіона!' },
+    { m: 100, size: '165px', filter: 'hue-rotate(250deg) saturate(1.5) brightness(1.15)', glow: 'rgba(168,85,247,.7)', c: '#c084fc', p: 'ЛЕГЕНДА FERENTSTEAM 👑\nСтільки тренувань без жодного пропуску!' },
+  ];
+  const fxLevel = m => [...FX_LV].reverse().find(l => m >= l.m) || FX_LV[0];
+  const fxNextText = m => { const n = m + 10; const l = fxLevel(n);
+    return l.m === n && l.m !== fxLevel(m).m ? `Наступний — ${n}: ${{ 20: 'червоний вогник 🔥', 30: 'золотий вогник ✨', 50: 'синій вогонь 💙', 100: 'легендарний 💜' }[n]}` : `Наступний вогник — ${n} 🔥`; };
+  const fxStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fxStore(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  // Святковий екран за 10, 20, 30… тренувань поспіль
+  function fxFire(m, name) {
+    const l = fxLevel(m);
+    const ov = document.createElement('div');
+    ov.className = 'fx-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', `${m} тренувань поспіль`);
+    ov.style.cssText = `--fx-glow:${l.glow};--fx-c:${l.c};--fx-size:${l.size};--fx-filter:${l.filter}`;
+    const em = Array.from({ length: 22 }, (_, i) => `<i class="fx-em" style="left:${(i * 53) % 96 + 2}%;background:${i % 3 ? l.c : '#fde68a'};animation-duration:${3 + (i % 5) * .8}s;animation-delay:${-((i * .43) % 4)}s"></i>`).join('');
+    ov.innerHTML = `<div class="fx-halo"></div>${em}<div class="fx-body">
+        <span class="fx-flame"><i>🔥</i></span><div class="fx-num">0</div>
+        <div class="fx-t">${name ? esc(name) + ': ' : ''}${m} тренувань поспіль!</div>
+        <div class="fx-p">${esc(l.p).replace('\n', '<br>')}</div><div class="fx-next">${fxNextText(m)}</div></div>
+      <button type="button" class="fx-btn">Вогонь! 💪</button>`;
+    document.body.appendChild(ov);
+    const num = ov.querySelector('.fx-num'), t0 = performance.now();
+    const step = now => { const k = fxStill() ? 1 : Math.min(1, (now - t0) / 1100); num.textContent = Math.round(m * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {}
+    const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 300); };
+    ov.querySelector('.fx-btn').onclick = close;
+    ov.querySelector('.fx-btn').focus();
+  }
+  // Показати вогник один раз за кожну нову позначку серії
+  async function fxCheckStreaks(kids) {
+    for (const a of kids.slice(0, 3)) {
+      const { data } = await db.rpc('athlete_streak', { p_athlete: a.id });
+      const s = data && data[0]; if (!s || s.streak < 10) continue;
+      const m = Math.floor(s.streak / 10) * 10, key = `ft-fire-${a.id}-${s.started}`;
+      if (Number(fxStore(key) || 0) >= m) continue;
+      fxStore(key, String(m));
+      fxFire(m, isAthleteM() && kids.length === 1 ? '' : firstNameOf(a.full_name));
+      return;
+    }
+  }
+
+  // Конфеті на весь екран
+  function fxConfetti() {
+    if (fxStill()) return;
+    const cols = ['#d1a84b', '#ea580c', '#2563eb', '#16a34a', '#db2777', '#111827'];
+    const box = document.createElement('div'); box.className = 'fx-conf'; box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = Array.from({ length: 60 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cols[i % 6]};animation-duration:${2.4 + (i % 7) * .35}s;animation-delay:${(i % 10) * .12}s;margin-left:${(i % 3) * 8}px"></i>`).join('');
+    document.body.appendChild(box); setTimeout(() => box.remove(), 6000);
+  }
+  // Злітають емоджі над кнопкою
+  function fxPops(btn) {
+    if (fxStill()) return;
+    const r = btn.getBoundingClientRect();
+    ['🎉', '❤️', '🥳'].forEach((e, i) => { const s = document.createElement('span'); s.className = 'fx-pop'; s.textContent = e;
+      s.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 40 + i * 28}px;top:${r.top - 10}px;z-index:210`;
+      document.body.appendChild(s); setTimeout(() => s.remove(), 1100); });
+  }
+
+  // Картка-відлік до змагань (у день змагань — золота)
+  function fxCountdownHtml(e, who, href) {
+    const t = today(), dd = Math.round((new Date(e.date + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
+    const place = e.place ? ' · ' + esc(e.place) : '';
+    if (dd === 0) return `<a class="fx-cd day" href="${href}"><small>ДЕНЬ ЗМАГАНЬ</small>
+        <strong><span class="fx-beat">🥋</span> Сьогодні бій!</strong><span>${esc(e.title)}${place}</span>
+        <span style="margin-top:8px;font-weight:500">${who ? esc(who) + ', с' : 'С'}енсей і вся команда вболівають за тебе 💪🇺🇦</span></a>`;
+    const at = new Date(e.date + 'T09:00:00');
+    return `<a class="fx-cd" href="${href}" data-fx-to="${at.toISOString()}"><small>ДО ЗМАГАНЬ ⏳</small>
+        <strong>${esc(e.title)}</strong><span>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })}${place}${who ? '<br>Бере участь: ' + esc(who) : ''}</span>
+        <div class="fx-cells"><div><b data-u="d">–</b><em>днів</em></div><div><b data-u="h">–</b><em>год</em></div><div><b data-u="m">–</b><em>хв</em></div><div><b data-u="s">–</b><em>сек</em></div></div></a>`;
+  }
+  function fxTickAll() {
+    document.querySelectorAll('[data-fx-to]').forEach(el => {
+      let ms = Math.max(0, new Date(el.dataset.fxTo) - Date.now());
+      const d = Math.floor(ms / 864e5); ms -= d * 864e5; const h = Math.floor(ms / 36e5); ms -= h * 36e5;
+      const m = Math.floor(ms / 6e4), s = Math.floor((ms - m * 6e4) / 1000), p = n => String(n).padStart(2, '0');
+      const v = { d: String(d), h: p(h), m: p(m), s: p(s) };
+      el.querySelectorAll('[data-u]').forEach(b => { const nv = v[b.dataset.u]; if (b.textContent !== nv) { b.textContent = nv; if (!fxStill()) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } } });
+    });
+  }
+  setInterval(fxTickAll, 1000);
+
+  // День народження: свій спортсмен — велика картка; інші — картка з кнопкою «Привітати»
+  function fxBirthdayHtml(list) {
+    const mine = list.filter(b => b.mine), others = isAthleteM() ? list.filter(b => !b.mine) : [];
+    return mine.map(b => `<div class="fx-bday"><span class="cake">🎂</span>
+        <h2>З днем народження,<br>${esc(firstNameOf(b.full_name))}! 🎉</h2>
+        ${b.age > 0 ? `<p class="muted" style="font-size:15px">Сьогодні тобі <b style="color:var(--ink)">${b.age}</b> 🥳</p>` : ''}
+        <p>Сенсей і вся команда бажають сили, швидкості та нових перемог! 🥋💪</p>
+        <div class="fx-cnt">${b.cheers ? `<b>${b.cheers}</b> ${b.cheers % 10 === 1 && b.cheers % 100 !== 11 ? 'друг з команди вже привітав' : 'друзів з команди вже привітали'} ❤️` : 'Друзі з команди скоро привітають ❤️'}</div></div>`).join('')
+      + others.map(b => `<div class="fx-team"><span>🎂</span>
+        <div>Сьогодні свято: <b>${esc(b.full_name)}</b>${b.age > 0 ? ` — ${b.age} ${yearsWord(b.age)}` : ''}!${b.cheers ? `<br><small style="opacity:.75">Привітали: ${b.cheers} ❤️</small>` : ''}</div>
+        <button type="button" data-fx-cheer="${esc(b.id)}" data-fx-name="${esc(firstNameOf(b.full_name))}"${b.cheered ? ' disabled' : ''}>${b.cheered ? 'Привітав ✓' : 'Привітати 🎉'}</button></div>`).join('');
+  }
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-fx-cheer]'); if (!btn || btn.disabled) return;
+    btn.disabled = true; fxPops(btn);
+    const { error } = await db.rpc('cheer_birthday', { p_athlete: btn.dataset.fxCheer });
+    if (error) { btn.disabled = false; toast('Не вдалося привітати', true); return; }
+    btn.textContent = 'Привітав ✓';
+    db.from('chat_messages').insert({ body: `🎉 З днем народження, ${btn.dataset.fxName}! 🎂🥋` }).then(() => {}, () => {});
+    toast('Привітання надіслано в чат команди 🎉');
+  });
+  async function fxBirthdays() {
+    const { data } = await db.rpc('today_birthdays');
+    const list = data || [];
+    const mine = list.find(b => b.mine);
+    if (mine && fxStore('ft-bday-' + mine.id) !== today()) { fxStore('ft-bday-' + mine.id, today()); setTimeout(fxConfetti, 400); }
+    return fxBirthdayHtml(list);
+  }
+
   async function memberHomeView() {
     const t = today(), ym = t.slice(0, 7), monthStart = ym + '-01';
     // База сама віддає лише «своїх» спортсменів (прив'язку робить тренер в «Учасниках»)
@@ -3085,6 +3278,7 @@ notify pgrst, 'reload schema';`;
     const plansSoon = canSee('plans') && kidGroups.length ? await db.from('training_plans').select('group_name, date').in('group_name', kidGroups).gte('date', t).lte('date', shiftDate(t, 7)).then(r => r.data || [], () => []) : [];
     const pmNew = await db.from('coach_messages').select('id, body').is('read_at', null).order('created_at', { ascending: false }).limit(20).then(r => r.data || [], () => []);
     const pollsNow = canSee('news') ? ((await loadPolls(10).catch(() => null)) || []).filter(p => !p.closed && !p.mine) : [];
+    const bdayHtml = await fxBirthdays().catch(() => '');
     const kids = kids0.filter(isActive).length ? kids0.filter(isActive) : kids0;
     state.kidIds = kids.map(a => String(a.id));
     drawTabbar('home');
@@ -3145,7 +3339,8 @@ notify pgrst, 'reload schema';`;
       const whenEv = dd === 0 ? 'сьогодні' : dd === 1 ? 'завтра' : `через ${dd} дн.`;
       const who = kids.length > 1 || !isAthleteM()
         ? going(myEv).map(id => kids.find(a => String(a.id) === id)?.full_name).filter(Boolean).map(firstNameOf).join(', ') : '';
-      myEvBlock = `<a class="now${dd <= 7 ? '' : ' soon'}" href="${tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events'}"><i class="dot"></i>
+      if (dd <= 30) myEvBlock = fxCountdownHtml(myEv, who, tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events');
+      else myEvBlock = `<a class="now${dd <= 7 ? '' : ' soon'}" href="${tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events'}"><i class="dot"></i>
         <div><b>${icon('belt')}${isAthleteM() && kids.length === 1 ? 'Твоя наступна подія' : 'Наступна подія'}: ${whenEv}</b>
           <span>${esc(myEv.title)} · ${fmtDate(myEv.date, { weekday: 'short', day: 'numeric', month: 'long' })}${myEv.place ? ' · ' + esc(myEv.place) : ''}${who ? '<br>Бере участь: ' + esc(who) : ''}${tripOn(myEv) ? '<br>' + icon('note') + 'Памʼятка до виїзду' : ''}</span></div><i class="go">›</i></a>`;
     }
@@ -3195,12 +3390,13 @@ notify pgrst, 'reload schema';`;
     if (hi && !BETA) $('#pageTitle').textContent = hi;
     $('#view').innerHTML = `
       ${monoTop}
+      ${bdayHtml}
+      ${myEvBlock}
       ${readyHtml}
       ${installCard()}
       ${pushC}
       ${pmNew.length ? `<a class="now" href="#messages"><i class="dot"></i>
         <div><b>${icon('chat')}Особисто від сенсея${pmNew.length > 1 ? ' (' + pmNew.length + ')' : ''}</b><span>${esc(pmNew[0].body.length > 90 ? pmNew[0].body.slice(0, 90) + '…' : pmNew[0].body)}</span></div><i class="go">›</i></a>` : ''}
-      ${myEvBlock}
       ${nextBlock}
       ${monoFeed}
       ${kids.length ? '' : noKids}
@@ -3212,6 +3408,7 @@ notify pgrst, 'reload schema';`;
           href === 'mtrain' ? 'Розклад, завдання' + (isAthleteM() ? ', таймер' : '') + ', відео' : href === 'mteam' ? 'Події, рейтинг, оголошення, чат' : isAthleteM() ? 'Моя картка, повідомлення від сенсея, здоровʼя' : 'Відвідування, пояс, рейтинг')).join('')}` : ''}
       <div>
       </div>`;
+    if (kids.length) fxCheckStreaks(kids).catch(() => {});
   }
 
   // ----- Розділи для батьків і спортсменів -----
@@ -8451,7 +8648,7 @@ end $$;\n` });
 
   let renderId = 0;
   // Відео на фоні головного екрана: вантажимо лише коли головну відкрили; без анімації чи в режимі економії трафіку — тільки кадр
-  const HOME_VIDS = ['video/home.mp4', ...Array.from({ length: 15 }, (_, i) => `video/home-${i + 2}.mp4`)];
+  const HOME_VIDS = [ROOTP + 'video/home.mp4', ...Array.from({ length: 15 }, (_, i) => `${ROOTP}video/home-${i + 2}.mp4`)];
   function setHomeVid(on) {
     document.body.classList.toggle('homevid', on);
     const box = $('#homeVid'); if (!box) return;
@@ -8461,7 +8658,7 @@ end $$;\n` });
     if (still) return;
     if (!v) {
       v = document.createElement('video');
-      Object.assign(v, { muted: true, autoplay: true, playsInline: true, preload: 'auto', poster: 'video/home-poster.jpg' });
+      Object.assign(v, { muted: true, autoplay: true, playsInline: true, preload: 'auto', poster: ROOTP + 'video/home-poster.jpg' });
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
       // Кожного дня своє відео, по колу; протягом дня воно крутиться без кінця
       const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
