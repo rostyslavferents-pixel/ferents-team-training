@@ -1257,7 +1257,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.93';
+  const APP_VERSION = 'v3.94';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -8451,7 +8451,7 @@ end $$;\n` });
 
   let renderId = 0;
   // Відео на фоні головного екрана: вантажимо лише коли головну відкрили; без анімації чи в режимі економії трафіку — тільки кадр
-  const HOME_VIDS = ['video/home.mp4', 'video/home-2.mp4'];
+  const HOME_VIDS = ['video/home.mp4', 'video/home-2.mp4', 'video/home-3.mp4', 'video/home-4.mp4', 'video/home-5.mp4'];
   function setHomeVid(on) {
     document.body.classList.toggle('homevid', on);
     const box = $('#homeVid'); if (!box) return;
