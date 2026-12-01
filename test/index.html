@@ -1217,7 +1217,7 @@
     .fx-bday .cake { font-size: 64px; display: inline-block; animation: fxCake 1.5s ease-in-out infinite; }
     .fx-bday h2 { margin: 8px 0 4px; font-size: 24px; line-height: 1.2; }
     .fx-bday p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
-    .fx-bday .cnt { margin-top: 14px; background: var(--bg); border-radius: 14px; padding: 10px; font-size: 14px; }
+    .fx-bday .fx-cnt { margin-top: 14px; background: var(--bg); border-radius: 14px; padding: 10px; font-size: 14px; }
     .fx-team { display: flex; align-items: center; gap: 12px; background: var(--head); color: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 12px; position: relative; }
     .fx-team > span { font-size: 30px; }
     .fx-team div { flex: 1; font-size: 14px; line-height: 1.4; }
@@ -3239,7 +3239,7 @@ notify pgrst, 'reload schema';`;
         <h2>З днем народження,<br>${esc(firstNameOf(b.full_name))}! 🎉</h2>
         ${b.age > 0 ? `<p class="muted" style="font-size:15px">Сьогодні тобі <b style="color:var(--ink)">${b.age}</b> 🥳</p>` : ''}
         <p>Сенсей і вся команда бажають сили, швидкості та нових перемог! 🥋💪</p>
-        <div class="cnt">${b.cheers ? `<b>${b.cheers}</b> ${b.cheers % 10 === 1 && b.cheers % 100 !== 11 ? 'друг з команди вже привітав' : 'друзів з команди вже привітали'} ❤️` : 'Друзі з команди скоро привітають ❤️'}</div></div>`).join('')
+        <div class="fx-cnt">${b.cheers ? `<b>${b.cheers}</b> ${b.cheers % 10 === 1 && b.cheers % 100 !== 11 ? 'друг з команди вже привітав' : 'друзів з команди вже привітали'} ❤️` : 'Друзі з команди скоро привітають ❤️'}</div></div>`).join('')
       + others.map(b => `<div class="fx-team"><span>🎂</span>
         <div>Сьогодні свято: <b>${esc(b.full_name)}</b>${b.age > 0 ? ` — ${b.age} ${yearsWord(b.age)}` : ''}!${b.cheers ? `<br><small style="opacity:.75">Привітали: ${b.cheers} ❤️</small>` : ''}</div>
         <button type="button" data-fx-cheer="${esc(b.id)}" data-fx-name="${esc(firstNameOf(b.full_name))}"${b.cheered ? ' disabled' : ''}>${b.cheered ? 'Привітав ✓' : 'Привітати 🎉'}</button></div>`).join('');
