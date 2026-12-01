@@ -1257,7 +1257,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.92';
+  const APP_VERSION = 'v3.93';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -8463,10 +8463,10 @@ end $$;\n` });
       v = document.createElement('video');
       Object.assign(v, { muted: true, autoplay: true, playsInline: true, preload: 'auto', poster: 'video/home-poster.jpg' });
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      // Відео йдуть одне за одним по колу
-      let i = 0;
-      v.src = HOME_VIDS[0];
-      v.addEventListener('ended', () => { i = (i + 1) % HOME_VIDS.length; v.src = HOME_VIDS[i]; const q = v.play(); if (q && q.catch) q.catch(() => {}); });
+      // Кожного дня своє відео, по колу; протягом дня воно крутиться без кінця
+      const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+      v.loop = true; v.setAttribute('loop', '');
+      v.src = HOME_VIDS[day % HOME_VIDS.length];
       box.appendChild(v);
     }
     const p = v.play(); if (p && p.catch) p.catch(() => {});
