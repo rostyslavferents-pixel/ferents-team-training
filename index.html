@@ -1257,7 +1257,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.90';
+  const APP_VERSION = 'v3.91';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -8451,6 +8451,7 @@ end $$;\n` });
 
   let renderId = 0;
   // Відео на фоні головного екрана: вантажимо лише коли головну відкрили; без анімації чи в режимі економії трафіку — тільки кадр
+  const HOME_VIDS = ['video/home.mp4', 'video/home-2.mp4'];
   function setHomeVid(on) {
     document.body.classList.toggle('homevid', on);
     const box = $('#homeVid'); if (!box) return;
@@ -8460,9 +8461,12 @@ end $$;\n` });
     if (still) return;
     if (!v) {
       v = document.createElement('video');
-      Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, preload: 'auto', poster: 'video/home-poster.jpg' });
+      Object.assign(v, { muted: true, autoplay: true, playsInline: true, preload: 'auto', poster: 'video/home-poster.jpg' });
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      v.src = 'video/home.mp4';
+      // Відео йдуть одне за одним по колу
+      let i = 0;
+      v.src = HOME_VIDS[0];
+      v.addEventListener('ended', () => { i = (i + 1) % HOME_VIDS.length; v.src = HOME_VIDS[i]; const q = v.play(); if (q && q.catch) q.catch(() => {}); });
       box.appendChild(v);
     }
     const p = v.play(); if (p && p.catch) p.catch(() => {});
