@@ -1,6 +1,6 @@
 // Ferents Team Training — сервіс-воркер: додаток відкривається без інтернету
 // і завжди бере свіжу версію сайту, коли інтернет є.
-const VERSION = 'ft-v3.89';
+const VERSION = 'ft-v3.90';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/karate-192.png', 'icons/karate-512.png', 'icons/karate-apple-180.png', 'fonts/manrope.woff'];
 const SUPABASE_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
@@ -41,6 +41,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.endsWith('.mp4')) return; // відео — напряму, браузер сам вантажить частинами
   if (url.searchParams.has('check')) return; // перевірка нової версії — завжди напряму з мережі
 
   // Сторінка сайту: завжди перевіряємо, чи є нова версія

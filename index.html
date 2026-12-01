@@ -297,6 +297,20 @@
     body.inner .hwrap { align-items: center; }
     body.inner .menu-btn { width: 38px; height: 38px; }
     body[data-route="chat"] footer { display: none; }
+    /* Головний екран у всіх: відео на фоні, картки — легке «скло» */
+    #homeVid { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: none;
+      background: #000 url('video/home-poster.jpg') center / cover no-repeat; }
+    body.homevid #homeVid { display: block; }
+    #homeVid video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #homeVid::after { content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgb(0 0 0 / .3) 0%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .6) 100%); }
+    body.homevid { background: #000; }
+    body.homevid #view { --card: rgb(12 14 20 / .42); --ink: #f9fafb; --muted: #e5e7eb; --line: rgb(255 255 255 / .14); color: var(--ink); }
+    body.homevid #view :is(.card, .list, .stat, .bday, .hero, .panel, .tile, .install, .today, .now.soon) {
+      -webkit-backdrop-filter: blur(5px) saturate(1.1); backdrop-filter: blur(5px) saturate(1.1);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+    body.homevid #view :is(h2, h3, strong, b, small, p), body.homevid .topbar h2, body.homevid footer { text-shadow: 0 1px 4px rgb(0 0 0 / .7); }
+    body.homevid .topbar h2, body.homevid footer { color: #fff; }
     body.has-tabs .chat { height: calc(100dvh - 250px - 62px - env(safe-area-inset-bottom)); }
 
     /* Нижня панель вкладок */
@@ -1192,6 +1206,7 @@
     </div>
   </header>
 
+  <div id="homeVid" aria-hidden="true"></div>
   <main>
     <!-- Вхід тренера -->
     <section id="loginSection" hidden>
@@ -1242,7 +1257,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.89';
+  const APP_VERSION = 'v3.90';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -8435,6 +8450,23 @@ end $$;\n` });
   }
 
   let renderId = 0;
+  // Відео на фоні головного екрана: вантажимо лише коли головну відкрили; без анімації чи в режимі економії трафіку — тільки кадр
+  function setHomeVid(on) {
+    document.body.classList.toggle('homevid', on);
+    const box = $('#homeVid'); if (!box) return;
+    let v = box.querySelector('video');
+    if (!on) { if (v) v.pause(); return; }
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    if (still) return;
+    if (!v) {
+      v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, preload: 'auto', poster: 'video/home-poster.jpg' });
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.src = 'video/home.mp4';
+      box.appendChild(v);
+    }
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  }
   async function render() {
     const [key, param] = location.hash.slice(1).split('/');
     let route = VIEWS[key] ? key : 'home';
@@ -8447,6 +8479,7 @@ end $$;\n` });
       : route === 'athlete' && !isCoach() ? (isAthleteM() ? 'Моя картка' : 'Моя дитина') : TITLES[route];
     document.body.classList.toggle('inner', route !== 'home');
     document.body.dataset.route = route;
+    setHomeVid(route === 'home' && !!state.role);
     $('#searchBtn').hidden = !isCoach();
     drawTabbar(route);
     const isTab = isCoach() ? (TABS.some(([r]) => r === route) || route === 'rating') : isTabRoute(route);
