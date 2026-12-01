@@ -1297,6 +1297,49 @@
     @keyframes fxPlus { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(-46px); opacity: 0 } }
     @keyframes fxFillW { from { width: 0 } }
     @media (prefers-reduced-motion: reduce) { .fx-pod *, .fx-win, .fx-ring .val, .fx-top .tr i, .fx-bump, .fx-adds .plus { animation: none !important; } }
+
+    /* ===== Мікроанімації: кнопка «Зберегти», довге натискання, свайп вкладок, розкриття картки, каскад списків ===== */
+    .btn.mo-btn { transition: width .32s cubic-bezier(.3, 1.3, .5, 1), border-radius .32s, background-color .25s, transform .12s; overflow: hidden; white-space: nowrap; }
+    .btn.mo-busy, .btn.mo-busy:disabled { color: transparent !important; opacity: 1 !important; pointer-events: none; position: relative; border-radius: 999px; padding-left: 0; padding-right: 0; }
+    .btn.mo-busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+      border: 2.5px solid var(--mo-c, #fff); border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+    .btn.mo-ok, .btn.mo-ok:disabled { background: var(--ok) !important; border-color: var(--ok) !important; color: #fff !important; opacity: 1 !important;
+      border-radius: 999px; padding-left: 0; padding-right: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .btn.mo-ok::after { display: none; }
+    .mo-ck { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .mo-ck path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: moDraw .32s .05s ease-out forwards; }
+    @keyframes moDraw { to { stroke-dashoffset: 0; } }
+    .mo-shake { animation: moShake .38s cubic-bezier(.36, .07, .19, .97); }
+    @keyframes moShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+    #athList a.row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .18s var(--ease), background-color .18s; }
+    #athList a.row.mo-press { transform: scale(.975); }
+    #athList a.row.mo-lift { transform: scale(1.02); }
+    .mo-scrim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .25); animation: fadeIn .2s ease-out; }
+    .mo-menu { position: fixed; left: 16px; right: 16px; z-index: 61; max-width: 420px; margin: 0 auto; background: var(--card); color: var(--ink);
+      border-radius: 16px; box-shadow: 0 16px 40px #0000003d; overflow: hidden; transform-origin: top center; animation: moPop .28s cubic-bezier(.3, 1.45, .5, 1); }
+    .mo-menu.up { transform-origin: bottom center; }
+    .mo-menu .mo-h { padding: 12px 16px 10px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+    .mo-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; background: none; border: 0; border-bottom: 1px solid var(--line);
+      font: inherit; font-size: 15px; font-weight: 600; color: inherit; text-align: left; cursor: pointer; }
+    .mo-menu button:last-child { border-bottom: 0; }
+    .mo-menu button:active { background: var(--line); }
+    .mo-menu button svg { width: 20px; height: 20px; flex: none; }
+    @keyframes moPop { from { opacity: 0; transform: scale(.85) translateY(-6px); } }
+
+    .mo-from-r { animation: moFromR .3s var(--ease) both; }
+    .mo-from-l { animation: moFromL .3s var(--ease) both; }
+    @keyframes moFromR { from { opacity: 0; transform: translateX(36px); } }
+    @keyframes moFromL { from { opacity: 0; transform: translateX(-36px); } }
+
+    .mo-ghost { position: fixed; z-index: 4; background: var(--card); overflow: hidden; pointer-events: none; box-shadow: 0 10px 30px #0000001f;
+      transition: left .34s cubic-bezier(.2, .9, .25, 1), top .34s cubic-bezier(.2, .9, .25, 1), width .34s cubic-bezier(.2, .9, .25, 1),
+        height .34s cubic-bezier(.2, .9, .25, 1), border-radius .34s, opacity .22s ease-out; }
+    .mo-ghost > * { transition: opacity .18s ease-out; }
+    .mo-ghost .row { border: 0 !important; }
+
+    .mo-in { animation: rise .38s var(--ease) both; }
+    @media (prefers-reduced-motion: reduce) { .mo-in, .mo-from-r, .mo-from-l, .mo-menu, .mo-shake, .mo-ck path { animation: none !important; } .mo-ghost { display: none; } }
   </style>
 </head>
 
@@ -1369,7 +1412,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.97';
+  const APP_VERSION = 'v3.99';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -2745,17 +2788,23 @@ notify pgrst, 'reload schema';`;
       if (d.scrollTop > 0 || e.target.closest('input, textarea, select, .pick-list, .chips')) { y0 = null; return; }
       y0 = e.touches[0].clientY; dy = 0;
     }, { passive: true });
+    let t0 = 0;
     d.addEventListener('touchmove', e => {
       if (y0 === null) return;
-      dy = Math.max(0, e.touches[0].clientY - y0);
+      if (!t0) t0 = Date.now();
+      const raw = e.touches[0].clientY - y0;
+      dy = Math.max(0, raw);
       d.style.transition = 'none';
-      d.style.transform = dy ? `translateY(${dy}px)` : '';
+      // вгору — ледь-ледь пружинить, вниз — іде за пальцем
+      d.style.transform = raw < 0 && d.scrollTop <= 0 ? `translateY(${-Math.sqrt(-raw) * 1.5}px)` : dy ? `translateY(${dy}px)` : '';
     }, { passive: true });
     d.addEventListener('touchend', () => {
       if (y0 === null) return;
-      d.style.transition = 'transform .2s';
-      if (dy > 110) d.close(); else d.style.transform = '';
-      y0 = null;
+      const v = dy / Math.max(1, Date.now() - (t0 || Date.now()));
+      d.style.transition = 'transform .35s cubic-bezier(.2, 1.25, .4, 1)';
+      if (dy > 110 || (dy > 40 && v > .5)) { try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} d.close(); }
+      else d.style.transform = '';
+      y0 = null; t0 = 0;
     });
   }
 
@@ -2941,15 +2990,16 @@ notify pgrst, 'reload schema';`;
         obj[f.name] = v;
       }
       const btn = form.querySelector('[type=submit]');
-      btn.disabled = true;
+      moBusy(btn);
       state.queued = false;
+      let saved = false;
       try {
-        await onSave(obj); dlg.close();
+        await onSave(obj); saved = true; await moDone(btn); dlg.close();
         toast(state.queued ? '⏳ Збережено на телефоні — відправлю, коли буде інтернет' : 'Збережено');
         render();
       }
-      catch (err) { /* помилку вже показано */ }
-      finally { btn.disabled = false; }
+      catch (err) { /* помилку вже показано */ moFail(btn); }
+      finally { if (saved) setTimeout(() => moReset(btn), 250); else btn.disabled = false; }
     };
     form.querySelector('[data-act=cancel]').onclick = () => dlg.close();
     const del = form.querySelector('[data-act=delete]');
@@ -8875,6 +8925,239 @@ end $$;\n` });
     }
     const p = v.play(); if (p && p.catch) p.catch(() => {});
   }
+
+  // =====================================================================
+  //  Мікроанімації (кнопки, довге натискання, свайпи, розкриття, каскад, кільця)
+  // =====================================================================
+  const moCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const moVib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  // 1. Кнопка «Зберегти»: стискається в спінер → зелена галочка
+  function moBusy(btn) {
+    btn.disabled = true;
+    if (moCalm()) return;
+    btn.dataset.moHtml = btn.innerHTML;
+    btn.style.setProperty('--mo-c', getComputedStyle(btn).color);
+    btn.style.width = btn.offsetWidth + 'px';
+    btn.classList.add('mo-btn'); void btn.offsetWidth;
+    btn.classList.add('mo-busy');
+    btn.style.width = btn.offsetHeight + 'px';
+  }
+  function moReset(btn) {
+    if (!btn) return;
+    btn.classList.remove('mo-busy', 'mo-ok');
+    if (btn.dataset.moHtml != null) { btn.innerHTML = btn.dataset.moHtml; delete btn.dataset.moHtml; }
+    btn.style.width = ''; btn.disabled = false;
+  }
+  function moDone(btn) {
+    if (moCalm() || !btn.classList.contains('mo-busy')) return Promise.resolve();
+    btn.classList.remove('mo-busy'); btn.classList.add('mo-ok');
+    btn.innerHTML = '<svg class="mo-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    moVib([10, 40, 10]);
+    return new Promise(r => setTimeout(r, 520));
+  }
+  function moShake(el) {
+    if (!el || moCalm()) return;
+    el.classList.remove('mo-shake'); void el.offsetWidth; el.classList.add('mo-shake');
+    setTimeout(() => el.classList.remove('mo-shake'), 420);
+  }
+  function moFail(btn) { moReset(btn); moShake(btn); moVib([30, 50, 30]); }
+  // Незаповнене обовʼязкове поле — легенько трусне
+  document.addEventListener('invalid', e => { moShake(e.target.closest('label') || e.target); moVib(20); }, true);
+
+  // 3. Довге натискання на спортсмена у списку тренера → швидке меню
+  (function moLongPress() {
+    let tm = null, row = null, x0 = 0, y0 = 0, fired = false;
+    const cancel = () => { clearTimeout(tm); tm = null; if (row && !fired) row.classList.remove('mo-press'); };
+    const close = () => { document.querySelectorAll('.mo-scrim, .mo-menu').forEach(n => n.remove()); };
+    const menu = async r => {
+      const id = decodeURIComponent((r.getAttribute('href') || '').split('/')[1] || '');
+      if (!id) return;
+      fired = true; moVib(15);
+      r.classList.remove('mo-press'); r.classList.add('mo-lift');
+      setTimeout(() => r.classList.remove('mo-lift'), 220);
+      close();
+      const name = r.querySelector('strong')?.textContent.trim() || '';
+      const scrim = document.createElement('div'); scrim.className = 'mo-scrim';
+      const m = document.createElement('div'); m.className = 'mo-menu'; m.setAttribute('role', 'menu');
+      m.innerHTML = `<div class="mo-h">${esc(name)}</div>
+        <button type="button" data-mo="att" role="menuitem">${icon('check')}Відмітити присутнім сьогодні</button>
+        <button type="button" data-mo="pm" role="menuitem">${icon('chat')}Написати особисто</button>
+        <button type="button" data-mo="open" role="menuitem">${icon('kid')}Відкрити профіль</button>`;
+      document.body.append(scrim, m);
+      const rc = r.getBoundingClientRect(), mh = m.offsetHeight, vh = innerHeight;
+      if (rc.bottom + 8 + mh < vh - 70) m.style.top = (rc.bottom + 8) + 'px';
+      else { m.classList.add('up'); m.style.top = Math.max(12, rc.top - 8 - mh) + 'px'; }
+      scrim.onclick = close;
+      m.onclick = async e => {
+        const b = e.target.closest('[data-mo]'); if (!b) return;
+        close();
+        if (b.dataset.mo === 'open') { location.hash = r.getAttribute('href'); return; }
+        const { data: a, error } = await db.from('athletes').select('*').eq('id', id).maybeSingle();
+        if (error || !a) { toast('Не вдалося знайти спортсмена', true); return; }
+        if (b.dataset.mo === 'pm') { personalMsgDialog(a); return; }
+        try {
+          const res = await write('attendance', 'upsert', [{ athlete_id: a.id, date: today(), present: true }]);
+          toast(res === 'queued' ? '⏳ Відмічено на телефоні — відправлю, коли буде інтернет' : `${firstNameOf(a.full_name)}: присутній сьогодні`);
+        } catch (err) {}
+      };
+    };
+    document.addEventListener('pointerdown', e => {
+      const r = e.target.closest('#athList a.row'); if (!r || !isCoach() || e.button > 0) return;
+      cancel(); fired = false; row = r; x0 = e.clientX; y0 = e.clientY;
+      r.classList.add('mo-press');
+      tm = setTimeout(() => menu(r), 450);
+    });
+    document.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
+    ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, cancel));
+    addEventListener('scroll', cancel, { passive: true });
+    document.addEventListener('contextmenu', e => { if (e.target.closest('#athList a.row')) e.preventDefault(); });
+    // Після меню звичайний «клік» не відкриває профіль
+    document.addEventListener('click', e => {
+      if (fired && e.target.closest('#athList a.row')) { e.preventDefault(); e.stopPropagation(); fired = false; }
+    }, true);
+  })();
+
+  // 6. Свайп між вкладками нижньої панелі (і напрямок появи екрана)
+  let moDir = 0;
+  function moTabs() {
+    const tabs = [...document.querySelectorAll('#tabbar:not([hidden]) .tab')];
+    const cur = tabs.findIndex(t => t.classList.contains('on'));
+    return { tabs, cur };
+  }
+  $('#tabbar').addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]'); if (!t) return;
+    const { tabs, cur } = moTabs(), i = tabs.indexOf(t);
+    if (i !== cur && cur >= 0) { moDir = i > cur ? 1 : -1; moVib(5); }
+  }, true);
+  (function moSwipeTabs() {
+    const view = $('#view');
+    let x0 = null, y0 = 0, t0 = 0, dx = 0, lock = null;
+    const hScroll = el => {
+      for (let n = el; n && n !== view; n = n.parentElement) {
+        if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+      }
+      return false;
+    };
+    const atRoot = () => {
+      const { tabs, cur } = moTabs(); if (cur < 0) return false;
+      const key = location.hash.slice(1).split('/')[0] || 'home';
+      return tabs[cur].dataset.tab === key;
+    };
+    view.addEventListener('touchstart', e => {
+      x0 = null;
+      if (e.touches.length > 1 || moCalm() || document.querySelector('dialog[open]') || !atRoot()) return;
+      const p = e.touches[0];
+      if (p.clientX < 24 || p.clientX > innerWidth - 24) return; // край екрана — системний жест «назад»
+      if (e.target.closest('input, textarea, select, [contenteditable], canvas, video, .tm-wrap, .crop-vp, .chips, [data-noswipe]') || hScroll(e.target)) return;
+      x0 = p.clientX; y0 = p.clientY; t0 = Date.now(); dx = 0; lock = null;
+    }, { passive: true });
+    view.addEventListener('touchmove', e => {
+      if (x0 === null) return;
+      const p = e.touches[0], ddx = p.clientX - x0, ddy = p.clientY - y0;
+      if (!lock && (Math.abs(ddx) > 10 || Math.abs(ddy) > 10)) lock = Math.abs(ddx) > Math.abs(ddy) * 1.3 ? 'x' : 'y';
+      if (lock !== 'x') return;
+      e.preventDefault();
+      const { tabs, cur } = moTabs();
+      dx = ddx;
+      if ((cur === 0 && dx > 0) || (cur === tabs.length - 1 && dx < 0)) dx /= 4; // крайня вкладка — пружинить
+      view.style.transition = 'none';
+      view.style.transform = `translateX(${dx * .6}px)`;
+      view.style.opacity = String(Math.max(.4, 1 - Math.abs(dx) / 500));
+    }, { passive: false });
+    const end = () => {
+      if (x0 === null) return;
+      x0 = null;
+      if (lock !== 'x') return;
+      const { tabs, cur } = moTabs(), v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+      const next = cur + (dx < 0 ? 1 : -1);
+      if ((Math.abs(dx) > innerWidth * .22 || (Math.abs(dx) > 40 && v > .45)) && next >= 0 && next < tabs.length) {
+        moDir = dx < 0 ? 1 : -1; moVib(5);
+        view.style.transition = 'transform .14s ease-in, opacity .14s ease-in';
+        view.style.transform = `translateX(${dx < 0 ? -60 : 60}px)`; view.style.opacity = '0';
+        setTimeout(() => tabs[next].click(), 120);
+      } else {
+        view.style.transition = 'transform .3s cubic-bezier(.3, 1.4, .5, 1), opacity .2s';
+        view.style.transform = ''; view.style.opacity = '';
+      }
+    };
+    view.addEventListener('touchend', end); view.addEventListener('touchcancel', end);
+  })();
+  // Новий екран «виїжджає» з того боку, куди гортали
+  function moBeforeView() {
+    const v = $('#view');
+    v.style.transition = ''; v.style.transform = ''; v.style.opacity = '';
+    v.classList.remove('mo-from-r', 'mo-from-l');
+    if (moDir && !moCalm()) { void v.offsetWidth; v.classList.add(moDir > 0 ? 'mo-from-r' : 'mo-from-l'); }
+    moDir = 0;
+  }
+
+  // 7. Картка спортсмена чи події «розкривається» в екран
+  let moGhost = null;
+  function moGhostOut() {
+    const g = moGhost; if (!g) return; moGhost = null;
+    g.style.opacity = '0'; setTimeout(() => g.remove(), 240);
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('#view a.row[href^="#"], #view a.card[href^="#"], #view a.tile[href^="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || moCalm()) return;
+    const href = a.getAttribute('href'), key = href.slice(1).split('/')[0];
+    if (!['athlete', 'event', 'trip'].includes(key) || !href.includes('/') || location.hash === href) return;
+    e.preventDefault();
+    moGhostOut();
+    const r = a.getBoundingClientRect(), cs = getComputedStyle(a);
+    const g = document.createElement('div'); g.className = 'mo-ghost';
+    Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px',
+      borderRadius: cs.borderRadius === '0px' ? '14px' : cs.borderRadius });
+    const c = a.cloneNode(true); c.removeAttribute('href'); c.style.margin = '0'; c.style.animation = 'none';
+    g.appendChild(c); document.body.appendChild(g); moGhost = g;
+    a.style.visibility = 'hidden';
+    void g.offsetWidth;
+    const top = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom || 0);
+    const bar = $('#tabbar'), bottom = bar && !bar.hidden ? bar.getBoundingClientRect().top : innerHeight;
+    Object.assign(g.style, { left: '0px', top: top + 'px', width: innerWidth + 'px', height: Math.max(120, bottom - top) + 'px', borderRadius: '0px' });
+    c.style.opacity = '0';
+    moVib(6);
+    setTimeout(() => { location.hash = href; }, 140);
+    setTimeout(() => { if (moGhost === g) moGhostOut(); }, 900); // якщо екран вантажиться довго — показуємо заготовку
+  });
+
+  // 8 і 12. Після появи екрана: рядки списків по черзі, кільця й цифри — коли їх видно
+  const moIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting) return;
+    moIO.unobserve(en.target);
+    const t = en.target;
+    if (t.tagName === 'B' || t.dataset.moNum != null) moCount(t); else t.style.animationPlayState = '';
+  }), { threshold: .35 }) : null;
+  function moCount(el) {
+    const txt = el.dataset.moNum ?? el.textContent; delete el.dataset.moNum;
+    const end = Number(txt.replace(/[^\d]/g, '')); if (!end || !/^\D*[\d\s  ]+%?\D*$/.test(txt)) { el.textContent = txt; return; }
+    const pre = txt.match(/^\D*/)[0], suf = txt.match(/\D*$/)[0], sep = /\d[\s  ]\d/.test(txt);
+    const t0 = performance.now(), dur = end > 500 ? 1200 : 800;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+      el.textContent = k < 1 ? pre + (sep ? v.toLocaleString('uk-UA') : v) + suf : txt;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function moAfterView() {
+    if (moCalm()) { moGhostOut(); return; }
+    // каскад рядків
+    document.querySelectorAll('#view .list').forEach(l => {
+      [...l.children].slice(0, 14).forEach((row, i) => { row.style.animationDelay = (.06 + i * .035).toFixed(3) + 's'; row.classList.add('mo-in'); });
+    });
+    // кільця: малюються, коли їх стало видно
+    if (moIO) {
+      document.querySelectorAll('#view .ring-fg, #view .rd-fg, #view .fx-ring .val').forEach(c => { c.style.animation = 'none'; void c.getBoundingClientRect(); c.style.animation = ''; c.style.animationPlayState = 'paused'; moIO.observe(c); });
+      document.querySelectorAll('#view .ring-wrap b, #view .rd-ring b, #view [data-fx-total], #view [data-fx-mine]').forEach(b => {
+        if (!/\d/.test(b.textContent)) return;
+        b.dataset.moNum = b.textContent; b.textContent = b.textContent.replace(/\d[\d\s  ]*/, '0'); moIO.observe(b);
+      });
+    }
+    setTimeout(moGhostOut, 60);
+  }
+
   async function render() {
     const [key, param] = location.hash.slice(1).split('/');
     let route = VIEWS[key] ? key : 'home';
@@ -8897,7 +9180,7 @@ end $$;\n` });
     $('#view').onclick = null;
     const viewKey = location.hash;
     const fresh = !$('#view').innerHTML.trim() || $('#view').dataset.key !== viewKey;
-    if (fresh) { $('#view').classList.remove('enter'); $('#view').innerHTML = skeleton(); }
+    if (fresh) { $('#view').classList.remove('enter'); moBeforeView(); $('#view').innerHTML = skeleton(); }
     $('#view').dataset.route = route;
     $('#view').dataset.key = viewKey;
     try {
@@ -8905,7 +9188,7 @@ end $$;\n` });
     } catch (err) {
       if (id === renderId) $('#view').innerHTML = `<p class="err">Не вдалося завантажити: ${esc(err.message)}</p>`;
     }
-    if (fresh && id === renderId) { void $('#view').offsetWidth; $('#view').classList.add('enter'); countUp(); hideSplash(); }
+    if (fresh && id === renderId) { void $('#view').offsetWidth; $('#view').classList.add('enter'); countUp(); moAfterView(); hideSplash(); }
   }
 
   // Клік по фільтру групи
