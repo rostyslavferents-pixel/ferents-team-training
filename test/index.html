@@ -4582,6 +4582,13 @@ notify pgrst, 'reload schema';`;
   const awardLevelsFor = a => AWARD_LEVELS.filter(l => l[0] !== 'first_step' || FIRST_STEP_GROUPS.includes(a.group_name));
   // Хто може вносити: сенсей — будь-кому; спортсмен — собі, якщо він у старшій групі
   const canAddAwards = a => !!a && (isCoach() || (isAthleteM() && a.group_name === NUTRI_GROUP));
+  // Найкращий результат: спершу рівень змагань, потім місце (1 → 2–3 → 4–5/участь)
+  const AW_TIER = { 1: 3, 2: 2, 3: 2, 4: 1, 5: 1, u: 1 };
+  const awTierName = { 3: '1 місце', 2: '2–3 місце', 1: 'участь, 4–5 місце' };
+  const awBest = list => list.reduce((b, x) => {
+    const k = [AWARD_LEVELS.findIndex(l => l[0] === x.level), AW_TIER[x.place] || 0];
+    return !b || k[0] > b[0] || (k[0] === b[0] && k[1] > b[1]) ? k : b;
+  }, null);
   const awMc = (p, n) => n ? `<i class="aw-mc">${placeIcon(p)}<i>×${n}</i></i>` : '';
   const awardEditable = x => isCoach() || (isAthleteM() && x.status === 'pending');
   async function loadAwards(filter) {
@@ -4670,25 +4677,33 @@ notify pgrst, 'reload schema';`;
     const pend = all.filter(x => x.status === 'pending' && byId.has(String(x.athlete_id)));
     const sum = new Map();
     all.filter(x => x.status === 'ok').forEach(x => {
-      const s = sum.get(String(x.athlete_id)) || { pts: 0, m: { 1: 0, 2: 0, 3: 0 }, n: 0 };
-      s.pts += awardPts(x); s.n++; if (s.m[x.place] !== undefined) s.m[x.place]++;
+      const s = sum.get(String(x.athlete_id)) || { pts: 0, m: { 1: 0, 2: 0, 3: 0 }, n: 0, list: [] };
+      s.pts += awardPts(x); s.n++; s.list.push(x); if (s.m[x.place] !== undefined) s.m[x.place]++;
       sum.set(String(x.athlete_id), s);
     });
-    const rows = [...sum].filter(([id]) => byId.has(id)).sort((u, v) => v[1].pts - u[1].pts);
+    // Порядок: найкращий результат (рівень, потім місце), а бали лише розводять рівних
+    sum.forEach(s => { s.best = awBest(s.list); });
+    const rows = [...sum].filter(([id]) => byId.has(id)).sort((u, v) =>
+      (v[1].best[0] - u[1].best[0]) || (v[1].best[1] - u[1].best[1]) || (v[1].pts - u[1].pts));
+    let lastTier = '';
     return `${pend.length ? `<div class="sec"><h3>На перевірці</h3><span class="badge">${pend.length}</span></div>
       <div class="list" id="awPend">${pend.map(x => { const a = byId.get(String(x.athlete_id)); return `<div class="row">
           <span class="aw-ic">${placeIcon(x.place)}</span>
           <a class="grow" href="#athlete/${encodeURIComponent(a.id)}" style="color:inherit;text-decoration:none"><strong>${esc(a.full_name)}</strong>
             <span style="display:block">${esc(x.title)} <span class="muted">(${esc(awardLevel(x.level)[1])})</span></span><span style="display:block">${awardSub(x)}</span></a>
           <button type="button" class="btn sm" data-aw-ok="${esc(x.id)}">Підтвердити</button></div>`; }).join('')}</div>` : ''}
-      <h3>Бали за нагородами</h3>
-      <div class="list rating">${rows.map(([id, s], i) => { const a = byId.get(id); return `<a class="row" href="#athlete/${encodeURIComponent(a.id)}">
+      <h3>Рейтинг за нагородами</h3>
+      <div class="rating aw-rating">${rows.map(([id, s], i) => { const a = byId.get(id);
+          const tier = s.best.join('.'), head = tier !== lastTier ? `${lastTier ? '</div>' : ''}<div class="aw-lvl">${esc(AWARD_LEVELS[s.best[0]][1])} · ${awTierName[s.best[1]]}</div><div class="list">` : '';
+          lastTier = tier;
+          return `${head}<a class="row" href="#athlete/${encodeURIComponent(a.id)}">
           <span class="rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>
           <div class="grow"><strong>${beltTag(a.belt)}${esc(a.full_name)}</strong>
             <span>${esc(groupLabel(a))} · нагород: ${s.n}</span><span class="aw-mline">${['1', '2', '3'].map(p => awMc(p, s.m[p])).join('')}</span></div>
-          <span class="aw-pts">${s.pts}</span></a>`; }).join('') || '<div class="empty">Підтверджених нагород ще немає. Спортсмени старшої групи вносять свої нагороди в розділі «Я».</div>'}</div>
-      <p class="muted small" style="margin:12px 4px 0">Бали: ${AWARD_LEVELS.map(l => esc(l[1].replace('Турнір ', '')) + ' — ' + l[2]).join(', ')}.
-        1 місце ×1, 2 — ×0,7, 3 — ×0,5, 4–5 — ×0,3, участь — ×0,1, плюс 1 бал за кожен виграний поєдинок. Ваш ручний рейтинг це не змінює — бали лише підказка.</p>`;
+          <span class="aw-pts">${s.pts}</span></a>`; }).join('') + (rows.length ? '</div>' : '') || '<div class="empty">Підтверджених нагород ще немає. Спортсмени старшої групи вносять свої нагороди в розділі «Я».</div>'}</div>
+      <p class="muted small" style="margin:12px 4px 0">Місце в рейтингу визначає найкращий результат: спершу рівень змагань, потім зайняте місце. Тому чемпіон України завжди вище за чемпіона області, скільки б обласних медалей той не мав. Між рівними за найкращим результатом вище той, у кого більше балів.</p>
+      <p class="muted small" style="margin:8px 4px 0">Бали: ${AWARD_LEVELS.map(l => esc(l[1].replace('Турнір ', '')) + ' — ' + l[2]).join(', ')}.
+        1 місце ×1, 2 — ×0,7, 3 — ×0,5, 4–5 — ×0,3, участь — ×0,1, плюс 1 бал за кожен виграний поєдинок. Ваш ручний рейтинг («Мій рейтинг») це не змінює.</p>`;
   }
   const canNutri = a => a && a.group_name === NUTRI_GROUP && (isCoach() || isAthleteM());
   // Продукти (≈ на порцію): білки, жири, вуглеводи, г
