@@ -1242,6 +1242,73 @@
     @keyframes fxFall { 0% { transform: translateY(0) rotate(0) } 100% { transform: translateY(110vh) rotate(720deg) } }
     @keyframes fxUp { 0% { transform: translateY(0) scale(.6); opacity: 1 } 100% { transform: translateY(-90px) scale(1.4); opacity: 0 } }
     @media (prefers-reduced-motion: reduce) { .fx-ov *, .fx-cd, .fx-cd *, .fx-cd::after, .fx-bday *, .fx-conf i { animation: none !important; } .fx-conf { display: none; } }
+    /* ---- Нагороди ---- */
+    .aw-lvl { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--muted); margin: 14px 4px 6px; }
+    .aw-row { align-items: center; gap: 10px; cursor: default; }
+    .aw-row.tap { cursor: pointer; }
+    .aw-ic { flex: none; display: flex; align-items: center; justify-content: center; min-width: 30px; }
+    .aw-ic .medal { width: 28px; height: 28px; }
+    .aw-pts { flex: none; font-weight: 800; font-size: 15px; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+    .aw-medals { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-height: 30px; }
+    .aw-mc { display: inline-flex; align-items: center; font-style: normal; white-space: nowrap; margin-right: 6px; }
+    .aw-mc .medal { width: 20px; height: 20px; }
+    .aw-mc > i { font-style: normal; font-weight: 700; font-size: 13px; margin-left: 1px; color: var(--ink); }
+    .aw-mline { display: flex !important; flex-wrap: wrap; margin-top: 3px; }
+    /* ---- Призери і челендж ---- */
+    .fx-glass { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin: 0 0 12px; box-shadow: 0 2px 10px #0000000d; }
+    body.homevid #view .fx-glass { background: rgb(12 14 20 / .6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: rgb(255 255 255 / .12); }
+    .fx-lbl { font-size: 11px; letter-spacing: .14em; color: var(--gold-ink); font-weight: 700; }
+    body.homevid #view .fx-lbl { color: var(--gold); }
+    .fx-h { font-size: 19px; font-weight: 800; margin-top: 4px; line-height: 1.25; }
+    .fx-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .fx-pod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; align-items: end; }
+    .fx-pod > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .fx-pod .medal { width: 44px; height: 44px; animation: fxDrop .6s cubic-bezier(.2,.8,.2,1) both; }
+    .fx-pod .bar { width: 100%; border-radius: 14px 14px 6px 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); border: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; transform-origin: 50% 100%; animation: fxGrow .7s cubic-bezier(.2,.8,.2,1) both; }
+    .fx-pod .bar b { font-size: 26px; font-weight: 800; line-height: 1; } .fx-pod .bar em { font-style: normal; font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .fx-pod .p1 .bar { height: 96px; background: color-mix(in srgb, var(--ink) 14%, transparent); } .fx-pod .p2 .bar { height: 70px; } .fx-pod .p3 .bar { height: 56px; }
+    .fx-pod .p1 .bar { animation-delay: .1s } .fx-pod .p1 .medal { animation-delay: .45s } .fx-pod .p2 .bar { animation-delay: .25s } .fx-pod .p2 .medal { animation-delay: .6s } .fx-pod .p3 .bar { animation-delay: .4s } .fx-pod .p3 .medal { animation-delay: .75s }
+    .fx-win { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); animation: fxRise .45s ease both; }
+    .fx-win .ini { width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex: none; }
+    .fx-win .grow { flex: 1; min-width: 0; } .fx-win strong { display: block; font-size: 15px; } .fx-win span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .fx-win .medal { width: 30px; height: 30px; flex: none; }
+    .fx-more { display: flex; justify-content: space-between; padding: 10px 0 4px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); text-decoration: none; }
+    .fx-more b { color: var(--gold-ink); } body.homevid #view .fx-more b { color: var(--gold); }
+    .fx-reacts { display: flex; gap: 6px; margin-top: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 14px; padding: 4px; }
+    .fx-reacts button { flex: 1; min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .fx-reacts button[aria-pressed="true"] { background: var(--gold); color: #111827; }
+    .fx-reacts button span { font-size: 17px; }
+    .fx-bump { display: inline-block; animation: fxBumpK .35s ease; }
+    .fx-ring { position: relative; width: 132px; height: 132px; flex: none; }
+    .fx-ring svg { transform: rotate(-90deg); display: block; }
+    .fx-ring .trk { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
+    .fx-ring .val { stroke: var(--gold); transition: stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1); animation: fxRing 1.6s cubic-bezier(.2,.8,.2,1) both; }
+    .fx-ring div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .fx-ring b { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; } .fx-ring small { font-size: 11px; color: var(--muted); }
+    .fx-split { display: flex; height: 8px; gap: 3px; margin-top: 6px; } .fx-split i { border-radius: 99px; transition: width .6s ease; }
+    .fx-split i:first-child { background: var(--gold); } .fx-split i:last-child { flex: 1; background: color-mix(in srgb, var(--ink) 80%, transparent); }
+    .fx-adds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; position: relative; }
+    .fx-adds button { min-height: 46px; border: 0; border-radius: 12px; background: var(--gold); color: #111827; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .fx-adds button.o { background: transparent; border: 1px solid var(--border); color: var(--ink); font-size: 14px; }
+    .fx-adds .plus { position: absolute; top: -4px; font-weight: 800; color: var(--gold); font-size: 18px; animation: fxPlus .9s ease-out both; pointer-events: none; }
+    .fx-top { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+    .fx-top .rk { width: 26px; height: 26px; border-radius: 50%; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+    .fx-top .rk.r1 { background: #e6b93d; color: #111827 } .fx-top .rk.r2 { background: #c3c9d2; color: #111827 } .fx-top .rk.r3 { background: #c47c3e; color: #111827 }
+    .fx-top .grow { flex: 1; min-width: 0; } .fx-top .ln { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; } .fx-top .ln b { font-variant-numeric: tabular-nums; }
+    .fx-top .tr { height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 8%, transparent); margin-top: 5px; overflow: hidden; }
+    .fx-top .tr i { display: block; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--ink) 45%, transparent); animation: fxFillW 1.2s .3s cubic-bezier(.2,.8,.2,1) both; }
+    .fx-top.me .ln { color: var(--gold-ink); font-weight: 800; } body.homevid #view .fx-top.me .ln { color: var(--gold); } .fx-top.me .tr i { background: var(--gold); }
+    .fx-form label { margin-top: 10px; } .fx-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fx-ent { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .fx-ent .grow { flex: 1; } .fx-ent small { color: var(--muted); display: block; font-size: 12px; }
+    @keyframes fxDrop { 0% { transform: translateY(-14px) scale(.5); opacity: 0 } 70% { transform: translateY(2px) scale(1.08); opacity: 1 } 100% { transform: none } }
+    @keyframes fxGrow { from { transform: scaleY(0) } to { transform: none } }
+    @keyframes fxBumpK { 40% { transform: scale(1.18) } }
+    @keyframes fxRing { from { stroke-dashoffset: 440 } }
+    @keyframes fxPlus { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(-46px); opacity: 0 } }
+    @keyframes fxFillW { from { width: 0 } }
+    @media (prefers-reduced-motion: reduce) { .fx-pod *, .fx-win, .fx-ring .val, .fx-top .tr i, .fx-bump, .fx-adds .plus { animation: none !important; } }
 
     /* ===== Мікроанімації: кнопка «Зберегти», довге натискання, свайп вкладок, розкриття картки, каскад списків ===== */
     .btn.mo-btn { transition: width .32s cubic-bezier(.3, 1.3, .5, 1), border-radius .32s, background-color .25s, transform .12s; overflow: hidden; white-space: nowrap; }
@@ -1357,7 +1424,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.98';
+  const APP_VERSION = 'v3.99';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -3133,6 +3200,7 @@ notify pgrst, 'reload schema';`;
           return `<a class="row" href="#attendance" data-now-group="${esc(s.group_name || '')}" data-now-section="${esc(s.section || '')}"><span class="m-ic${nowM >= st && nowM <= en ? ' on' : ''}">${hhmm(s.start_time)}</span>
             <div class="grow"><strong>${esc(s.group_name || '')}</strong><span>${esc([s.section, stat].filter(Boolean).join(' · '))}</span></div><b class="m-val">${n}/${total}</b></a>`; }).join('')}</div>` : '';
     }
+    const [fxCoachWin, fxCoachCh] = await Promise.all([fxWinners().catch(() => ''), fxChallenge(null).catch(() => '')]);
     const fxEv = TEST ? (await q(db.from('events').select('*').gte('date', t).order('date').limit(1)))[0] : null;
     $('#view').innerHTML = `
       ${TEST ? `<div class="fx-test"><b>🧪 Тестова версія: нові фішки</b>
@@ -3153,6 +3221,8 @@ notify pgrst, 'reload schema';`;
       ${payBlock}
       ${expBlock}
       ${nowBlock}
+      ${fxCoachWin}
+      ${fxCoachCh}
       ${monoReady}
       ${monoToday}
       ${settings.showStats && !BETA ? `<div class="stats">
@@ -3311,6 +3381,151 @@ notify pgrst, 'reload schema';`;
     return fxBirthdayHtml(list);
   }
 
+  // ===== Призери останніх змагань =====
+  const fxInit = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+  const fxNum = n => Number(n || 0).toLocaleString('uk-UA');
+  async function fxWinners() {
+    const { data } = await db.rpc('recent_winners', { p_days: 3 });
+    const rows = data || []; if (!rows.length) return '';
+    const evId = rows[0].event_id, list = rows.filter(r => r.event_id === evId), e = list[0];
+    const { data: rx } = await db.rpc('event_reacts', { p_event: evId });
+    const cnt = p => list.filter(r => r.p === p).length;
+    const col = (p, lbl) => `<div class="p${p}">${medalSvg(p)}<div class="bar"><b>${cnt(p)}</b><em>${lbl}</em></div></div>`;
+    const shown = list.slice(0, 4);
+    return `<div class="fx-glass" data-fx-ev="${e.event_id}"><div class="fx-lbl">РЕЗУЛЬТАТИ ЗМАГАНЬ</div>
+      <div class="fx-h">${esc(e.title)}</div><div class="fx-sub">${fmtDate(e.date, { day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</div>
+      <div class="fx-pod">${col('2', 'срібло')}${col('1', 'золото')}${col('3', 'бронза')}</div>
+      <div style="margin-top:14px">${shown.map((r, i) => `<div class="fx-win" style="animation-delay:${(1 + i * .12).toFixed(2)}s"><span class="ini">${esc(fxInit(r.full_name))}</span>
+        <div class="grow"><strong>${esc(r.full_name)}</strong>${r.n ? `<span>${esc(r.n)}</span>` : ''}</div>${medalSvg(r.p)}</div>`).join('')}
+      <a class="fx-more" href="#events"><span>${list.length > shown.length ? 'Ще ' + (list.length - shown.length) + ' призерів' : 'Вітаємо наших призерів!'}</span><b>Усі результати ›</b></a></div>
+      <div class="fx-reacts">${(rx || []).map(r => `<button type="button" data-fx-react="${r.emoji}" aria-pressed="${r.mine}"><span>${r.emoji}</span><b>${r.cnt}</b></button>`).join('')}</div></div>`;
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-fx-react]'); if (!b) return;
+    const box = b.closest('[data-fx-ev]'), on = b.getAttribute('aria-pressed') === 'true';
+    box.querySelectorAll('[data-fx-react]').forEach(x => { if (x.getAttribute('aria-pressed') === 'true') { x.setAttribute('aria-pressed', 'false'); const n = x.querySelector('b'); n.textContent = Math.max(0, Number(n.textContent) - 1); } });
+    if (!on) { b.setAttribute('aria-pressed', 'true'); const n = b.querySelector('b'); n.textContent = Number(n.textContent) + 1; n.classList.remove('fx-bump'); void n.offsetWidth; n.classList.add('fx-bump'); fxPops(b); }
+    const { error } = await db.rpc('react_event', { p_event: Number(box.dataset.fxEv), p_emoji: b.dataset.fxReact });
+    if (error) toast('Не вдалося зберегти реакцію', true);
+  });
+
+  // ===== Командний челендж =====
+  async function fxChallenge(kid) {
+    const t = today();
+    const { data: chs } = await db.from('challenges').select('*').lte('start_date', t).gte('end_date', t).order('start_date', { ascending: false }).limit(1);
+    const ch = chs && chs[0];
+    if (!ch) return isCoach() ? `<a class="card ncard" href="#" data-fx-newch><span class="ic-box">${icon('chart')}</span><span><strong>Створити челендж</strong><span>Командна ціль на місяць: віджимання, присідання…</span></span><span class="chev">›</span></a>` : '';
+    const { data: bd } = await db.rpc('challenge_board', { p_challenge: ch.id, p_athlete: kid ? kid.id : null });
+    return fxChallengeHtml(ch, bd || {}, kid);
+  }
+  function fxChallengeHtml(ch, bd, kid) {
+    const total = Number(bd.total || 0), pct = Math.min(1, total / ch.target), t = today();
+    const left = Math.max(0, Math.round((new Date(ch.end_date + 'T12:00') - new Date(t + 'T12:00')) / 864e5));
+    const secs = SECTIONS.length === 2 ? SECTIONS.map(x => [x, Number((bd.sections || {})[x] || 0)]) : [];
+    const sTot = secs.reduce((n, [, v]) => n + Number(v), 0);
+    const top = bd.top || [], lead = top.length ? Number(top[0].total) : 1, mine = bd.mine;
+    return `<div class="fx-glass" data-fx-ch="${ch.id}" data-fx-kid="${kid ? esc(kid.id) : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="fx-lbl">ЧЕЛЕНДЖ</div>
+        <div class="fx-sub" style="margin:0">${left ? 'ще ' + left + ' дн.' : 'останній день'} · ${bd.people || 0} учасн.</div></div>
+      <div style="display:flex;align-items:center;gap:16px;margin-top:12px">
+        <div class="fx-ring"><svg width="132" height="132" viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="70" fill="none" stroke-width="12"/>
+          <circle class="val" cx="80" cy="80" r="70" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="${(440 - 440 * pct).toFixed(1)}"/></svg>
+          <div><b data-fx-total>${fxNum(total)}</b><small>з ${fxNum(ch.target)}</small></div></div>
+        <div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:800;line-height:1.2">${esc(ch.title)}</div>
+          <div class="fx-sub" style="margin-top:4px;line-height:1.4">Уся команда разом. Виконано <b style="color:var(--ink)">${Math.round(pct * 100)}%</b></div>
+</div></div>
+      ${secs.length === 2 ? `<div style="margin-top:14px"><div class="fx-lbl" style="letter-spacing:.1em;margin-bottom:6px">ЗМАГАННЯ СЕКЦІЙ ${secs[0][1] !== secs[1][1] ? '· ЛІДИРУЄ ' + esc(secs[0][1] > secs[1][1] ? secs[0][0] : secs[1][0]).toUpperCase() : ''}</div><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)">
+          <span>${esc(secs[0][0])} <b style="color:var(--ink)">${fxNum(secs[0][1])}</b></span><span><b style="color:var(--ink)">${fxNum(secs[1][1])}</b> ${esc(secs[1][0])}</span></div>
+          <div class="fx-split"><i style="width:${sTot ? Math.round(secs[0][1] / sTot * 100) : 50}%"></i><i></i></div></div>` : ''}
+      ${kid ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span class="fx-sub" style="margin:0;font-size:14px">${isAthleteM() ? 'Мій внесок' : 'Внесок ' + esc(firstNameOf(kid.full_name))}</span>
+          <span><b data-fx-mine style="font-size:22px">${fxNum(mine ? mine.total : 0)}</b> <span class="fx-sub" style="display:inline">${mine ? '· ' + mine.rank + ' місце' : ''}</span></span></div>
+</div>` : ''}
+      ${top.length ? `<div style="margin-top:12px;padding-top:6px;border-top:1px solid var(--line)">${top.map(x => `<div class="fx-top${kid && String(x.id) === String(kid.id) ? ' me' : ''}">
+          <span class="rk r${x.rank}">${x.rank}</span><div class="grow"><div class="ln"><span>${esc(x.name)}</span><b>${fxNum(x.total)}</b></div>
+          <div class="tr"><i style="width:${Math.round(Number(x.total) / lead * 100)}%"></i></div></div></div>`).join('')}
+        <button type="button" class="fx-more" data-fx-rank style="width:100%;background:none;border:0;border-top:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer"><span>Особистий залік</span><b>Усі учасники ›</b></button></div>` : ''}
+      ${isCoach() ? `<div class="fx-adds" style="grid-template-columns:2fr 1fr"><button type="button" data-fx-enter>+ Внести повторення</button><button type="button" class="o" data-fx-entries>Внески</button></div>` : ''}
+    </div>`;
+  }
+  function fxSheet(html, bind) {
+    const d = $('#confirm'); d.innerHTML = `<div class="confirm-body">${html}</div>`; bind(d); d.showModal(); return d;
+  }
+  document.addEventListener('click', async e => {
+    const rankB = e.target.closest('[data-fx-rank]');
+    if (rankB) {
+      const box = rankB.closest('[data-fx-ch]'), kid = box.dataset.fxKid;
+      const { data } = await db.rpc('challenge_ranking', { p_challenge: Number(box.dataset.fxCh) });
+      const list = data || [], lead = list.length ? list[0].total : 1;
+      fxSheet(`<h3>Особистий залік</h3><div style="max-height:60vh;overflow:auto">${list.map(x => `<div class="fx-top${String(x.id) === kid ? ' me' : ''}">
+          <span class="rk r${x.rk}">${x.rk}</span><div class="grow"><div class="ln"><span>${esc(x.full_name)}</span><b>${fxNum(x.total)}</b></div>
+          <div class="muted" style="font-size:12px">${esc([x.section, x.group_name].filter(Boolean).join(' · '))}</div>
+          <div class="tr"><i style="width:${Math.round(x.total / lead * 100)}%"></i></div></div></div>`).join('') || '<p class="muted">Ще немає внесків.</p>'}</div>
+        <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`, d => { d.querySelector('[data-no]').onclick = () => d.close(); });
+      return;
+    }
+    if (e.target.closest('[data-fx-enter]')) {
+      const box = e.target.closest('[data-fx-ch]'), ch = Number(box.dataset.fxCh);
+      const ath = (await q(db.from('athletes').select('id, full_name, section, group_name, active').order('full_name'))).filter(isActive);
+      let sec = state.section && SECTIONS.includes(state.section) ? state.section : SECTIONS[0], grp = GROUPS[0];
+      const vals = new Map();
+      const draw = d => {
+        const list = ath.filter(a => (!a.section || a.section === sec) && a.group_name === grp);
+        d.querySelector('#fxSec').innerHTML = SECTIONS.map(x => `<button type="button" class="chip${x === sec ? ' on' : ''}" data-s="${esc(x)}">${esc(x)}</button>`).join('');
+        d.querySelector('#fxGrp').innerHTML = GROUPS.map(x => `<button type="button" class="chip${x === grp ? ' on' : ''}" data-g="${esc(x)}">${esc(x)}</button>`).join('');
+        d.querySelector('#fxList').innerHTML = list.map(a => `<div class="fx-ent"><div class="grow">${esc(a.full_name)}</div>
+          <input type="number" inputmode="numeric" min="1" max="1000" placeholder="0" data-a="${a.id}" value="${vals.get(String(a.id)) || ''}" style="width:90px;text-align:center"></div>`).join('') || '<p class="muted">У цій групі немає спортсменів.</p>';
+      };
+      fxSheet(`<h3>Внести повторення</h3><div class="chips" id="fxSec"></div><div class="chips" id="fxGrp"></div>
+        <div id="fxList" style="max-height:48vh;overflow:auto;margin-top:6px"></div>
+        <div class="btns"><button type="button" class="btn" data-ok>Зберегти</button><button type="button" class="btn light" data-no>Скасувати</button></div>`, d => {
+        draw(d);
+        d.addEventListener('input', ev => { const i = ev.target.closest('[data-a]'); if (i) vals.set(i.dataset.a, i.value); });
+        d.addEventListener('click', ev => { const sb = ev.target.closest('[data-s]'), gb = ev.target.closest('[data-g]');
+          if (sb) { sec = sb.dataset.s; draw(d); } if (gb) { grp = gb.dataset.g; draw(d); } });
+        d.querySelector('[data-no]').onclick = () => d.close();
+        d.querySelector('[data-ok]').onclick = async () => {
+          const rows = [...vals].map(([id, v]) => ({ challenge_id: ch, athlete_id: id, amount: Math.round(Number(v)) })).filter(r => r.amount >= 1 && r.amount <= 1000);
+          if (!rows.length) { toast('Впишіть хоча б одне число', true); return; }
+          await q(db.from('challenge_entries').insert(rows));
+          d.close(); toast(`Додано ${rows.length} ${rows.length === 1 ? 'внесок' : 'внесків'} 💪`); render();
+        };
+      });
+      return;
+    }
+    if (e.target.closest('[data-fx-newch]')) {
+      e.preventDefault();
+      const t = today(), end = new Date(t.slice(0, 4), Number(t.slice(5, 7)), 0), endS = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+      fxSheet(`<h3>Новий челендж</h3><form class="fx-form" id="fxChF">
+        <label>Назва<input name="title" required placeholder="10 000 віджимань"></label>
+        <div class="row2"><label>Ціль (число)<input name="target" type="number" inputmode="numeric" min="1" required placeholder="10000"></label>
+        <label>Що рахуємо<input name="unit" value="віджимань"></label></div>
+        <div class="row2"><label>Початок<input name="start_date" type="date" value="${t}" required></label><label>Кінець<input name="end_date" type="date" value="${endS}" required></label></div>
+        <p class="muted small">Повторення вносите ви на тренуванні. Спортсмени й батьки бачать загальний прогрес, змагання секцій та особистий залік.</p>
+        <div class="btns"><button type="submit" class="btn">Створити</button><button type="button" class="btn light" data-no>Скасувати</button></div></form>`, d => {
+        d.querySelector('[data-no]').onclick = () => d.close();
+        d.querySelector('#fxChF').onsubmit = async ev => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+          if (f.end_date < f.start_date) { toast('Кінець раніше за початок', true); return; }
+          await q(db.from('challenges').insert({ title: f.title.trim(), unit: (f.unit || 'повторень').trim(), target: Number(f.target), start_date: f.start_date, end_date: f.end_date }));
+          d.close(); toast('Челендж створено 💪'); render(); };
+      });
+      return;
+    }
+    if (e.target.closest('[data-fx-entries]')) {
+      const box = e.target.closest('[data-fx-ch]'), ch = Number(box.dataset.fxCh);
+      const [ents, ath] = await Promise.all([q(db.from('challenge_entries').select('*').eq('challenge_id', ch).order('created_at', { ascending: false }).limit(200)),
+        q(db.from('athletes').select('id, full_name'))]);
+      const nm = new Map(ath.map(a => [String(a.id), a.full_name]));
+      fxSheet(`<h3>Внески в челендж</h3><div style="max-height:55vh;overflow:auto">${ents.length ? ents.map(x => `<div class="fx-ent" data-id="${x.id}"><div class="grow"><b>+${x.amount}</b> ${esc(nm.get(String(x.athlete_id)) || '')}
+          <small>${new Date(x.created_at).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div>
+          <button type="button" class="btn danger" style="padding:8px 12px" data-del="${x.id}">Видалити</button></div>`).join('') : '<p class="muted">Ще ніхто нічого не додав.</p>'}</div>
+        <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`, d => {
+        d.querySelector('[data-no]').onclick = () => { d.close(); render(); };
+        d.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await q(db.from('challenge_entries').delete().eq('id', b.dataset.del)); b.closest('.fx-ent').remove(); toast('Внесок видалено'); });
+      });
+    }
+  });
+
   async function memberHomeView() {
     const t = today(), ym = t.slice(0, 7), monthStart = ym + '-01';
     // База сама віддає лише «своїх» спортсменів (прив'язку робить тренер в «Учасниках»)
@@ -3329,6 +3544,8 @@ notify pgrst, 'reload schema';`;
     const pmNew = await db.from('coach_messages').select('id, body').is('read_at', null).order('created_at', { ascending: false }).limit(20).then(r => r.data || [], () => []);
     const pollsNow = canSee('news') ? ((await loadPolls(10).catch(() => null)) || []).filter(p => !p.closed && !p.mine) : [];
     const bdayHtml = await fxBirthdays().catch(() => '');
+    const kidsAct = kids0.filter(isActive).length ? kids0.filter(isActive) : kids0;
+    const [winHtml, chHtml] = await Promise.all([fxWinners().catch(() => ''), fxChallenge(kidsAct[0] || null).catch(() => '')]);
     const kids = kids0.filter(isActive).length ? kids0.filter(isActive) : kids0;
     state.kidIds = kids.map(a => String(a.id));
     drawTabbar('home');
@@ -3441,6 +3658,7 @@ notify pgrst, 'reload schema';`;
     $('#view').innerHTML = `
       ${monoTop}
       ${bdayHtml}
+      ${winHtml}
       ${myEvBlock}
       ${readyHtml}
       ${installCard()}
@@ -3454,6 +3672,7 @@ notify pgrst, 'reload schema';`;
         <div><b>${icon('chart')}Нове опитування${pollsNow.length > 1 ? ' (' + pollsNow.length + ')' : ''}</b><span>${esc(pollsNow[0].question)} · відповісти ›</span></div><i class="go">›</i></a>` : ''}
       ${newsHtml}
       ${kids.length && !(pmNew.length || myEvBlock || nextBlock || pollsNow.length || newsHtml) ? '<div class="empty">На сьогодні нічого нового. Гарного дня!</div>' : ''}
+      ${chHtml}
       ${kids.length ? `<h3>Усе інше</h3>${memberTabs().slice(1).map(([href, label, ic]) => hubCard(href, ic, label,
           href === 'mtrain' ? 'Розклад, завдання' + (isAthleteM() ? ', таймер' : '') + ', відео' : href === 'mteam' ? 'Події, рейтинг, оголошення, чат' : isAthleteM() ? 'Моя картка, повідомлення від сенсея, здоровʼя' : 'Відвідування, пояс, рейтинг')).join('')}` : ''}
       <div>
@@ -3906,6 +4125,17 @@ notify pgrst, 'reload schema';`;
       $('#view').innerHTML = athTabs('rating') + sqlCard('Рейтинг і заслуги спортсменів', MERITS_SQL);
       return;
     }
+    const modeSeg = `<div class="chips seg" style="margin:0 0 12px"><button type="button" class="chip ${state.ratingMode === 'awards' ? '' : 'on'}" data-rmode="manual">Мій рейтинг</button><button type="button" class="chip ${state.ratingMode === 'awards' ? 'on' : ''}" data-rmode="awards">${icon('medal')} За нагородами</button></div>`;
+    if (state.ratingMode === 'awards') {
+      setActions('');
+      $('#view').innerHTML = athTabs('rating') + modeSeg + await awardsRatingHtml(ath);
+      $('#view').onclick = async e => {
+        const m = e.target.closest('[data-rmode]'); if (m) { state.ratingMode = m.dataset.rmode; return render(); }
+        const okB = e.target.closest('[data-aw-ok]');
+        if (okB) { okB.disabled = true; try { await q(db.from('awards').update({ status: 'ok' }).eq('id', okB.dataset.awOk)); toast('Нагороду підтверджено'); render(); } catch (err) { okB.disabled = false; } }
+      };
+      return;
+    }
     const edit = !!state.ratingEdit;
     setActions(`<button class="btn ${edit ? '' : 'light'}" id="editRating">${edit ? 'Готово' : 'Редагувати'}</button>`);
     $('#editRating').onclick = () => { state.ratingEdit = !edit; render(); };
@@ -3913,6 +4143,7 @@ notify pgrst, 'reload schema';`;
     const urlOf = state.hasPhoto ? await photoUrls(rated.map(a => a.photo)).catch(() => () => '') : () => '';
     $('#view').innerHTML = `
       ${athTabs('rating')}
+      ${edit ? '' : modeSeg}
       ${edit ? '<button type="button" class="btn wide" id="addRated" style="margin:0 0 12px">+ Додати спортсмена до рейтингу</button>' : ''}
       ${edit ? '' : podiumHtml(rated, urlOf, a => '#athlete/' + encodeURIComponent(a.id))}
       <div class="list rating">${rated.map((a, i) => {
@@ -3936,6 +4167,7 @@ notify pgrst, 'reload schema';`;
       await renumberRating(rated); render();
     };
     $('#view').onclick = async e => {
+      const rm = e.target.closest('[data-rmode]'); if (rm) { state.ratingMode = rm.dataset.rmode; return render(); }
       const up = e.target.closest('[data-up]'), down = e.target.closest('[data-down]'), out = e.target.closest('[data-out]');
       if (up) return move(Number(up.dataset.up), Number(up.dataset.up) - 1);
       if (down) return move(Number(down.dataset.down), Number(down.dataset.down) + 1);
@@ -4144,6 +4376,7 @@ notify pgrst, 'reload schema';`;
     const myEvs = ((await db.from('events').select('*').order('date')).data || [])
       .filter(e => Array.isArray(e.participants) && e.participants.map(String).includes(String(a.id)));
     const evs = myEvs.filter(e => e.date >= today());
+    const aws = await loadAwards(r => r.eq('athlete_id', a.id));
     const resEvs = myEvs.filter(e => resultsOf(e, a.id).length).reverse();
     const medalN = p => resEvs.reduce((n, e) => n + resultsOf(e, a.id).filter(x => x.p === p).length, 0);
     const wlAll = winLoss(resEvs.flatMap(e => resultsOf(e, a.id)));
@@ -4267,10 +4500,12 @@ notify pgrst, 'reload schema';`;
           <div><strong>${resultsOf(e, a.id).map(x => placeIcon(x.p)).join('')} ${esc(e.title)}</strong>
           <span>${fmtDate(e.date, { day: 'numeric', month: 'long', year: 'numeric' })} · ${esc(resultsOf(e, a.id).map(placeText).join('; '))}</span></div>
           <span class="chev">›</span></a>`).join('')}</div>` : ''}
+      ${awardsHtml(a, aws)}
       <div class="sec"><h3>Атестації</h3>${coach ? '<button type="button" class="btn light sm" id="addG">+ Атестація</button>' : ''}</div>
       <div class="list">${grHtml}</div>
       ${coach ? '<h3>Доступ до застосунку</h3><div id="accessBox" class="panel"><span class="muted small">Завантаження…</span></div>' : ''}`;
 
+    bindAwards(a, aws);
     if (!coach) {
       const ph = $('#myPhoto');
       if (ph) ph.onchange = () => { const f = ph.files[0]; ph.value = ''; if (f) memberPhotoUpload(a, f); };
@@ -4327,6 +4562,149 @@ notify pgrst, 'reload schema';`;
   //  ХАРЧУВАННЯ (БЖВ) — для спортсменів старшої групи. Бачать сам спортсмен і тренер.
   // =====================================================================
   const NUTRI_GROUP = 'Старша';
+  // ===== Нагороди спортсмена (таблиця awards): минулі вносить сам спортсмен старшої групи, нові — сенсей =====
+  // Рівні — від найменшого до найбільшого; «Перший крок» лише для молодшої та середньої груп
+  const AWARD_LEVELS = [
+    ['first_step', 'Турнір «Перший крок»', 5],
+    ['region', 'Чемпіонат / Кубок області', 10],
+    ['ua_champ', 'Чемпіонат України', 20],
+    ['ua_cup', 'Всеукраїнський турнір / Кубок України', 30],
+    ['intl', 'Міжнародний турнір', 40],
+    ['euro_cup', 'Кубок Європи', 50],
+    ['euro_champ', 'Чемпіонат Європи', 60],
+    ['world_cup', 'Кубок Світу', 70],
+  ];
+  // Бали: база рівня × коефіцієнт місця + 1 бал за кожну виграну сутичку
+  const AWARD_PLACE_K = { 1: 1, 2: 0.7, 3: 0.5, 4: 0.3, 5: 0.3, u: 0.1 };
+  const FIRST_STEP_GROUPS = ['Молодша', 'Середня'];
+  const awardLevel = k => AWARD_LEVELS.find(l => l[0] === k) || [k, k, 0];
+  const awardPts = x => Math.round(awardLevel(x.level)[2] * (AWARD_PLACE_K[x.place] || 0) + (Number(x.wins) || 0));
+  const awardLevelsFor = a => AWARD_LEVELS.filter(l => l[0] !== 'first_step' || FIRST_STEP_GROUPS.includes(a.group_name));
+  // Хто може вносити: сенсей — будь-кому; спортсмен — собі, якщо він у старшій групі
+  const canAddAwards = a => !!a && (isCoach() || (isAthleteM() && a.group_name === NUTRI_GROUP));
+  // Найкращий результат: спершу рівень змагань, потім місце (1 → 2–3 → 4–5/участь)
+  const AW_TIER = { 1: 3, 2: 2, 3: 2, 4: 1, 5: 1, u: 1 };
+  const awTierName = { 3: '1 місце', 2: '2–3 місце', 1: 'участь, 4–5 місце' };
+  const awBest = list => list.reduce((b, x) => {
+    const k = [AWARD_LEVELS.findIndex(l => l[0] === x.level), AW_TIER[x.place] || 0];
+    return !b || k[0] > b[0] || (k[0] === b[0] && k[1] > b[1]) ? k : b;
+  }, null);
+  const awMc = (p, n) => n ? `<i class="aw-mc">${placeIcon(p)}<i>×${n}</i></i>` : '';
+  const awardEditable = x => isCoach() || (isAthleteM() && x.status === 'pending');
+  async function loadAwards(filter) {
+    let rq = db.from('awards').select('*');
+    if (filter) rq = filter(rq);
+    const r = await rq.then(x => x, () => ({ error: true }));
+    return r.error ? null : (r.data || []);   // null — таблиці ще немає / немає звʼязку
+  }
+  function awardSub(x) {
+    const wl = (x.wins || x.losses) ? `${x.wins || 0} перем. / ${x.losses || 0} пор.` : '';
+    return [x.date ? fmtDate(x.date, { day: 'numeric', month: 'long', year: 'numeric' }) : '', x.city, x.weight_cat, wl].filter(Boolean).map(esc).join(' · ');
+  }
+  function awardsHtml(a, list) {
+    if (list === null) return '';
+    const canAdd = canAddAwards(a);
+    if (!list.length && !canAdd) return '';
+    const ok = list.filter(x => x.status === 'ok');
+    const pts = ok.reduce((s, x) => s + awardPts(x), 0);
+    const medalN = p => list.filter(x => x.place === p).length;
+    const byLevel = AWARD_LEVELS.slice().reverse().map(l => [l, list.filter(x => x.level === l[0])
+      .sort((u, v) => String(v.date || '').localeCompare(String(u.date || '')))]).filter(([, xs]) => xs.length);
+    return `<div id="awBox">
+      <div class="sec"><h3>${icon('medal')} Нагороди</h3>${canAdd ? '<button type="button" class="btn light sm" data-aw-add>+ Додати</button>' : ''}</div>
+      ${list.length ? `<div class="stats">
+          <div class="stat"><b>${pts}</b><span>балів у рейтинг</span></div>
+          <div class="stat"><b class="aw-medals">${['1', '2', '3'].map(p => awMc(p, medalN(p))).join('') || '—'}</b><span>медалі</span></div>
+          <div class="stat"><b>${list.reduce((s, x) => s + (x.wins || 0), 0)}<span class="muted">/</span>${list.reduce((s, x) => s + (x.losses || 0), 0)}</b><span>перемог / поразок</span></div>
+        </div>
+        ${byLevel.map(([l, xs]) => `<div class="aw-lvl">${esc(l[1])}</div><div class="list">${xs.map(x => `<div class="row aw-row ${awardEditable(x) ? 'tap' : ''}" data-aw="${esc(x.id)}">
+            <span class="aw-ic">${placeIcon(x.place)}</span>
+            <div class="grow"><strong>${esc(x.title)}</strong><span>${awardSub(x)}</span></div>
+            ${x.status === 'pending' ? (isCoach() ? `<button type="button" class="btn sm" data-aw-ok="${esc(x.id)}">Підтвердити</button>` : '<span class="badge">на перевірці</span>')
+              : `<span class="aw-pts">+${awardPts(x)}</span>`}
+          </div>`).join('')}</div>`).join('')}`
+        : `<div class="panel muted small">${isCoach() ? 'Нагород ще не внесено.' : 'Впиши свої нагороди з минулих змагань: назву турніру, дату, місце проведення, вагову категорію, сутички і зайняте місце. Сенсей перевірить їх, і вони підуть у рейтинг.'}</div>`}
+      ${list.some(x => x.status === 'pending') && !isCoach() ? '<p class="muted small" style="margin:8px 4px 0">«На перевірці» — сенсей ще не підтвердив. Поки так, нагороду можна виправити або видалити.</p>' : ''}
+    </div>`;
+  }
+  function awardForm(a, x) {
+    const lv = awardLevelsFor(a);
+    if (x && !lv.some(l => l[0] === x.level)) lv.unshift(awardLevel(x.level));
+    openForm({
+      title: x ? 'Нагорода' : 'Нова нагорода',
+      top: isCoach() ? `<p class="muted small" style="margin:2px 0 8px">${esc(a.full_name)}</p>` : '',
+      values: x ? { ...x } : {},
+      fields: [
+        { name: 'level', label: 'Рівень змагань', type: 'select', required: true, options: lv.map(l => [l[0], l[1]]) },
+        { name: 'title', label: 'Назва турніру', required: true, attrs: 'maxlength="120" placeholder="Напр.: Кубок Львівської області"' },
+        { name: 'date', label: 'Дата', type: 'date', required: true, attrs: `max="${today()}"` },
+        { name: 'city', label: 'Місце проведення', attrs: 'maxlength="80" placeholder="Місто"' },
+        { name: 'weight_cat', label: 'Вагова категорія', attrs: 'maxlength="40" placeholder="Напр.: −55 кг"' },
+        { name: 'wins', label: 'Виграно поєдинків', type: 'number', attrs: 'min="0" max="50" inputmode="numeric" placeholder="0"' },
+        { name: 'losses', label: 'Програно поєдинків', type: 'number', attrs: 'min="0" max="50" inputmode="numeric" placeholder="0"' },
+        { name: 'place', label: 'Зайняте місце', type: 'select', required: true, options: PLACES },
+      ],
+      onSave: async o => {
+        const row = { athlete_id: a.id, level: o.level, title: o.title, date: o.date, city: o.city, weight_cat: o.weight_cat,
+          wins: Math.max(0, Math.min(50, o.wins || 0)), losses: Math.max(0, Math.min(50, o.losses || 0)), place: o.place };
+        if (x) await q(db.from('awards').update(row).eq('id', x.id));
+        else await q(db.from('awards').insert({ ...row, status: isCoach() ? 'ok' : 'pending' }));
+      },
+      onDelete: x ? () => q(db.from('awards').delete().eq('id', x.id)) : null,
+      deleteText: 'Видалити цю нагороду?',
+    });
+  }
+  function bindAwards(a, list) {
+    const box = $('#awBox'); if (!box || !list) return;
+    box.addEventListener('click', async e => {
+      if (e.target.closest('[data-aw-add]')) return awardForm(a);
+      const okB = e.target.closest('[data-aw-ok]');
+      if (okB) {
+        e.stopPropagation(); okB.disabled = true;
+        try { await q(db.from('awards').update({ status: 'ok' }).eq('id', okB.dataset.awOk)); toast('Нагороду підтверджено'); render(); } catch (err) { okB.disabled = false; }
+        return;
+      }
+      const row = e.target.closest('[data-aw]');
+      const x = row && list.find(y => String(y.id) === row.dataset.aw);
+      if (x && awardEditable(x)) awardForm(a, x);
+    });
+  }
+  // Сенсей: рейтинг за підтвердженими нагородами + нагороди, що чекають перевірки
+  async function awardsRatingHtml(ath) {
+    const all = await loadAwards();
+    if (all === null) return '<div class="empty">Не вдалося завантажити нагороди</div>';
+    const byId = new Map(ath.map(a => [String(a.id), a]));
+    const pend = all.filter(x => x.status === 'pending' && byId.has(String(x.athlete_id)));
+    const sum = new Map();
+    all.filter(x => x.status === 'ok').forEach(x => {
+      const s = sum.get(String(x.athlete_id)) || { pts: 0, m: { 1: 0, 2: 0, 3: 0 }, n: 0, list: [] };
+      s.pts += awardPts(x); s.n++; s.list.push(x); if (s.m[x.place] !== undefined) s.m[x.place]++;
+      sum.set(String(x.athlete_id), s);
+    });
+    // Порядок: найкращий результат (рівень, потім місце), а бали лише розводять рівних
+    sum.forEach(s => { s.best = awBest(s.list); });
+    const rows = [...sum].filter(([id]) => byId.has(id)).sort((u, v) =>
+      (v[1].best[0] - u[1].best[0]) || (v[1].best[1] - u[1].best[1]) || (v[1].pts - u[1].pts));
+    let lastTier = '';
+    return `${pend.length ? `<div class="sec"><h3>На перевірці</h3><span class="badge">${pend.length}</span></div>
+      <div class="list" id="awPend">${pend.map(x => { const a = byId.get(String(x.athlete_id)); return `<div class="row">
+          <span class="aw-ic">${placeIcon(x.place)}</span>
+          <a class="grow" href="#athlete/${encodeURIComponent(a.id)}" style="color:inherit;text-decoration:none"><strong>${esc(a.full_name)}</strong>
+            <span style="display:block">${esc(x.title)} <span class="muted">(${esc(awardLevel(x.level)[1])})</span></span><span style="display:block">${awardSub(x)}</span></a>
+          <button type="button" class="btn sm" data-aw-ok="${esc(x.id)}">Підтвердити</button></div>`; }).join('')}</div>` : ''}
+      <h3>Рейтинг за нагородами</h3>
+      <div class="rating aw-rating">${rows.map(([id, s], i) => { const a = byId.get(id);
+          const tier = s.best.join('.'), head = tier !== lastTier ? `${lastTier ? '</div>' : ''}<div class="aw-lvl">${esc(AWARD_LEVELS[s.best[0]][1])} · ${awTierName[s.best[1]]}</div><div class="list">` : '';
+          lastTier = tier;
+          return `${head}<a class="row" href="#athlete/${encodeURIComponent(a.id)}">
+          <span class="rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>
+          <div class="grow"><strong>${beltTag(a.belt)}${esc(a.full_name)}</strong>
+            <span>${esc(groupLabel(a))} · нагород: ${s.n}</span><span class="aw-mline">${['1', '2', '3'].map(p => awMc(p, s.m[p])).join('')}</span></div>
+          <span class="aw-pts">${s.pts}</span></a>`; }).join('') + (rows.length ? '</div>' : '') || '<div class="empty">Підтверджених нагород ще немає. Спортсмени старшої групи вносять свої нагороди в розділі «Я».</div>'}</div>
+      <p class="muted small" style="margin:12px 4px 0">Місце в рейтингу визначає найкращий результат: спершу рівень змагань, потім зайняте місце. Тому чемпіон України завжди вище за чемпіона області, скільки б обласних медалей той не мав. Між рівними за найкращим результатом вище той, у кого більше балів.</p>
+      <p class="muted small" style="margin:8px 4px 0">Бали: ${AWARD_LEVELS.map(l => esc(l[1].replace('Турнір ', '')) + ' — ' + l[2]).join(', ')}.
+        1 місце ×1, 2 — ×0,7, 3 — ×0,5, 4–5 — ×0,3, участь — ×0,1, плюс 1 бал за кожен виграний поєдинок. Ваш ручний рейтинг («Мій рейтинг») це не змінює.</p>`;
+  }
   const canNutri = a => a && a.group_name === NUTRI_GROUP && (isCoach() || isAthleteM());
   // Продукти (≈ на порцію): білки, жири, вуглеводи, г
   const FOODS = [
