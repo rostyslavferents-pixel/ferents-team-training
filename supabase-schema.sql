@@ -1165,3 +1165,42 @@ create policy coach_all on public.coach_library for all to authenticated using (
 revoke all on public.coach_library from anon;
 grant select, insert, update, delete on public.coach_library to authenticated;
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- Нагороди спортсменів (минулі й нові). Спортсмен старшої групи вносить свої (status = 'pending'),
+-- сенсей підтверджує (status = 'ok'); бали рахуються в застосунку лише з підтверджених.
+create table if not exists public.awards (
+  id          uuid primary key default gen_random_uuid(),
+  athlete_id  uuid not null references public.athletes(id) on delete cascade,
+  level       text not null check (level in ('first_step','region','ua_champ','ua_cup','intl','euro_cup','euro_champ','world_cup')),
+  title       text not null check (char_length(title) between 1 and 120),
+  date        date,
+  city        text check (char_length(city) <= 80),
+  weight_cat  text check (char_length(weight_cat) <= 40),
+  wins        int not null default 0 check (wins between 0 and 50),
+  losses      int not null default 0 check (losses between 0 and 50),
+  place       text not null check (place in ('1','2','3','4','5','u')),
+  status      text not null default 'pending' check (status in ('pending','ok')),
+  created_by  text default lower(auth.jwt() ->> 'email'),
+  created_at  timestamptz not null default now()
+);
+create index if not exists awards_athlete_idx on public.awards(athlete_id);
+alter table public.awards enable row level security;
+drop policy if exists coach_all on public.awards;
+create policy coach_all on public.awards for all to authenticated using (public.is_coach()) with check (public.is_coach());
+drop policy if exists own_read on public.awards;
+create policy own_read on public.awards for select to authenticated using (public.is_my_athlete(athlete_id::text));
+drop policy if exists athlete_insert on public.awards;
+create policy athlete_insert on public.awards for insert to authenticated with check (
+  public.my_role() = 'athlete' and public.is_my_athlete(athlete_id::text) and status = 'pending'
+  and exists (select 1 from public.athletes a where a.id = awards.athlete_id and a.group_name = 'Старша'));
+drop policy if exists athlete_update on public.awards;
+create policy athlete_update on public.awards for update to authenticated
+  using (public.my_role() = 'athlete' and public.is_my_athlete(athlete_id::text) and status = 'pending')
+  with check (public.my_role() = 'athlete' and public.is_my_athlete(athlete_id::text) and status = 'pending');
+drop policy if exists athlete_delete on public.awards;
+create policy athlete_delete on public.awards for delete to authenticated
+  using (public.my_role() = 'athlete' and public.is_my_athlete(athlete_id::text) and status = 'pending');
+revoke all on public.awards from anon;
+grant select, insert, update, delete on public.awards to authenticated;
+notify pgrst, 'reload schema';
