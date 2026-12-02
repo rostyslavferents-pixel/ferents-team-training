@@ -9124,18 +9124,24 @@ end $$;\n` });
     if (!on) { if (v) v.pause(); return; }
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
     if (still) return;
+    // Кожного дня своє відео, по колу; протягом дня воно крутиться без кінця.
+    // Перевіряємо щоразу, бо додаток може лишатися відкритим у фоні через північ.
+    const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    const want = HOME_VIDS[day % HOME_VIDS.length];
     if (!v) {
       v = document.createElement('video');
       Object.assign(v, { muted: true, autoplay: true, playsInline: true, preload: 'auto', poster: ROOTP + 'video/home-poster.jpg' });
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      // Кожного дня своє відео, по колу; протягом дня воно крутиться без кінця
-      const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
       v.loop = true; v.setAttribute('loop', '');
-      v.src = HOME_VIDS[day % HOME_VIDS.length];
       box.appendChild(v);
     }
+    if (v.dataset.src !== want) { v.dataset.src = want; v.src = want; }
     const p = v.play(); if (p && p.catch) p.catch(() => {});
   }
+  // Повернулися в додаток (з фону) на головну — оновлюємо відео дня
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && document.body.classList.contains('homevid')) setHomeVid(true);
+  });
 
   // =====================================================================
   //  Мікроанімації (кнопки, довге натискання, свайпи, розкриття, каскад, кільця)
