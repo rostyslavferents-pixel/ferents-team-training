@@ -1426,7 +1426,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v3.99';
+  const APP_VERSION = 'v4.00';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -3448,7 +3448,7 @@ notify pgrst, 'reload schema';`;
       ${top.length ? `<div style="margin-top:12px;padding-top:6px;border-top:1px solid var(--line)">${top.map((x, i) => row(x, x.rk || i + 1)).join('')}
         <button type="button" class="fx-more" data-fx-rank style="width:100%;background:none;border:0;border-top:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer"><span>Особистий залік</span><b>Усі учасники ›</b></button></div>`
         : `<div class="fx-sub" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">Ще немає внесків — перші повторення сенсей внесе на тренуванні.</div>`}
-      ${isCoach() ? `<div class="fx-adds" style="grid-template-columns:2fr 1fr"><button type="button" data-fx-enter>+ Внести повторення</button><button type="button" class="o" data-fx-entries>Внески</button></div>` : ''}
+      ${isCoach() ? `<div class="fx-adds" style="grid-template-columns:2fr 1fr"><button type="button" data-fx-enter>+ Внести повторення</button><button type="button" class="o" data-fx-entries>Історія</button></div>` : ''}
     </div>`;
   }
   function fxSheet(html, bind) {
@@ -3519,12 +3519,12 @@ notify pgrst, 'reload schema';`;
       const [ents, ath] = await Promise.all([q(db.from('challenge_entries').select('*').eq('challenge_id', ch).order('created_at', { ascending: false }).limit(200)),
         q(db.from('athletes').select('id, full_name'))]);
       const nm = new Map(ath.map(a => [String(a.id), a.full_name]));
-      fxSheet(`<h3>Внески в челендж</h3><div style="max-height:55vh;overflow:auto">${ents.length ? ents.map(x => `<div class="fx-ent" data-id="${x.id}"><div class="grow"><b>+${x.amount}</b> ${esc(nm.get(String(x.athlete_id)) || '')}
+      fxSheet(`<h3>Історія записів</h3><div style="max-height:55vh;overflow:auto">${ents.length ? ents.map(x => `<div class="fx-ent" data-id="${x.id}"><div class="grow"><b>+${x.amount}</b> ${esc(nm.get(String(x.athlete_id)) || '')}
           <small>${new Date(x.created_at).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div>
           <button type="button" class="btn danger" style="padding:8px 12px" data-del="${x.id}">Видалити</button></div>`).join('') : '<p class="muted">Ще ніхто нічого не додав.</p>'}</div>
         <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`, d => {
         d.querySelector('[data-no]').onclick = () => { d.close(); render(); };
-        d.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await q(db.from('challenge_entries').delete().eq('id', b.dataset.del)); b.closest('.fx-ent').remove(); toast('Внесок видалено'); });
+        d.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await q(db.from('challenge_entries').delete().eq('id', b.dataset.del)); b.closest('.fx-ent').remove(); toast('Запис видалено'); });
       });
     }
   });
