@@ -1228,3 +1228,14 @@ language sql stable security definer set search_path = public as $$
   order by t.total desc, t.full_name;
 $$;
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- Челендж: спортсмени самі вносять додаткові повторення (поза тренуваннями) і видаляють лише свої записи
+drop policy if exists athlete_insert on public.challenge_entries;
+create policy athlete_insert on public.challenge_entries for insert to authenticated with check (
+  public.my_role() = 'athlete' and not is_coach and athlete_id is not null
+  and public.is_my_athlete(athlete_id::text) and email = lower(auth.jwt() ->> 'email'));
+drop policy if exists athlete_delete on public.challenge_entries;
+create policy athlete_delete on public.challenge_entries for delete to authenticated using (
+  public.my_role() = 'athlete' and not is_coach and public.is_my_athlete(athlete_id::text) and email = lower(auth.jwt() ->> 'email'));
+notify pgrst, 'reload schema';

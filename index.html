@@ -3449,8 +3449,9 @@ notify pgrst, 'reload schema';`;
           <div class="fx-sub" style="margin-top:6px;line-height:1.4">${status}</div></div></div>
       ${top.length ? `<div style="margin-top:12px;padding-top:6px;border-top:1px solid var(--line)">${top.map((x, i) => row(x, x.rk || i + 1)).join('')}
         <button type="button" class="fx-more" data-fx-rank style="width:100%;background:none;border:0;border-top:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer"><span>Особистий залік</span><b>Усі учасники ›</b></button></div>`
-        : `<div class="fx-sub" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">Ще немає внесків — перші повторення сенсей внесе на тренуванні.</div>`}
-      ${isCoach() ? `<div class="fx-adds" style="grid-template-columns:2fr 1fr"><button type="button" data-fx-enter>+ Внести повторення</button><button type="button" class="o" data-fx-entries>Історія</button></div>` : ''}
+        : `<div class="fx-sub" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">Ще немає записів. Повторення, зроблені поза тренуваннями, кожен вносить сам.</div>`}
+      ${isCoach() ? `<div class="fx-adds" style="grid-template-columns:2fr 1fr"><button type="button" data-fx-self>+ Мої повторення</button><button type="button" class="o" data-fx-entries>Історія</button></div>`
+        : isAthleteM() && kid ? `<div class="fx-adds" style="grid-template-columns:2fr 1fr"><button type="button" data-fx-self>+ Мої повторення</button><button type="button" class="o" data-fx-mylog>Мої записи</button></div>` : ''}
     </div>`;
   }
   function fxSheet(html, bind) {
@@ -3467,6 +3468,39 @@ notify pgrst, 'reload schema';`;
           <div class="muted" style="font-size:12px">${esc(x.group_name || '')}${x.total >= goal ? ' · ціль виконано' : ' · ще ' + fxNum(goal - x.total)}</div>
           <div class="tr${x.total >= goal ? ' ok' : ''}"><i style="width:${Math.round(Math.min(1, x.total / goal) * 100)}%"></i></div></div></div>`).join('') || '<p class="muted">Ще немає внесків.</p>'}</div>
         <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`, d => { d.querySelector('[data-no]').onclick = () => d.close(); });
+      return;
+    }
+    const selfB = e.target.closest('[data-fx-self]');
+    if (selfB) {
+      const box = selfB.closest('[data-fx-ch]'), ch = Number(box.dataset.fxCh), kid = box.dataset.fxKid;
+      fxSheet(`<h3>Мої повторення</h3><p class="muted small" style="margin:4px 0 10px">${isCoach() ? 'Ваші повторення — у заліку ви «Сенсей».' : 'Лише те, що зробив сам поза тренуванням. Будь чесним — це твій результат 💪'}</p>
+        <input type="number" id="fxSelfN" inputmode="numeric" min="1" max="1000" placeholder="Скільки зробив" style="font-size:22px;text-align:center;font-weight:800">
+        <div class="chips" style="margin-top:10px;justify-content:center">${[10, 20, 30, 50, 100].map(n => `<button type="button" class="chip" data-n="${n}">+${n}</button>`).join('')}</div>
+        <div class="btns"><button type="button" class="btn" data-ok>Додати</button><button type="button" class="btn light" data-no>Скасувати</button></div>`, d => {
+        const inp = d.querySelector('#fxSelfN');
+        d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { inp.value = (Number(inp.value) || 0) + Number(b.dataset.n); });
+        d.querySelector('[data-no]').onclick = () => d.close();
+        d.querySelector('[data-ok]').onclick = async () => {
+          const n = Math.round(Number(inp.value));
+          if (!(n >= 1 && n <= 1000)) { toast('Впишіть число від 1 до 1000', true); return; }
+          await q(db.from('challenge_entries').insert(isCoach() ? { challenge_id: ch, athlete_id: null, is_coach: true, amount: n } : { challenge_id: ch, athlete_id: kid, amount: n }));
+          d.close(); toast(`+${n} 💪`); render();
+        };
+        setTimeout(() => inp.focus(), 50);
+      });
+      return;
+    }
+    const myB = e.target.closest('[data-fx-mylog]');
+    if (myB) {
+      const box = myB.closest('[data-fx-ch]'), ch = Number(box.dataset.fxCh), kid = box.dataset.fxKid;
+      const ents = await q(db.from('challenge_entries').select('*').eq('challenge_id', ch).eq('athlete_id', kid).order('created_at', { ascending: false }).limit(200));
+      fxSheet(`<h3>Мої записи</h3><div style="max-height:55vh;overflow:auto">${ents.length ? ents.map(x => `<div class="fx-ent" data-id="${x.id}"><div class="grow"><b>+${x.amount}</b>
+          <small>${new Date(x.created_at).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div>
+          <button type="button" class="btn danger" style="padding:8px 12px" data-del="${x.id}">Видалити</button></div>`).join('') : '<p class="muted">Ще немає записів.</p>'}</div>
+        <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`, d => {
+        d.querySelector('[data-no]').onclick = () => { d.close(); render(); };
+        d.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await q(db.from('challenge_entries').delete().eq('id', b.dataset.del)); b.closest('.fx-ent').remove(); toast('Запис видалено'); });
+      });
       return;
     }
     if (e.target.closest('[data-fx-enter]')) {
@@ -3507,7 +3541,7 @@ notify pgrst, 'reload schema';`;
         <div class="row2"><label>Ціль для кожного<input name="target" type="number" inputmode="numeric" min="1" required placeholder="1000"></label>
         <label>Що рахуємо<input name="unit" value="віджимань"></label></div>
         <div class="row2"><label>Початок<input name="start_date" type="date" value="${t}" required></label><label>Кінець<input name="end_date" type="date" value="${endS}" required></label></div>
-        <p class="muted small">Повторення вносите ви на тренуванні — і свої теж (рядок «Сенсей»), щоб команда бачила і ваш прогрес. Кожен спортсмен бачить свій прогрес до цілі й особистий залік, батьки — прогрес своєї дитини.</p>
+        <p class="muted small">Спортсмени самі вносять повторення, зроблені поза тренуваннями. Ви вносите свої кнопкою «+ Мої повторення» — команда бачить і ваш прогрес. В «Історії» видно всі записи, зайве можна видалити. Кожен спортсмен бачить свій прогрес до цілі й особистий залік, батьки — прогрес своєї дитини.</p>
         <div class="btns"><button type="submit" class="btn">Створити</button><button type="button" class="btn light" data-no>Скасувати</button></div></form>`, d => {
         d.querySelector('[data-no]').onclick = () => d.close();
         d.querySelector('#fxChF').onsubmit = async ev => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
