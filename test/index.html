@@ -3428,11 +3428,13 @@ notify pgrst, 'reload schema';`;
     const mine = kid ? list.find(x => String(x.id) === String(kid.id)) : null, myT = mine ? Number(mine.total) : 0;
     const pct = kid ? Math.min(1, myT / goal) : (list.length ? done / list.length : 0);
     const who = kid ? (isAthleteM() ? 'Тобі' : firstNameOf(kid.full_name)) : '';
+    const isMe = x => (kid && x.id && String(x.id) === String(kid.id)) || (isCoach() && !x.id);
+    const sensei = list.find(x => !x.id);
     const status = kid ? (myT >= goal ? `${icon('check')} Ціль виконано!${mine ? ' · ' + mine.rk + ' місце' : ''}`
         : `${esc(who)} залишилось <b style="color:var(--ink)">${fxNum(goal - myT)}</b> ${esc(unit)}${mine ? ' · ' + mine.rk + ' місце' : ''}`)
-      : `Виконали ціль: <b style="color:var(--ink)">${done}</b> з ${list.length}`;
+      : `Виконали ціль: <b style="color:var(--ink)">${done}</b> з ${list.length}${sensei ? `<br>Ваш результат: <b style="color:var(--ink)">${fxNum(sensei.total)}</b> · ${sensei.rk} місце` : ''}`;
     const top = list.slice(0, 5);
-    const row = (x, r) => { const v = Number(x.total), ok = v >= goal; return `<div class="fx-top${kid && String(x.id) === String(kid.id) ? ' me' : ''}">
+    const row = (x, r) => { const v = Number(x.total), ok = v >= goal; return `<div class="fx-top${isMe(x) ? ' me' : ''}">
           <span class="rk r${r}">${r}</span><div class="grow"><div class="ln"><span>${esc(x.full_name)}</span><b>${ok ? '<span class="fx-ok">✓</span> ' : ''}${fxNum(v)}</b></div>
           <div class="tr${ok ? ' ok' : ''}"><i style="width:${Math.round(Math.min(1, v / goal) * 100)}%"></i></div></div></div>`; };
     return `<div class="fx-glass" data-fx-ch="${ch.id}" data-fx-kid="${kid ? esc(kid.id) : ''}" data-fx-goal="${goal}">
@@ -3460,7 +3462,7 @@ notify pgrst, 'reload schema';`;
       const box = rankB.closest('[data-fx-ch]'), kid = box.dataset.fxKid;
       const { data } = await db.rpc('challenge_ranking', { p_challenge: Number(box.dataset.fxCh) });
       const list = data || [], goal = Number(box.dataset.fxGoal) || 1;
-      fxSheet(`<h3>Особистий залік</h3><div style="max-height:60vh;overflow:auto">${list.map(x => `<div class="fx-top${String(x.id) === kid ? ' me' : ''}">
+      fxSheet(`<h3>Особистий залік</h3><div style="max-height:60vh;overflow:auto">${list.map(x => `<div class="fx-top${(x.id && String(x.id) === kid) || (isCoach() && !x.id) ? ' me' : ''}">
           <span class="rk r${x.rk}">${x.rk}</span><div class="grow"><div class="ln"><span>${esc(x.full_name)}</span><b>${x.total >= goal ? '<span class="fx-ok">✓</span> ' : ''}${fxNum(x.total)}</b></div>
           <div class="muted" style="font-size:12px">${esc(x.group_name || '')}${x.total >= goal ? ' · ціль виконано' : ' · ще ' + fxNum(goal - x.total)}</div>
           <div class="tr${x.total >= goal ? ' ok' : ''}"><i style="width:${Math.round(Math.min(1, x.total / goal) * 100)}%"></i></div></div></div>`).join('') || '<p class="muted">Ще немає внесків.</p>'}</div>
@@ -3476,7 +3478,8 @@ notify pgrst, 'reload schema';`;
         const list = ath.filter(a => (!a.section || a.section === sec) && a.group_name === grp);
         d.querySelector('#fxSec').innerHTML = SECTIONS.map(x => `<button type="button" class="chip${x === sec ? ' on' : ''}" data-s="${esc(x)}">${esc(x)}</button>`).join('');
         d.querySelector('#fxGrp').innerHTML = GROUPS.map(x => `<button type="button" class="chip${x === grp ? ' on' : ''}" data-g="${esc(x)}">${esc(x)}</button>`).join('');
-        d.querySelector('#fxList').innerHTML = list.map(a => `<div class="fx-ent"><div class="grow">${esc(a.full_name)}</div>
+        d.querySelector('#fxList').innerHTML = `<div class="fx-ent"><div class="grow"><b>Сенсей</b> <span class="muted small">— ваші повторення</span></div>
+          <input type="number" inputmode="numeric" min="1" max="1000" placeholder="0" data-a="coach" value="${vals.get('coach') || ''}" style="width:90px;text-align:center"></div>` + list.map(a => `<div class="fx-ent"><div class="grow">${esc(a.full_name)}</div>
           <input type="number" inputmode="numeric" min="1" max="1000" placeholder="0" data-a="${a.id}" value="${vals.get(String(a.id)) || ''}" style="width:90px;text-align:center"></div>`).join('') || '<p class="muted">У цій групі немає спортсменів.</p>';
       };
       fxSheet(`<h3>Внести повторення</h3><div class="chips" id="fxSec"></div><div class="chips" id="fxGrp"></div>
@@ -3488,7 +3491,7 @@ notify pgrst, 'reload schema';`;
           if (sb) { sec = sb.dataset.s; draw(d); } if (gb) { grp = gb.dataset.g; draw(d); } });
         d.querySelector('[data-no]').onclick = () => d.close();
         d.querySelector('[data-ok]').onclick = async () => {
-          const rows = [...vals].map(([id, v]) => ({ challenge_id: ch, athlete_id: id, amount: Math.round(Number(v)) })).filter(r => r.amount >= 1 && r.amount <= 1000);
+          const rows = [...vals].map(([id, v]) => id === 'coach' ? { challenge_id: ch, athlete_id: null, is_coach: true, amount: Math.round(Number(v)) } : { challenge_id: ch, athlete_id: id, amount: Math.round(Number(v)) }).filter(r => r.amount >= 1 && r.amount <= 1000);
           if (!rows.length) { toast('Впишіть хоча б одне число', true); return; }
           await q(db.from('challenge_entries').insert(rows));
           d.close(); toast(`Додано ${rows.length} ${rows.length === 1 ? 'внесок' : 'внесків'} 💪`); render();
@@ -3504,7 +3507,7 @@ notify pgrst, 'reload schema';`;
         <div class="row2"><label>Ціль для кожного<input name="target" type="number" inputmode="numeric" min="1" required placeholder="1000"></label>
         <label>Що рахуємо<input name="unit" value="віджимань"></label></div>
         <div class="row2"><label>Початок<input name="start_date" type="date" value="${t}" required></label><label>Кінець<input name="end_date" type="date" value="${endS}" required></label></div>
-        <p class="muted small">Повторення вносите ви на тренуванні. Кожен спортсмен бачить свій прогрес до цілі й особистий залік, батьки — прогрес своєї дитини.</p>
+        <p class="muted small">Повторення вносите ви на тренуванні — і свої теж (рядок «Сенсей»), щоб команда бачила і ваш прогрес. Кожен спортсмен бачить свій прогрес до цілі й особистий залік, батьки — прогрес своєї дитини.</p>
         <div class="btns"><button type="submit" class="btn">Створити</button><button type="button" class="btn light" data-no>Скасувати</button></div></form>`, d => {
         d.querySelector('[data-no]').onclick = () => d.close();
         d.querySelector('#fxChF').onsubmit = async ev => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
@@ -3519,7 +3522,7 @@ notify pgrst, 'reload schema';`;
       const [ents, ath] = await Promise.all([q(db.from('challenge_entries').select('*').eq('challenge_id', ch).order('created_at', { ascending: false }).limit(200)),
         q(db.from('athletes').select('id, full_name'))]);
       const nm = new Map(ath.map(a => [String(a.id), a.full_name]));
-      fxSheet(`<h3>Історія записів</h3><div style="max-height:55vh;overflow:auto">${ents.length ? ents.map(x => `<div class="fx-ent" data-id="${x.id}"><div class="grow"><b>+${x.amount}</b> ${esc(nm.get(String(x.athlete_id)) || '')}
+      fxSheet(`<h3>Історія записів</h3><div style="max-height:55vh;overflow:auto">${ents.length ? ents.map(x => `<div class="fx-ent" data-id="${x.id}"><div class="grow"><b>+${x.amount}</b> ${esc(x.is_coach ? 'Сенсей' : nm.get(String(x.athlete_id)) || '')}
           <small>${new Date(x.created_at).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div>
           <button type="button" class="btn danger" style="padding:8px 12px" data-del="${x.id}">Видалити</button></div>`).join('') : '<p class="muted">Ще ніхто нічого не додав.</p>'}</div>
         <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`, d => {

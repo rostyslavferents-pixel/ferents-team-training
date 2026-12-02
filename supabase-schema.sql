@@ -1203,3 +1203,28 @@ create policy athlete_delete on public.awards for delete to authenticated
 revoke all on public.awards from anon;
 grant select, insert, update, delete on public.awards to authenticated;
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- Челендж: сенсей теж учасник (його записи — is_coach = true, без athlete_id); у заліку рядок «Сенсей»
+alter table public.challenge_entries alter column athlete_id drop not null;
+alter table public.challenge_entries add column if not exists is_coach boolean not null default false;
+alter table public.challenge_entries drop constraint if exists challenge_entries_who_check;
+alter table public.challenge_entries add constraint challenge_entries_who_check check (is_coach or athlete_id is not null);
+create or replace function public.challenge_ranking(p_challenge bigint)
+returns table(id uuid, full_name text, section text, group_name text, total integer, rk integer)
+language sql stable security definer set search_path = public as $$
+  with t as (
+    select a.id, a.full_name, a.section, a.group_name, sum(e.amount)::int as total
+    from challenge_entries e join athletes a on a.id = e.athlete_id
+    where e.challenge_id = p_challenge and not e.is_coach
+    group by a.id, a.full_name, a.section, a.group_name
+    union all
+    select null::uuid, 'Сенсей', null, 'сенсей', sum(e.amount)::int
+    from challenge_entries e where e.challenge_id = p_challenge and e.is_coach
+    having count(*) > 0
+  )
+  select t.id, t.full_name, t.section, t.group_name, t.total, (rank() over (order by t.total desc))::int
+  from t where public.is_coach() or public.is_member()
+  order by t.total desc, t.full_name;
+$$;
+notify pgrst, 'reload schema';
