@@ -1167,7 +1167,7 @@ grant select, insert, update, delete on public.coach_library to authenticated;
 notify pgrst, 'reload schema';
 
 -- =====================================================================
--- Нагороди спортсменів (минулі й нові). Спортсмен старшої групи вносить свої (status = 'pending'),
+-- Нагороди спортсменів (минулі й нові). Спортсмен (будь-якої групи) вносить свої (status = 'pending'),
 -- сенсей підтверджує (status = 'ok'); бали рахуються в застосунку лише з підтверджених.
 create table if not exists public.awards (
   id          uuid primary key default gen_random_uuid(),
@@ -1192,8 +1192,7 @@ drop policy if exists own_read on public.awards;
 create policy own_read on public.awards for select to authenticated using (public.is_my_athlete(athlete_id::text));
 drop policy if exists athlete_insert on public.awards;
 create policy athlete_insert on public.awards for insert to authenticated with check (
-  public.my_role() = 'athlete' and public.is_my_athlete(athlete_id::text) and status = 'pending'
-  and exists (select 1 from public.athletes a where a.id = awards.athlete_id and a.group_name = 'Старша'));
+  public.my_role() = 'athlete' and public.is_my_athlete(athlete_id::text) and status = 'pending');
 drop policy if exists athlete_update on public.awards;
 create policy athlete_update on public.awards for update to authenticated
   using (public.my_role() = 'athlete' and public.is_my_athlete(athlete_id::text) and status = 'pending')
