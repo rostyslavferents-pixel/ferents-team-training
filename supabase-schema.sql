@@ -1240,6 +1240,28 @@ create policy athlete_delete on public.challenge_entries for delete to authentic
   public.my_role() = 'athlete' and not is_coach and public.is_my_athlete(athlete_id::text) and email = lower(auth.jwt() ->> 'email'));
 notify pgrst, 'reload schema';
 
+-- Челендж: кожне місце унікальне. При рівній сумі вище той, хто першим її набрав (раніший останній запис)
+create or replace function public.challenge_ranking(p_challenge bigint)
+returns table(id uuid, full_name text, section text, group_name text, total integer, rk integer)
+language sql stable security definer set search_path = public as $$
+  with t as (
+    select a.id, a.full_name, a.section, a.group_name, sum(e.amount)::int as total, max(e.created_at) as reached_at
+    from challenge_entries e join athletes a on a.id = e.athlete_id
+    where e.challenge_id = p_challenge and not e.is_coach
+    group by a.id, a.full_name, a.section, a.group_name
+    union all
+    select null::uuid, 'Сенсей', null, 'сенсей', sum(e.amount)::int, max(e.created_at)
+    from challenge_entries e where e.challenge_id = p_challenge and e.is_coach
+    having count(*) > 0
+  ), r as (
+    select t.*, (row_number() over (order by t.total desc, t.reached_at asc, t.full_name))::int as rk from t
+  )
+  select r.id, r.full_name, r.section, r.group_name, r.total, r.rk
+  from r where public.is_coach() or public.is_member()
+  order by r.rk;
+$$;
+notify pgrst, 'reload schema';
+
 -- Рейтинг за нагородами: бачать усі учасники (лише підтверджені нагороди; без дат, міст і назв турнірів)
 create or replace function public.team_awards()
 returns table (id text, athlete_id text, level text, place text, wins integer, full_name text, section text, group_name text, belt text)
