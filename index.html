@@ -4140,12 +4140,15 @@ notify pgrst, 'reload schema';`;
   // Рейтинг для батьків і спортсменів: лише перегляд
   async function memberRatingView() {
     setActions('');
-    const { data, error } = await db.rpc('team_rating');
-    if (error) { $('#view').innerHTML = '<div class="empty">Рейтинг поки недоступний</div>'; return; }
     const mine = new Set((await q(db.from('athletes').select('id'))).map(a => String(a.id)));
+    const modeSeg = `<div class="chips seg" style="margin:0 0 12px"><button type="button" class="chip ${state.ratingMode === 'awards' ? '' : 'on'}" data-rmode="manual">${trophy()} Рейтинг сенсея</button><button type="button" class="chip ${state.ratingMode === 'awards' ? 'on' : ''}" data-rmode="awards">${icon('medal')} За нагородами</button></div>`;
+    $('#view').onclick = e => { const m = e.target.closest('[data-rmode]'); if (m) { state.ratingMode = m.dataset.rmode; render(); } };
+    if (state.ratingMode === 'awards') { $('#view').innerHTML = modeSeg + await awardsRatingHtml([], mine); return; }
+    const { data, error } = await db.rpc('team_rating');
+    if (error) { $('#view').innerHTML = modeSeg + '<div class="empty">Рейтинг поки недоступний</div>'; return; }
     const rows = data || [];
     const pod = podiumHtml(rows, () => '', a => mine.has(String(a.id)) ? '#athlete/' + encodeURIComponent(a.id) : '');
-    $('#view').innerHTML = `${pod}<div class="list rating">${rows.map((a, i) => {
+    $('#view').innerHTML = `${modeSeg}${pod}<div class="list rating">${rows.map((a, i) => {
         if (pod && i < 3) return '';
         const own = mine.has(String(a.id));
         const body = `<span class="rank ${i < 3 ? 'r' + (i + 1) : ''}">${a.rating_place}</span>
@@ -4710,11 +4713,20 @@ notify pgrst, 'reload schema';`;
     });
   }
   // Сенсей: рейтинг за підтвердженими нагородами + нагороди, що чекають перевірки
-  async function awardsRatingHtml(ath) {
-    const all = await loadAwards();
+  // mine — для батьків і спортсменів: id «своїх» спортсменів (лише їх можна відкрити); дані беремо з team_awards()
+  async function awardsRatingHtml(ath, mine) {
+    let all;
+    if (mine) {
+      const r = await db.rpc('team_awards').then(x => x, () => ({ error: true }));
+      if (r.error) return '<div class="empty">Рейтинг за нагородами поки недоступний</div>';
+      all = (r.data || []).map(x => ({ ...x, status: 'ok' }));
+      const seen = new Map();
+      all.forEach(x => { if (!seen.has(String(x.athlete_id))) seen.set(String(x.athlete_id), { id: x.athlete_id, full_name: x.full_name, section: x.section, group_name: x.group_name, belt: x.belt }); });
+      ath = [...seen.values()];
+    } else all = await loadAwards();
     if (all === null) return '<div class="empty">Не вдалося завантажити нагороди</div>';
     const byId = new Map(ath.map(a => [String(a.id), a]));
-    const pend = all.filter(x => x.status === 'pending' && byId.has(String(x.athlete_id)));
+    const pend = mine ? [] : all.filter(x => x.status === 'pending' && byId.has(String(x.athlete_id)));
     const sum = new Map();
     all.filter(x => x.status === 'ok').forEach(x => {
       const s = sum.get(String(x.athlete_id)) || { pts: 0, m: { 1: 0, 2: 0, 3: 0 }, n: 0, list: [] };
@@ -4736,14 +4748,15 @@ notify pgrst, 'reload schema';`;
       <div class="rating aw-rating">${rows.map(([id, s], i) => { const a = byId.get(id);
           const tier = s.best.join('.'), head = tier !== lastTier ? `${lastTier ? '</div>' : ''}<div class="aw-lvl">${esc(AWARD_LEVELS[s.best[0]][1])} · ${awTierName[s.best[1]]}</div><div class="list">` : '';
           lastTier = tier;
-          return `${head}<a class="row" href="#athlete/${encodeURIComponent(a.id)}">
+          const own = mine && mine.has(id), link = !mine || own;
+          return `${head}<${link ? `a class="row" href="#athlete/${encodeURIComponent(a.id)}"` : 'div class="row" style="cursor:default"'}>
           <span class="rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>
-          <div class="grow"><strong>${beltTag(a.belt)}${esc(a.full_name)}</strong>
-            <span>${esc(groupLabel(a))} · нагород: ${s.n}</span><span class="aw-mline">${['1', '2', '3'].map(p => awMc(p, s.m[p])).join('')}</span></div>
-          <span class="aw-pts">${s.pts}</span></a>`; }).join('') + (rows.length ? '</div>' : '') || '<div class="empty">Підтверджених нагород ще немає. Спортсмени вносять свої нагороди в розділі «Я».</div>'}</div>
+          <div class="grow"><strong>${beltTag(a.belt)}${esc(a.full_name)}${own ? ' <span class="badge ok">мій</span>' : ''}</strong>
+            <span>${esc(mine ? [a.section, a.group_name].filter(Boolean).join(' · ') : groupLabel(a))} · нагород: ${s.n}</span><span class="aw-mline">${['1', '2', '3'].map(p => awMc(p, s.m[p])).join('')}</span></div>
+          <span class="aw-pts">${s.pts}</span></${link ? 'a' : 'div'}>`; }).join('') + (rows.length ? '</div>' : '') || '<div class="empty">Підтверджених нагород ще немає. Спортсмени вносять свої нагороди в розділі «Я».</div>'}</div>
       <p class="muted small" style="margin:12px 4px 0">Місце в рейтингу визначає найкращий результат: спершу рівень змагань, потім зайняте місце. Тому чемпіон України завжди вище за чемпіона області, скільки б обласних медалей той не мав. Між рівними за найкращим результатом вище той, у кого більше балів.</p>
       <p class="muted small" style="margin:8px 4px 0">Бали: ${AWARD_LEVELS.map(l => esc(l[1].replace('Турнір ', '')) + ' — ' + l[2]).join(', ')}.
-        1 місце ×1, 2 — ×0,7, 3 — ×0,5, 4–5 — ×0,3, участь — ×0,1, плюс 1 бал за кожен виграний поєдинок. Ваш ручний рейтинг («Мій рейтинг») це не змінює.</p>`;
+        1 місце ×1, 2 — ×0,7, 3 — ×0,5, 4–5 — ×0,3, участь — ×0,1, плюс 1 бал за кожен виграний поєдинок.${mine ? '' : ' Ваш ручний рейтинг («Мій рейтинг») це не змінює.'}</p>`;
   }
   const canNutri = a => a && a.group_name === NUTRI_GROUP && (isCoach() || isAthleteM());
   // Продукти (≈ на порцію): білки, жири, вуглеводи, г

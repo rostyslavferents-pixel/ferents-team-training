@@ -1239,3 +1239,15 @@ drop policy if exists athlete_delete on public.challenge_entries;
 create policy athlete_delete on public.challenge_entries for delete to authenticated using (
   public.my_role() = 'athlete' and not is_coach and public.is_my_athlete(athlete_id::text) and email = lower(auth.jwt() ->> 'email'));
 notify pgrst, 'reload schema';
+
+-- Рейтинг за нагородами: бачать усі учасники (лише підтверджені нагороди; без дат, міст і назв турнірів)
+create or replace function public.team_awards()
+returns table (id text, athlete_id text, level text, place text, wins integer, full_name text, section text, group_name text, belt text)
+language sql stable security definer set search_path = public as $$
+  select w.id::text, w.athlete_id::text, w.level, w.place, w.wins, a.full_name, a.section, a.group_name, a.belt
+  from public.awards w join public.athletes a on a.id = w.athlete_id
+  where public.is_member() and w.status = 'ok';
+$$;
+revoke execute on function public.team_awards() from anon, public;
+grant execute on function public.team_awards() to authenticated;
+notify pgrst, 'reload schema';
