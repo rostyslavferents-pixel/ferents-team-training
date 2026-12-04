@@ -6,6 +6,7 @@
 //   • за 2 год до тренування групи — перекус і вода з собою;
 //   • після тренування — поїсти протягом години, вода, вчасно спати;
 //   • о 13:00 — нагадування про воду.
+//   • у день змагань о 7:00 — побажання успіху учасникам події та їхнім батькам (окремо від налаштувань нагадувань).
 // Тренер вмикає/вимикає види нагадувань у застосунку: Налаштування → Нагадування спортсменам.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -35,9 +36,59 @@ Deno.serve(async (req) => {
   const now = kyivNow();
   const hour = typeof body.hour === "number" ? body.hour : now.hour; // для перевірки вручну
 
+  // День змагань: о 7:00 — побажання успіху учасникам і їхнім батькам (лише в день події)
+  let wishes = 0;
+  if (hour === 7) {
+    const { data: tgRow0 } = await db.from("team_settings").select("value").eq("key", "telegram").maybeSingle();
+    const app0 = String((tgRow0?.value as { app?: string } | null)?.app || "");
+    const { data: evs } = await db.from("events").select("id, title, place, participants").eq("date", now.day);
+    for (const ev of (evs ?? []) as any[]) {
+      const ids = (Array.isArray(ev.participants) ? ev.participants : []).map(String);
+      if (!ids.length) continue;
+      const [{ data: kids }, { data: links }] = await Promise.all([
+        db.from("athletes").select("id, full_name").in("id", ids),
+        db.from("member_athletes").select("email, athlete_id").in("athlete_id", ids),
+      ]);
+      const emails = [...new Set((links ?? []).map((l: any) => String(l.email).toLowerCase()))];
+      if (!emails.length) continue;
+      const [{ data: mem }, { data: tl }] = await Promise.all([
+        db.from("members").select("email, role").in("email", emails),
+        db.from("telegram_links").select("chat_id, email").in("email", emails),
+      ]);
+      const nameOf = new Map((kids ?? []).map((a: any) => [String(a.id), firstName(a.full_name)]));
+      const roleOf = new Map((mem ?? []).map((m: any) => [String(m.email).toLowerCase(), m.role]));
+      const where = ev.place ? ` (${String(ev.place).trim()})` : "";
+      // Один чат — одне повідомлення, навіть якщо в ньому кілька дітей
+      const byChat = new Map<number, { parent: boolean; names: Set<string> }>();
+      for (const t of (tl ?? []) as any[]) {
+        const e = String(t.email).toLowerCase(), chat = Number(t.chat_id);
+        const role = roleOf.get(e);
+        if (role !== "parent" && role !== "athlete") continue;
+        const cur = byChat.get(chat) ?? { parent: false, names: new Set<string>() };
+        if (role === "parent") cur.parent = true;
+        for (const l of (links ?? []) as any[]) if (String(l.email).toLowerCase() === e) cur.names.add(nameOf.get(String(l.athlete_id)) || "");
+        byChat.set(chat, cur);
+      }
+      for (const [chat, w] of byChat) {
+        const names = [...w.names].filter(Boolean);
+        const text = w.parent
+          ? `🥋 Сьогодні день змагань — ${ev.title}${where}!\n${names.length ? names.join(", ") + (names.length > 1 ? " виступають" : " виступає") + " сьогодні. " : ""}Сенсей і вся команда вболівають і бажають успіху! 💪🇺🇦`
+          : `🥋 Сьогодні бій${names[0] ? ", " + names[0] : ""}! ${ev.title}${where}.\nСенсей і вся команда вболівають за тебе. Сили, швидкості та перемог! 💪🇺🇦`;
+        const { error: dup } = await db.from("reminder_log").insert({ chat_id: chat, kind: "event-" + ev.id, day: now.day });
+        if (dup) continue;
+        const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chat, text, ...(app0.startsWith("https://") ? { reply_markup: { inline_keyboard: [[{ text: "Відкрити застосунок", url: app0 }]] } } : {}) }),
+        }).then((x) => x.json()).catch(() => null);
+        if (r?.ok) wishes++;
+        await new Promise((res) => setTimeout(res, 40));
+      }
+    }
+  }
+
   const { data: cfgRow } = await db.from("team_settings").select("value").eq("key", "reminders").maybeSingle();
   const cfg = { enabled: true, morning: true, training: true, water: true, morning_hour: 8, ...(cfgRow?.value ?? {}) } as Record<string, any>;
-  if (!cfg.enabled) return json({ skipped: "disabled" });
+  if (!cfg.enabled) return json({ skipped: "disabled", wishes });
   const { data: tgRow } = await db.from("team_settings").select("value").eq("key", "telegram").maybeSingle();
   const app = String((tgRow?.value as { app?: string } | null)?.app || "");
 
@@ -80,5 +131,5 @@ Deno.serve(async (req) => {
     if (cfg.water && hour === 13)
       await send(t.chat_id, "water", `💧 Нагадування про воду: випий склянку зараз.\nСьогодні твоя норма — близько ${liters(water)} л${trainDay ? " — сьогодні ще й тренування" : ""}.`);
   }
-  return json({ hour, day: now.day, targets: (targets ?? []).length, sent });
+  return json({ hour, day: now.day, targets: (targets ?? []).length, sent, wishes });
 });

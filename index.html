@@ -1209,6 +1209,13 @@
     .fx-cells em { font-style: normal; font-size: 11px; color: #d1d5db; }
     .fx-cells div:last-child { background: rgba(209,168,75,.22); } .fx-cells div:last-child b { color: var(--gold); }
     .fx-cells b.tick { animation: fxTick .45s ease-out; }
+    .fx-bar { margin-top: 14px; } .fx-bar-top { display: flex; justify-content: space-between; font-size: 11px; color: #d1d5db; margin-bottom: 6px; }
+    .fx-bar-top b { color: var(--gold); font-variant-numeric: tabular-nums; }
+    .fx-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .fx-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #a07a2c, var(--gold)); box-shadow: 0 0 10px rgba(209,168,75,.55); transition: width .8s ease; }
+    .fx-cd.day .fx-bar-top { color: #3b2f12; } .fx-cd.day .fx-bar-top b { color: #111827; }
+    .fx-cd.day .fx-track { background: rgba(17,24,39,.15); } .fx-cd.day .fx-fill { background: #111827; box-shadow: none; animation: fxFill 1.2s ease-out; }
+    @keyframes fxFill { from { width: 0; } }
     .fx-cd.day { background: var(--gold); color: #111827; animation: none; }
     .fx-cd.day strong { font-size: 30px; line-height: 1.15; } .fx-cd.day > span { color: #3b2f12; font-size: 15px; font-weight: 600; } .fx-cd.day small { color: #3b2f12; }
     .fx-cd.day::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); animation: fxSweep 2.6s ease-in-out infinite; }
@@ -3332,16 +3339,20 @@ notify pgrst, 'reload schema';`;
   }
 
   // Картка-відлік до змагань (у день змагань — золота)
+  // Шкала «Шлях до турніру»: заповнюється за 30 днів до 9:00 дня змагань
+  function fxPct(at) { const span = 30 * 864e5; return Math.max(0, Math.min(99, Math.floor((Date.now() - (at - span)) / span * 100))); }
   function fxCountdownHtml(e, who, href) {
     const t = today(), dd = Math.round((new Date(e.date + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
     const place = e.place ? ' · ' + esc(e.place) : '';
     if (dd === 0) return `<a class="fx-cd day" href="${href}"><small>ДЕНЬ ЗМАГАНЬ</small>
         <strong><span class="fx-beat">🥋</span> Сьогодні бій!</strong><span>${esc(e.title)}${place}</span>
-        <span style="margin-top:8px;font-weight:500">${who ? esc(who) + ', с' : 'С'}енсей і вся команда вболівають за тебе 💪🇺🇦</span></a>`;
+        <span style="margin-top:8px;font-weight:500">${who ? esc(who) + ', с' : 'С'}енсей і вся команда вболівають за тебе 💪🇺🇦</span>
+        <div class="fx-bar"><div class="fx-bar-top"><span>Підготовка завершена</span><b>100%</b></div><div class="fx-track"><div class="fx-fill" style="width:100%"></div></div></div></a>`;
     const at = new Date(e.date + 'T09:00:00');
     return `<a class="fx-cd" href="${href}" data-fx-to="${at.toISOString()}"><small>ДО ЗМАГАНЬ ⏳</small>
         <strong>${esc(e.title)}</strong><span>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })}${place}${who ? '<br>Бере участь: ' + esc(who) : ''}</span>
-        <div class="fx-cells"><div><b data-u="d">–</b><em>днів</em></div><div><b data-u="h">–</b><em>год</em></div><div><b data-u="m">–</b><em>хв</em></div><div><b data-u="s">–</b><em>сек</em></div></div></a>`;
+        <div class="fx-cells"><div><b data-u="d">–</b><em>днів</em></div><div><b data-u="h">–</b><em>год</em></div><div><b data-u="m">–</b><em>хв</em></div><div><b data-u="s">–</b><em>сек</em></div></div>
+        <div class="fx-bar"><div class="fx-bar-top"><span>Шлях до турніру</span><b data-u="p">${fxPct(at)}%</b></div><div class="fx-track"><div class="fx-fill" data-u="bar" style="width:${fxPct(at)}%"></div></div></div></a>`;
   }
   function fxTickAll() {
     document.querySelectorAll('[data-fx-to]').forEach(el => {
@@ -3349,7 +3360,10 @@ notify pgrst, 'reload schema';`;
       const d = Math.floor(ms / 864e5); ms -= d * 864e5; const h = Math.floor(ms / 36e5); ms -= h * 36e5;
       const m = Math.floor(ms / 6e4), s = Math.floor((ms - m * 6e4) / 1000), p = n => String(n).padStart(2, '0');
       const v = { d: String(d), h: p(h), m: p(m), s: p(s) };
-      el.querySelectorAll('[data-u]').forEach(b => { const nv = v[b.dataset.u]; if (b.textContent !== nv) { b.textContent = nv; if (!fxStill()) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } } });
+      const pc = fxPct(new Date(el.dataset.fxTo)), bar = el.querySelector('[data-u="bar"]'), pl = el.querySelector('[data-u="p"]');
+      if (bar && bar.style.width !== pc + '%') bar.style.width = pc + '%';
+      if (pl && pl.textContent !== pc + '%') pl.textContent = pc + '%';
+      el.querySelectorAll('[data-u]:not([data-u="bar"]):not([data-u="p"])').forEach(b => { const nv = v[b.dataset.u]; if (b.textContent !== nv) { b.textContent = nv; if (!fxStill()) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } } });
     });
   }
   setInterval(fxTickAll, 1000);
