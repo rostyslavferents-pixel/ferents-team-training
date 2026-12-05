@@ -1203,6 +1203,9 @@
     .fx-cd small { display: block; font-size: 12px; letter-spacing: .12em; color: var(--gold); font-weight: 700; }
     .fx-cd strong { display: block; font-size: 20px; font-weight: 800; margin-top: 4px; }
     .fx-cd > span { display: block; font-size: 13px; color: #d1d5db; margin-top: 2px; }
+    .fx-cd > .fx-fight { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .fx-fight i { font-style: normal; font-size: 14px; font-weight: 700; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); padding: 5px 10px; border-radius: 10px; }
+    .fx-cd.day .fx-fight i { color: #111827; background: rgba(255,255,255,.55); border-color: rgba(0,0,0,.08); }
     .fx-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; text-align: center; }
     .fx-cells div { background: rgba(255,255,255,.08); border-radius: 12px; padding: 9px 0; perspective: 200px; }
     .fx-cells b { display: block; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -3341,16 +3344,17 @@ notify pgrst, 'reload schema';`;
   // Картка-відлік до змагань (у день змагань — золота)
   // Шкала «Шлях до турніру»: заповнюється за 30 днів до 9:00 дня змагань
   function fxPct(at) { const span = 30 * 864e5; return Math.max(0, Math.min(99, Math.floor((Date.now() - (at - span)) / span * 100))); }
-  function fxCountdownHtml(e, who, href) {
+  function fxCountdownHtml(e, who, href, fights) {
+    const fg = fights ? `<span class="fx-fight">${fights}</span>` : '';
     const t = today(), dd = Math.round((new Date(e.date + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
     const place = e.place ? ' · ' + esc(e.place) : '';
     if (dd === 0) return `<a class="fx-cd day" href="${href}"><small>ДЕНЬ ЗМАГАНЬ</small>
-        <strong><span class="fx-beat">🥋</span> Сьогодні бій!</strong><span>${esc(e.title)}${place}</span>
+        <strong><span class="fx-beat">🥋</span> Сьогодні бій!</strong><span>${esc(e.title)}${place}</span>${fg}
         <span style="margin-top:8px;font-weight:500">${who ? esc(who) + ', с' : 'С'}енсей і вся команда вболівають за тебе 💪🇺🇦</span>
         <div class="fx-bar"><div class="fx-bar-top"><span>Підготовка завершена</span><b>100%</b></div><div class="fx-track"><div class="fx-fill" style="width:100%"></div></div></div></a>`;
     const at = new Date(e.date + 'T09:00:00');
     return `<a class="fx-cd" href="${href}" data-fx-to="${at.toISOString()}"><small>ДО ЗМАГАНЬ ⏳</small>
-        <strong>${esc(e.title)}</strong><span>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })}${place}${who ? '<br>Бере участь: ' + esc(who) : ''}</span>
+        <strong>${esc(e.title)}</strong><span>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })}${place}${who ? '<br>Бере участь: ' + esc(who) : ''}</span>${fg}
         <div class="fx-cells"><div><b data-u="d">–</b><em>днів</em></div><div><b data-u="h">–</b><em>год</em></div><div><b data-u="m">–</b><em>хв</em></div><div><b data-u="s">–</b><em>сек</em></div></div>
         <div class="fx-bar"><div class="fx-bar-top"><span>Шлях до турніру</span><b data-u="p">${fxPct(at)}%</b></div><div class="fx-track"><div class="fx-fill" data-u="bar" style="width:${fxPct(at)}%"></div></div></div></a>`;
   }
@@ -3660,7 +3664,11 @@ notify pgrst, 'reload schema';`;
       const whenEv = dd === 0 ? 'сьогодні' : dd === 1 ? 'завтра' : `через ${dd} дн.`;
       const who = kids.length > 1 || !isAthleteM()
         ? going(myEv).map(id => kids.find(a => String(a.id) === id)?.full_name).filter(Boolean).map(firstNameOf).join(', ') : '';
-      if (dd <= 30) myEvBlock = fxCountdownHtml(myEv, who, tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events');
+      const solo = isAthleteM() && kids.length === 1;
+      const fights = going(myEv).map(id => { const f = fightTxt(fightOf(myEv, id)); if (!f) return '';
+        const nm = firstNameOf(kids.find(a => String(a.id) === id)?.full_name || '');
+        return `<i>🥋 ${solo ? 'Твоє ' + esc(f) : esc(nm) + ': ' + esc(f)}</i>`; }).filter(Boolean).join('');
+      if (dd <= 30) myEvBlock = fxCountdownHtml(myEv, who, tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events', fights);
       else myEvBlock = `<a class="now${dd <= 7 ? '' : ' soon'}" href="${tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events'}"><i class="dot"></i>
         <div><b>${icon('belt')}${isAthleteM() && kids.length === 1 ? 'Твоя наступна подія' : 'Наступна подія'}: ${whenEv}</b>
           <span>${esc(myEv.title)} · ${fmtDate(myEv.date, { weekday: 'short', day: 'numeric', month: 'long' })}${myEv.place ? ' · ' + esc(myEv.place) : ''}${who ? '<br>Бере участь: ' + esc(who) : ''}${tripOn(myEv) ? '<br>' + icon('note') + 'Памʼятка до виїзду' : ''}</span></div><i class="go">›</i></a>`;
@@ -7114,8 +7122,9 @@ notify pgrst, 'reload schema';`;
       q(db.from('events').select('*').order('date')),
       isCoach() ? [] : q(db.from('athletes').select('id, full_name')),
     ]);
-    const kidsIn = e => (Array.isArray(e.participants) ? e.participants.map(String) : [])
-      .map(id => myKids.find(a => String(a.id) === id)).filter(Boolean).map(a => a.full_name);
+    const kidsAt = e => (Array.isArray(e.participants) ? e.participants.map(String) : [])
+      .map(id => myKids.find(a => String(a.id) === id)).filter(Boolean);
+    const kidsIn = e => kidsAt(e).map(a => a.full_name);
     const t = today();
     const upcoming = all.filter(e => e.date >= t);
     const past = all.filter(e => e.date < t).reverse().slice(0, 10);
@@ -7130,7 +7139,7 @@ notify pgrst, 'reload schema';`;
         ${isCoach() && n ? `<span>${icon('users')}${n} ${n % 10 === 1 && n % 100 !== 11 ? 'учасник' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'учасники' : 'учасників'}</span>` : ''}
         ${!isCoach() && e.description ? `<span class="tasks" style="margin-top:2px">${linkify(e.description)}</span>` : ''}
         ${eventStreams(e).length ? (isCoach() ? `<span>${icon('tv')}${eventStreams(e).map(streamName).join(', ')}</span>` : `<span>${streamLinks(e)}</span>`) : ''}
-        ${!isCoach() && kidsIn(e).length ? `<span style="color:var(--ok)">${icon('belt')}бере участь: ${esc(kidsIn(e).join(', '))}</span>` : ''}
+        ${!isCoach() && kidsIn(e).length ? `<span style="color:var(--ok)">${icon('belt')}бере участь: ${esc(kidsAt(e).map(a => { const f = fightTxt(fightOf(e, a.id)); return a.full_name + (f ? ' — ' + f : ''); }).join('; '))}</span>` : ''}
         ${!isCoach() && kidsIn(e).length && tripOn(e) && e.date >= t ? `<a class="btn sm" href="#trip/${encodeURIComponent(e.id)}" style="margin-top:8px;align-self:flex-start">${icon('note')}Памʼятка до виїзду</a>` : ''}</div>${badge}`;
       return isCoach()
         ? `<a class="row" href="#event/${encodeURIComponent(e.id)}">${body}</a>`
@@ -7187,7 +7196,7 @@ notify pgrst, 'reload schema';`;
             const tr = tripOf(ev), rm = (tr.rooms || {})[String(a.id)], st = (tr.seats || {})[String(a.id)];
             const ev0 = ew.get(String(a.id));
             return `<div class="row ew-row"><a class="ew-link" href="#athlete/${encodeURIComponent(a.id)}">
-            <div><strong>${beltTag(a.belt)}${esc(a.full_name)}${rs.length ? ' ' + rs.map(x => placeIcon(x.p)).join('') : ''}${rm ? `<span class="tr-tag">к. ${esc(rm)}</span>` : ''}${st ? `<span class="tr-tag">місце ${esc(st)}</span>` : ''}</strong><span>${esc(rs.length ? rs.map(placeText).join('; ') : line(a).split(' — ').slice(1).join(' · '))}</span></div></a>
+            <div><strong>${beltTag(a.belt)}${esc(a.full_name)}${rs.length ? ' ' + rs.map(x => placeIcon(x.p)).join('') : ''}${rm ? `<span class="tr-tag">к. ${esc(rm)}</span>` : ''}${st ? `<span class="tr-tag">місце ${esc(st)}</span>` : ''}${fightOf(ev, a.id).tm ? `<span class="tr-tag">Т${esc(fightOf(ev, a.id).tm)}</span>` : ''}${fightOf(ev, a.id).n ? `<span class="tr-tag">№${esc(fightOf(ev, a.id).n)}</span>` : ''}</strong><span>${esc(rs.length ? rs.map(placeText).join('; ') : line(a).split(' — ').slice(1).join(' · '))}</span></div></a>
             <input class="ew-in" data-ew="${esc(String(a.id))}" value="${ev0 ? esc(String(ev0).replace('.', ',')) : ''}" placeholder="кг" inputmode="decimal" aria-label="Вага на змагання, кг"></div>`; }).join('') || '<div class="empty">Учасників ще не вибрано</div>'}</div>
         ${people.length ? `<button type="button" class="btn wide" id="resBtn" style="margin-bottom:8px">${icon('medal')} ${people.some(a => resultsOf(ev, a.id).length) ? 'Змінити результати' : 'Внести результати'}</button>
           <button type="button" class="btn light wide" id="copyBtn">${icon('copy')}Скопіювати список для заявки</button>` : ''}
@@ -7195,6 +7204,7 @@ notify pgrst, 'reload schema';`;
         <div class="list">
           <button type="button" class="row" id="trBtn" style="width:100%;text-align:left;border:0;font:inherit;color:inherit"><div><strong>${icon('note')}Памʼятка до виїзду</strong><span>${tripOn(ev) ? 'Учасники бачать' : 'Виїзд, проживання, розклад, що взяти'}</span></div><span class="chev">›</span></button>
           ${people.length ? `<button type="button" class="row" id="rmBtn" style="width:100%;text-align:left;border:0;font:inherit;color:inherit"><div><strong>${icon('users')}Розселення й автобус</strong><span>${Object.keys(tripOf(ev).rooms || {}).length || Object.keys(tripOf(ev).seats || {}).length ? 'Розподілено: ' + people.filter(a => (tripOf(ev).rooms || {})[String(a.id)] || (tripOf(ev).seats || {})[String(a.id)]).length + ' з ' + people.length : 'Кімнати й місця для учасників'}</span></div><span class="chev">›</span></button>` : ''}
+          ${people.length ? `<button type="button" class="row" id="ftBtn" style="width:100%;text-align:left;border:0;font:inherit;color:inherit"><div><strong>${icon('events')}Татамі й поєдинки</strong><span>${people.some(a => fightTxt(fightOf(ev, a.id))) ? 'Розподілено: ' + people.filter(a => fightTxt(fightOf(ev, a.id))).length + ' з ' + people.length + ' · учасники й батьки бачать' : 'Номер татамі й поєдинку для кожного'}</span></div><span class="chev">›</span></button>` : ''}
         </div>`
       : `<div class="info"><b>Учасники подій</b><br>Щоб додавати учасників, один раз виконайте в Supabase → SQL Editor:
           <code style="display:block;margin:8px 0;padding:8px;background:var(--card);border-radius:8px;font-size:12px;word-break:break-all">${esc(sql)}</code>
@@ -7226,6 +7236,7 @@ notify pgrst, 'reload schema';`;
     });
     const trb = $('#trBtn'); if (trb) trb.onclick = () => tripForm(ev);
     const rmb = $('#rmBtn'); if (rmb) rmb.onclick = () => tripRoomsDialog(ev, people);
+    const ftb = $('#ftBtn'); if (ftb) ftb.onclick = () => tripRoomsDialog(ev, people, true);
     const cb = $('#copyBtn');
     if (cb) cb.onclick = async () => {
       const text = `${ev.title}, ${fmtDate(ev.date, { day: 'numeric', month: 'long', year: 'numeric' })}${ev.place ? ', ' + ev.place : ''}\n` +
@@ -7240,6 +7251,9 @@ notify pgrst, 'reload schema';`;
     'Шльопанці', 'Рушник і засоби гігієни', 'Вода і перекус', 'Зарядка для телефону', 'Гроші / картка'];
   const tripOf = ev => (ev && ev.trip && typeof ev.trip === 'object') ? ev.trip : {};
   const tripOn = ev => !!tripOf(ev).on;
+  // Татамі й номер поєдинку учасника (events.trip.tatami / trip.bouts) — видно навіть без памʼятки
+  const fightOf = (ev, id) => { const t = tripOf(ev), k = String(id); return { tm: (t.tatami || {})[k] || '', n: (t.bouts || {})[k] || '' }; };
+  const fightTxt = f => [f.tm ? 'татамі ' + f.tm : '', f.n ? 'поєдинок №' + f.n : ''].filter(Boolean).join(', ');
   const mapUrl = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s);
   function tripForm(ev) {
     const t = tripOf(ev);
@@ -7267,14 +7281,15 @@ notify pgrst, 'reload schema';`;
       },
     });
   }
-  function tripRoomsDialog(ev, people) {
-    const dlg = $('#dlg'), t = tripOf(ev), rooms = { ...(t.rooms || {}) }, seats = { ...(t.seats || {}) };
-    dlg.innerHTML = `<form><h3>${icon('users')} Розселення й автобус</h3>
-      <p class="muted small" style="margin:4px 0 10px">Номер кімнати й місце в автобусі. Кожен учасник бачить лише своє.</p>
+  function tripRoomsDialog(ev, people, fight) {
+    const dlg = $('#dlg'), t = tripOf(ev), K1 = fight ? 'tatami' : 'rooms', K2 = fight ? 'bouts' : 'seats';
+    const rooms = { ...(t[K1] || {}) }, seats = { ...(t[K2] || {}) };
+    dlg.innerHTML = `<form><h3>${icon(fight ? 'events' : 'users')} ${fight ? 'Татамі й поєдинки' : 'Розселення й автобус'}</h3>
+      <p class="muted small" style="margin:4px 0 10px">${fight ? 'Номер татамі й номер поєдинку. Спортсмен і його батьки бачать лише своє — на головній і в календарі.' : 'Номер кімнати й місце в автобусі. Кожен учасник бачить лише своє.'}</p>
       <div class="list">${people.map(a => { const id = String(a.id); return `<div class="row" style="cursor:default;gap:8px">
         <div style="min-width:0;flex:1"><strong>${esc(a.full_name)}</strong></div>
-        <input data-k="rooms" data-id="${esc(id)}" value="${esc(rooms[id] || '')}" placeholder="№" maxlength="8" aria-label="Кімната" style="width:64px;flex:none;text-align:center">
-        <input data-k="seats" data-id="${esc(id)}" value="${esc(seats[id] || '')}" placeholder="місце" maxlength="6" inputmode="numeric" aria-label="Місце в автобусі" style="width:72px;flex:none;text-align:center"></div>`; }).join('')}</div>
+        <input data-k="rooms" data-id="${esc(id)}" value="${esc(rooms[id] || '')}" placeholder="${fight ? 'Т' : '№'}" maxlength="8" aria-label="${fight ? 'Татамі' : 'Кімната'}" style="width:64px;flex:none;text-align:center">
+        <input data-k="seats" data-id="${esc(id)}" value="${esc(seats[id] || '')}" placeholder="${fight ? '№ бою' : 'місце'}" maxlength="6" inputmode="numeric" aria-label="${fight ? 'Номер поєдинку' : 'Місце в автобусі'}" style="width:72px;flex:none;text-align:center"></div>`; }).join('')}</div>
       <div class="dlg-actions"><span class="spacer"></span>
         <button type="button" class="btn light" data-act="cancel">Скасувати</button><button type="submit" class="btn">Зберегти</button></div></form>`;
     const form = dlg.querySelector('form');
@@ -7284,7 +7299,7 @@ notify pgrst, 'reload schema';`;
       const btn = form.querySelector('[type=submit]'); btn.disabled = true;
       const r = {}, s = {};
       form.querySelectorAll('[data-k]').forEach(i => { const v = i.value.trim(); if (v) (i.dataset.k === 'rooms' ? r : s)[i.dataset.id] = v; });
-      try { await q(db.from('events').update({ trip: { ...t, rooms: r, seats: s } }).eq('id', ev.id)); dlg.close(); toast('Збережено'); render(); }
+      try { await q(db.from('events').update({ trip: { ...t, [K1]: r, [K2]: s } }).eq('id', ev.id)); dlg.close(); toast('Збережено'); render(); }
       catch (err) { btn.disabled = false; }
     };
     dlg.showModal();
@@ -7309,8 +7324,9 @@ notify pgrst, 'reload schema';`;
     const bag = Array.isArray(t.bag) ? t.bag : TRIP_BAG;
     const plan = String(t.plan || '').split('\n').map(s => s.trim()).filter(Boolean);
     const you = mine.map(a => {
-      const r = (t.rooms || {})[String(a.id)], s = (t.seats || {})[String(a.id)];
-      return (r || s) ? `<div class="tr-you"><span>${esc(mine.length > 1 || !isAthleteM() ? firstNameOf(a.full_name) : 'Ти')}</span>${r ? `<b><small>Кімната</small>${esc(r)}</b>` : ''}${s ? `<b><small>Місце в автобусі</small>${esc(s)}</b>` : ''}</div>` : '';
+      const r = (t.rooms || {})[String(a.id)], s = (t.seats || {})[String(a.id)], f = fightOf(ev, a.id);
+      const fb = (f.tm ? `<b><small>Татамі</small>${esc(f.tm)}</b>` : '') + (f.n ? `<b><small>Поєдинок</small>№${esc(f.n)}</b>` : '');
+      return (r || s || fb) ? `<div class="tr-you"><span>${esc(mine.length > 1 || !isAthleteM() ? firstNameOf(a.full_name) : 'Ти')}</span>${r ? `<b><small>Кімната</small>${esc(r)}</b>` : ''}${s ? `<b><small>Місце в автобусі</small>${esc(s)}</b>` : ''}${fb}</div>` : '';
     }).join('');
     $('#view').innerHTML = `
       ${isCoach() && !t.on ? '<div class="info">Памʼятку вимкнено — учасники її не бачать.</div>' : ''}
