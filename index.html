@@ -534,6 +534,12 @@
     .rbtn.tg { background: #229ed9; color: #fff; box-shadow: none; }
     .rbtn.sms { background: var(--ok-bg); color: var(--ok); box-shadow: none; }
     /* «Нагадано» в списку оплат */
+    .kid-sw { display: flex; gap: 6px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: var(--line); overflow-x: auto; scrollbar-width: none; }
+    .kid-sw::-webkit-scrollbar { display: none; }
+    .kid-sw a { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 10px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; transition: background .2s, color .2s, box-shadow .2s; }
+    .kid-sw a.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px #0000001a; }
+    .kid-sw .av { width: 30px; height: 30px; min-width: 30px; font-size: 12px; }
+    .kid-sw a:not(.on) .av { opacity: .65; }
     .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 12px; background: var(--line); }
     .seg2 a { text-align: center; padding: 9px; border-radius: 9px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; }
     .seg2 a.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px #0000001a; }
@@ -4505,7 +4511,19 @@ notify pgrst, 'reload schema';`;
         <span class="badge ${g.passed ? 'ok' : 'bad'}">${g.passed ? 'здав ✓' : 'не здав'}</span>
       </div>`).join('') : '<div class="empty">Атестацій ще не було</div>';
 
-    $('#view').innerHTML = `
+    // Перемикач дітей для батьків, у яких кілька дітей у команді
+    const myKids = state.kidIds || [];
+    let kidSw = '';
+    if (!coach && myKids.length > 1 && myKids.includes(String(a.id))) {
+      try { localStorage.setItem('ft_kid', String(a.id)); } catch (e) {}
+      drawTabbar('athlete');
+      const ks = await q(db.from('athletes').select('id, full_name, photo').in('id', myKids).order('full_name')).catch(() => []);
+      const kUrl = await photoUrls(ks.map(k => k.photo)).catch(() => () => '');
+      kidSw = `<nav class="kid-sw" aria-label="Мої діти">${ks.map(k => { const on = String(k.id) === String(a.id);
+        return `<a href="#athlete/${encodeURIComponent(k.id)}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${avatarHtml(k, kUrl(k.photo), 'av')}<span>${esc(firstNameOf(k.full_name))}</span></a>`; }).join('')}</nav>`;
+    }
+
+    $('#view').innerHTML = `${kidSw}
       <div class="hero">
         <div class="hero-top">${coach ? avatarHtml(a, photoUrl, 'avatar') : `<label class="av-edit" title="Змінити фото">${avatarHtml(a, photoUrl, 'avatar')}
             <span class="av-cam">${icon('camera')}</span><input type="file" accept="image/*" id="myPhoto" hidden></label>`}
@@ -9106,7 +9124,11 @@ end $$;\n` });
       team: ['events', 'rating', 'news', 'chat'].filter(canSee),
     };
   }
-  function memberKidHref() { const ids = state.kidIds || []; return ids.length ? 'athlete/' + encodeURIComponent(ids[0]) : null; }
+  function memberKidHref() {
+    const ids = state.kidIds || []; if (!ids.length) return null;
+    let pick = null; try { pick = localStorage.getItem('ft_kid'); } catch (e) {}
+    return 'athlete/' + encodeURIComponent(ids.includes(pick) ? pick : ids[0]);
+  }
   function memberTabs() {
     const ids = state.kidIds || [], kid = memberKidHref(), h = memberHubs();
     return [['home', 'Сьогодні', 'home'],
