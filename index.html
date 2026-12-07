@@ -1290,6 +1290,8 @@
     .fx-win .grow { flex: 1; min-width: 0; } .fx-win strong { display: block; font-size: 15px; } .fx-win span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
     .fx-win .medal { width: 30px; height: 30px; flex: none; }
     .fx-more { display: flex; justify-content: space-between; padding: 10px 0 4px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); text-decoration: none; }
+    button.fx-more { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+    .fx-glass .fx-x { display: none; } .fx-glass.fx-open .fx-x { display: flex; }
     .fx-more b { color: var(--gold-ink); } body.homevid #view .fx-more b { color: var(--gold); }
     .fx-reacts { display: flex; gap: 6px; margin-top: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 14px; padding: 4px; }
     .fx-reacts button { flex: 1; min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -3417,15 +3419,25 @@ notify pgrst, 'reload schema';`;
     const { data: rx } = await db.rpc('event_reacts', { p_event: evId });
     const cnt = p => list.filter(r => r.p === p).length;
     const col = (p, lbl) => `<div class="p${p}">${medalSvg(p)}<div class="bar"><b>${cnt(p)}</b><em>${lbl}</em></div></div>`;
-    const shown = list.slice(0, 4);
+    const shown = list.slice(0, 4), more = list.length - shown.length;
     return `<div class="fx-glass" data-fx-ev="${e.event_id}"><div class="fx-lbl">РЕЗУЛЬТАТИ ЗМАГАНЬ</div>
       <div class="fx-h">${esc(e.title)}</div><div class="fx-sub">${fmtDate(e.date, { day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</div>
       <div class="fx-pod">${col('2', 'срібло')}${col('1', 'золото')}${col('3', 'бронза')}</div>
-      <div style="margin-top:14px">${shown.map((r, i) => `<div class="fx-win" style="animation-delay:${(1 + i * .12).toFixed(2)}s"><span class="ini">${esc(fxInit(r.full_name))}</span>
+      <div style="margin-top:14px">${list.map((r, i) => `<div class="fx-win${i >= 4 ? ' fx-x' : ''}" style="animation-delay:${i < 4 ? (1 + i * .12).toFixed(2) : ((i - 4) * .05).toFixed(2)}s"><span class="ini">${esc(fxInit(r.full_name))}</span>
         <div class="grow"><strong>${esc(r.full_name)}</strong>${r.n ? `<span>${esc(r.n)}</span>` : ''}</div>${medalSvg(r.p)}</div>`).join('')}
-      <a class="fx-more" href="#events"><span>${list.length > shown.length ? 'Ще ' + (list.length - shown.length) + ' призерів' : 'Вітаємо наших призерів!'}</span><b>Усі результати ›</b></a></div>
+      ${more ? `<button type="button" class="fx-more" data-fx-all aria-expanded="false"><span>Ще ${more} ${more % 10 === 1 && more % 100 !== 11 ? 'призер' : (more % 10 >= 2 && more % 10 <= 4 && (more % 100 < 12 || more % 100 > 14)) ? 'призери' : 'призерів'}</span><b>Усі результати ›</b></button>`
+        : '<div class="fx-more"><span>Вітаємо наших призерів!</span></div>'}</div>
       <div class="fx-reacts">${(rx || []).map(r => `<button type="button" data-fx-react="${r.emoji}" aria-pressed="${r.mine}"><span>${r.emoji}</span><b>${r.cnt}</b></button>`).join('')}</div></div>`;
   }
+  // «Усі результати»: розгортаємо решту призерів прямо в картці
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-fx-all]'); if (!b) return;
+    const card = b.closest('.fx-glass'), open = !card.classList.contains('fx-open');
+    card.classList.toggle('fx-open', open); b.setAttribute('aria-expanded', String(open));
+    const n = card.querySelectorAll('.fx-x').length;
+    b.firstElementChild.textContent = open ? 'Усього призерів: ' + card.querySelectorAll('.fx-win').length : 'Ще ' + n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'призер' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'призери' : 'призерів');
+    b.lastElementChild.textContent = open ? 'Згорнути ‹' : 'Усі результати ›';
+  });
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-fx-react]'); if (!b) return;
     const box = b.closest('[data-fx-ev]'), on = b.getAttribute('aria-pressed') === 'true';
