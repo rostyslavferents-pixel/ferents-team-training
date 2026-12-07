@@ -1290,8 +1290,12 @@
     .fx-win .grow { flex: 1; min-width: 0; } .fx-win strong { display: block; font-size: 15px; } .fx-win span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
     .fx-win .medal { width: 30px; height: 30px; flex: none; }
     .fx-more { display: flex; justify-content: space-between; padding: 10px 0 4px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); text-decoration: none; }
-    button.fx-more { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
-    .fx-glass .fx-x { display: none; } .fx-glass.fx-open .fx-x { display: flex; }
+    .rs-sum { display: flex; gap: 10px; margin-top: 14px; }
+    .rs-sum > div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; border-radius: 12px; background: var(--line); }
+    .rs-sum .medal { width: 26px; height: 26px; } .rs-sum b { font-size: 20px; } .rs-ppl { flex-direction: column; gap: 0 !important; } .rs-ppl span { font-size: 11px; color: var(--muted); }
+    .rs-row .medal { width: 30px; height: 30px; flex: none; } .sec h3 .medal { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }
+    .rs-wl { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 2px; } .rs-wl b { color: var(--ok); }
+    .rs-mine { box-shadow: inset 3px 0 0 var(--gold); }
     .fx-more b { color: var(--gold-ink); } body.homevid #view .fx-more b { color: var(--gold); }
     .fx-reacts { display: flex; gap: 6px; margin-top: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 14px; padding: 4px; }
     .fx-reacts button { flex: 1; min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1642,7 +1646,7 @@
   const WEEKDAYS = ['', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
   const TITLES = {
     home: 'Особистий кабінет', athletes: 'Мої спортсмени', attendance: 'Відвідування',
-    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', messages: 'Особисто від сенсея'
+    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', results: 'Результати змагань', messages: 'Особисто від сенсея'
   };
 
   // Стан фільтрів (зберігається між екранами)
@@ -3423,21 +3427,11 @@ notify pgrst, 'reload schema';`;
     return `<div class="fx-glass" data-fx-ev="${e.event_id}"><div class="fx-lbl">РЕЗУЛЬТАТИ ЗМАГАНЬ</div>
       <div class="fx-h">${esc(e.title)}</div><div class="fx-sub">${fmtDate(e.date, { day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</div>
       <div class="fx-pod">${col('2', 'срібло')}${col('1', 'золото')}${col('3', 'бронза')}</div>
-      <div style="margin-top:14px">${list.map((r, i) => `<div class="fx-win${i >= 4 ? ' fx-x' : ''}" style="animation-delay:${i < 4 ? (1 + i * .12).toFixed(2) : ((i - 4) * .05).toFixed(2)}s"><span class="ini">${esc(fxInit(r.full_name))}</span>
+      <div style="margin-top:14px">${shown.map((r, i) => `<div class="fx-win" style="animation-delay:${(1 + i * .12).toFixed(2)}s"><span class="ini">${esc(fxInit(r.full_name))}</span>
         <div class="grow"><strong>${esc(r.full_name)}</strong>${r.n ? `<span>${esc(r.n)}</span>` : ''}</div>${medalSvg(r.p)}</div>`).join('')}
-      ${more ? `<button type="button" class="fx-more" data-fx-all aria-expanded="false"><span>Ще ${more} ${more % 10 === 1 && more % 100 !== 11 ? 'призер' : (more % 10 >= 2 && more % 10 <= 4 && (more % 100 < 12 || more % 100 > 14)) ? 'призери' : 'призерів'}</span><b>Усі результати ›</b></button>`
-        : '<div class="fx-more"><span>Вітаємо наших призерів!</span></div>'}</div>
+      <a class="fx-more" href="#results/${encodeURIComponent(evId)}"><span>${more ? 'Ще ' + more + ' ' + (more % 10 === 1 && more % 100 !== 11 ? 'призер' : (more % 10 >= 2 && more % 10 <= 4 && (more % 100 < 12 || more % 100 > 14)) ? 'призери' : 'призерів') : 'Вітаємо наших призерів!'}</span><b>Усі результати ›</b></a></div>
       <div class="fx-reacts">${(rx || []).map(r => `<button type="button" data-fx-react="${r.emoji}" aria-pressed="${r.mine}"><span>${r.emoji}</span><b>${r.cnt}</b></button>`).join('')}</div></div>`;
   }
-  // «Усі результати»: розгортаємо решту призерів прямо в картці
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-fx-all]'); if (!b) return;
-    const card = b.closest('.fx-glass'), open = !card.classList.contains('fx-open');
-    card.classList.toggle('fx-open', open); b.setAttribute('aria-expanded', String(open));
-    const n = card.querySelectorAll('.fx-x').length;
-    b.firstElementChild.textContent = open ? 'Усього призерів: ' + card.querySelectorAll('.fx-win').length : 'Ще ' + n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'призер' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'призери' : 'призерів');
-    b.lastElementChild.textContent = open ? 'Згорнути ‹' : 'Усі результати ›';
-  });
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-fx-react]'); if (!b) return;
     const box = b.closest('[data-fx-ev]'), on = b.getAttribute('aria-pressed') === 'true';
@@ -7170,6 +7164,7 @@ notify pgrst, 'reload schema';`;
         ${!isCoach() && e.description ? `<span class="tasks" style="margin-top:2px">${linkify(e.description)}</span>` : ''}
         ${eventStreams(e).length ? (isCoach() ? `<span>${icon('tv')}${eventStreams(e).map(streamName).join(', ')}</span>` : `<span>${streamLinks(e)}</span>`) : ''}
         ${!isCoach() && kidsIn(e).length ? `<span style="color:var(--ok)">${icon('belt')}бере участь: ${esc(kidsAt(e).map(a => { const f = fightTxt(fightOf(e, a.id)); return a.full_name + (f ? ' — ' + f : ''); }).join('; '))}</span>` : ''}
+        ${!isCoach() && e.date <= t && e.results && typeof e.results === 'object' && Object.keys(e.results).length ? `<a class="btn sm light" href="#results/${encodeURIComponent(e.id)}" style="margin-top:8px;align-self:flex-start">${trophy()} Результати</a>` : ''}
         ${!isCoach() && kidsIn(e).length && tripOn(e) && e.date >= t ? `<a class="btn sm" href="#trip/${encodeURIComponent(e.id)}" style="margin-top:8px;align-self:flex-start">${icon('note')}Памʼятка до виїзду</a>` : ''}</div>${badge}`;
       return isCoach()
         ? `<a class="row" href="#event/${encodeURIComponent(e.id)}">${body}</a>`
@@ -7334,6 +7329,41 @@ notify pgrst, 'reload schema';`;
     };
     dlg.showModal();
   }
+  // ----- Результати змагань: повний список для всіх (батьки, спортсмени, сенсей) -----
+  async function resultsView() {
+    setActions('');
+    const evId = Number(state.param);
+    let rows = null;
+    const r1 = await db.rpc('event_results', { p_event: evId });
+    if (!r1.error) rows = r1.data || [];
+    else {
+      // Запасний варіант: лише призери (поки нова функція не додана в базу)
+      const ev = (await q(db.from('events').select('id, date').eq('id', evId)))[0];
+      const ago = ev ? Math.max(0, Math.round((new Date(today() + 'T12:00') - new Date(ev.date + 'T12:00')) / 864e5)) + 1 : 3;
+      const { data } = await db.rpc('recent_winners', { p_days: ago });
+      rows = (data || []).filter(r => Number(r.event_id) === evId);
+    }
+    if (!rows.length) { $('#view').innerHTML = '<div class="empty">Результатів цих змагань ще немає</div>'; return; }
+    const e = rows[0], mine = new Set(state.kidIds || []);
+    const cnt = p => rows.filter(r => r.p === p).length;
+    const people = new Set(rows.map(r => String(r.athlete_id))).size;
+    const GROUPS = [['1', 'Золото'], ['2', 'Срібло'], ['3', 'Бронза'], ['4', '4 місце'], ['5', '5 місце'], ['u', 'Участь']];
+    const pl = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+    const wl = r => { const w = Number(r.w) || 0, l = Number(r.l) || 0;
+      return w || l ? `<em class="rs-wl"><b>${w}</b> ${pl(w, 'перемога', 'перемоги', 'перемог')} · ${l} ${pl(l, 'поразка', 'поразки', 'поразок')}</em>` : ''; };
+    const row = r => `<div class="row rs-row${mine.has(String(r.athlete_id)) ? ' rs-mine' : ''}">
+        <span class="av" style="${avatarColor(r.full_name)}">${esc(initialsOf(r.full_name))}</span>
+        <div class="grow"><strong>${esc(r.full_name)}</strong>
+          <span>${esc([r.n, r.section, r.group_name].filter(Boolean).join(' · '))}</span>${wl(r)}</div>
+        ${medalSvg(r.p) || `<span class="badge">${r.p === 'u' ? 'учасник' : esc(r.p) + ' місце'}</span>`}</div>`;
+    const blocks = GROUPS.map(([p, lbl]) => { const L = rows.filter(r => (r.p || '') === p || (p === 'u' && !['1', '2', '3', '4', '5'].includes(r.p)));
+      return L.length ? `<div class="sec"><h3>${medalSvg(p)}${lbl}</h3><span class="muted small">${L.length}</span></div><div class="list">${L.map(row).join('')}</div>` : ''; }).join('');
+    $('#view').innerHTML = `
+      <div class="hero"><div><h2>${esc(e.title)}</h2><span>${fmtDate(e.date, { day: 'numeric', month: 'long', year: 'numeric' })}${e.place ? ' · ' + esc(e.place) : ''}</span></div>
+        <div class="rs-sum">${['1', '2', '3'].map(p => `<div>${medalSvg(p)}<b>${cnt(p)}</b></div>`).join('')}<div class="rs-ppl"><b>${people}</b><span>${r1.error ? 'призерів' : 'учасників'}</span></div></div></div>
+      ${blocks}`;
+  }
+
   async function tripView() {
     setActions('');
     const [found, kids] = await Promise.all([
@@ -8627,7 +8657,7 @@ end $$;\n` });
       q(db.from('events').select('id, title, date, place').order('date', { ascending: false })).catch(() => []),
     ]);
     const norm = x => String(x || '').toLowerCase().replace(/[’'`ʼ]/g, '').replace(/ё/g, 'е').trim();
-    const pages = Object.entries(TITLES).filter(([r]) => VIEWS[r] && !['athlete', 'event', 'join', 'rating'].includes(r));
+    const pages = Object.entries(TITLES).filter(([r]) => VIEWS[r] && !['athlete', 'event', 'join', 'rating', 'results'].includes(r));
     const draw = () => {
       const qs = norm($('#srchQ').value);
       const box = $('#srchRes');
@@ -9118,13 +9148,13 @@ end $$;\n` });
     home: homeView, athletes: athletesView, rating: ratingView, athlete: athleteView, event: eventView, attendance: attendanceView, payments: paymentsView,
     training: trainingView, plans: plansView, tests: testsView,
     schedule: scheduleView, events: eventsView, materials: materialsView,
-    links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, messages: messagesView,
+    links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, results: resultsView, messages: messagesView,
     mtrain: memberTrainView, mteam: memberTeamView, warmup: warmupView,
   };
   // Що бачать батьки і спортсмени
   // Завжди доступні; решта — за перемикачами в «Керування командою»
-  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip'] : [])]; }
-  const PARENT_ROUTE = { warmup: 'training', trip: 'events', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
+  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip'] : []), 'results']; }
+  const PARENT_ROUTE = { warmup: 'training', trip: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
   // Нижня панель для тренера: вкладка → які екрани до неї належать
   const TABS = [['home', 'Головна'], ['attendance', 'Відмітки'], ['payments', 'Оплати'], ['athletes', 'Спортсмени'], ['chat', 'Чат']];
   const TAB_OF = { athlete: 'athletes', rating: 'athletes' };
