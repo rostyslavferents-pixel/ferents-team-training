@@ -1475,7 +1475,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.01';
+  const APP_VERSION = 'v4.02';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -4713,12 +4713,13 @@ notify pgrst, 'reload schema';`;
   const awardLevelsFor = a => AWARD_LEVELS.filter(l => l[0] !== 'first_step' || FIRST_STEP_GROUPS.includes(a.group_name));
   // Хто може вносити: сенсей — будь-кому; спортсмен будь-якої групи — собі
   const canAddAwards = a => !!a && (isCoach() || isAthleteM());
-  // Найкращий результат: спершу рівень змагань, потім місце (1 → 2–3 → 4–5/участь)
+  // Найкращий результат: спершу медаль (1–3 місце) чи ні, потім рівень змагань, потім місце (1 → 2–3 → 4–5/участь).
+  // Участь без медалі навіть на Чемпіонаті Європи — нижче за будь-яку медаль.
   const AW_TIER = { 1: 3, 2: 2, 3: 2, 4: 1, 5: 1, u: 1 };
   const awTierName = { 3: '1 місце', 2: '2–3 місце', 1: 'участь, 4–5 місце' };
   const awBest = list => list.reduce((b, x) => {
-    const k = [AWARD_LEVELS.findIndex(l => l[0] === x.level), AW_TIER[x.place] || 0];
-    return !b || k[0] > b[0] || (k[0] === b[0] && k[1] > b[1]) ? k : b;
+    const t = AW_TIER[x.place] || 0, k = [AWARD_LEVELS.findIndex(l => l[0] === x.level), t, t >= 2 ? 1 : 0];
+    return !b || k[2] > b[2] || (k[2] === b[2] && (k[0] > b[0] || (k[0] === b[0] && k[1] > b[1]))) ? k : b;
   }, null);
   const awMc = (p, n) => n ? `<i class="aw-mc">${placeIcon(p)}<i>×${n}</i></i>` : '';
   const awardEditable = x => isCoach() || (isAthleteM() && x.status === 'pending');
@@ -4824,7 +4825,7 @@ notify pgrst, 'reload schema';`;
     // Порядок: найкращий результат (рівень, потім місце), а бали лише розводять рівних
     sum.forEach(s => { s.best = awBest(s.list); });
     const rows = [...sum].filter(([id]) => byId.has(id)).sort((u, v) =>
-      (v[1].best[0] - u[1].best[0]) || (v[1].best[1] - u[1].best[1]) || (v[1].pts - u[1].pts));
+      (v[1].best[2] - u[1].best[2]) || (v[1].best[0] - u[1].best[0]) || (v[1].best[1] - u[1].best[1]) || (v[1].pts - u[1].pts));
     let lastTier = '';
     return `${pend.length ? `<div class="sec"><h3>На перевірці</h3><span class="badge">${pend.length}</span></div>
       <div class="list" id="awPend">${pend.map(x => { const a = byId.get(String(x.athlete_id)); return `<div class="row">
@@ -4842,7 +4843,7 @@ notify pgrst, 'reload schema';`;
           <div class="grow"><strong>${beltTag(a.belt)}${esc(a.full_name)}${own ? ' <span class="badge ok">мій</span>' : ''}</strong>
             <span>${esc(mine ? [a.section, a.group_name].filter(Boolean).join(' · ') : groupLabel(a))} · нагород: ${s.n}</span><span class="aw-mline">${['1', '2', '3'].map(p => awMc(p, s.m[p])).join('')}</span></div>
           <span class="aw-pts">${s.pts}</span></${link ? 'a' : 'div'}>`; }).join('') + (rows.length ? '</div>' : '') || '<div class="empty">Підтверджених нагород ще немає. Спортсмени вносять свої нагороди в розділі «Я».</div>'}</div>
-      <p class="muted small" style="margin:12px 4px 0">Місце в рейтингу визначає найкращий результат: спершу рівень змагань, потім зайняте місце. Тому чемпіон України завжди вище за чемпіона області, скільки б обласних медалей той не мав. Між рівними за найкращим результатом вище той, у кого більше балів.</p>
+      <p class="muted small" style="margin:12px 4px 0">Місце в рейтингу визначає найкращий результат. Спершу йдуть усі, хто має медаль (1–3 місце), — за рівнем змагань, потім за місцем. Тому чемпіон України завжди вище за чемпіона області, скільки б обласних медалей той не мав. Участь без медалі (чи 4–5 місце) — нижче за будь-яку медаль, навіть якщо це Чемпіонат Європи. Між рівними за найкращим результатом вище той, у кого більше балів.</p>
       <p class="muted small" style="margin:8px 4px 0">Бали: ${AWARD_LEVELS.map(l => esc(l[1].replace('Турнір ', '')) + ' — ' + l[2]).join(', ')}.
         1 місце ×1, 2 — ×0,7, 3 — ×0,5, 4–5 — ×0,3, участь — ×0,1, плюс 1 бал за кожен виграний поєдинок.${mine ? '' : ' Ваш ручний рейтинг («Мій рейтинг») це не змінює.'}</p>`;
   }
