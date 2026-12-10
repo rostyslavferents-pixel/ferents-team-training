@@ -9260,7 +9260,7 @@ end $$;\n` });
 
   let renderId = 0;
   // Відео на фоні головного екрана: вантажимо лише коли головну відкрили; без анімації чи в режимі економії трафіку — тільки кадр
-  const HOME_VIDS = [ROOTP + 'video/home.mp4', ...Array.from({ length: 15 }, (_, i) => `${ROOTP}video/home-${i + 2}.mp4`)];
+  const HOME_VIDS = [ROOTP + 'video/home.mp4', ...Array.from({ length: 18 }, (_, i) => `${ROOTP}video/home-${i + 2}.mp4`)];
   function setHomeVid(on) {
     document.body.classList.toggle('homevid', on);
     const box = $('#homeVid'); if (!box) return;
