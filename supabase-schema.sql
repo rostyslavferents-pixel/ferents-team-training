@@ -1251,3 +1251,16 @@ $$;
 revoke execute on function public.team_awards() from anon, public;
 grant execute on function public.team_awards() to authenticated;
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- Логотипи змагань (публічне сховище, завантажує лише тренер)
+-- =====================================================================
+alter table public.events add column if not exists logo text;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('event-logos', 'event-logos', true, 1048576, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+drop policy if exists "coach event logos" on storage.objects;
+create policy "coach event logos" on storage.objects for all to authenticated
+  using (bucket_id = 'event-logos' and public.is_coach())
+  with check (bucket_id = 'event-logos' and public.is_coach());
+notify pgrst, 'reload schema';
