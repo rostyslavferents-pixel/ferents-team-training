@@ -1477,7 +1477,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.05';
+  const APP_VERSION = 'v4.06';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -8836,7 +8836,30 @@ end $$;\n` });
   function isInstalled() {
     return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   }
-  function canInstall() { return !isInstalled() && (installEvent || isIOS || /android/i.test(navigator.userAgent)); }
+  // iOS 26 (помилка WebKit): після клавіатури або повернення в додаток екран «зменшується»
+  // і нижня панель з фоном заїжджають угору. Коли таке сталося — змушуємо iOS переміряти екран.
+  if (isIOS) {
+    const maxH = { p: 0, l: 0 }, ori = () => innerWidth > innerHeight ? 'l' : 'p';
+    const typing = () => { const a = document.activeElement; return !!a && a.matches('input, textarea, select, [contenteditable]'); };
+    const note = () => { if (!typing()) maxH[ori()] = Math.max(maxH[ori()], innerHeight); };
+    const healVp = () => {
+      if (typing()) return;
+      const vv = window.visualViewport;
+      if (vv && vv.scale > 1.01) return;
+      const stuck = (isInstalled() && maxH[ori()] - innerHeight > 4) || (vv && vv.offsetTop > 1);
+      if (!stuck) return;
+      const y = scrollY, b = document.body;
+      b.style.display = 'none'; void b.offsetHeight; b.style.display = '';
+      if (vv && vv.offsetTop > 1) scrollTo(0, Math.max(0, y - 1)), scrollTo(0, y); else scrollTo(0, y);
+    };
+    note(); addEventListener('resize', note);
+    const later = () => { setTimeout(healVp, 150); setTimeout(healVp, 600); };
+    document.addEventListener('focusout', later);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) later(); });
+    addEventListener('pageshow', later);
+    addEventListener('orientationchange', () => setTimeout(() => { note(); healVp(); }, 500));
+  }
+  function canInstall() { return !isInstalled() &&(installEvent || isIOS || /android/i.test(navigator.userAgent)); }
   function installCard() {
     let hidden = false;
     try { hidden = localStorage.getItem('ft_install_hide') === '1'; } catch (e) {}
