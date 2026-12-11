@@ -1210,11 +1210,13 @@
     .fx-cd strong { display: block; font-size: 20px; font-weight: 800; margin-top: 4px; }
     .fx-cd > span { display: block; font-size: 13px; color: #d1d5db; margin-top: 2px; }
     /* Логотип змагань */
-    .ev-logo { flex: none; width: auto; min-width: 46px; max-width: 96px; height: 46px; object-fit: contain; border-radius: 12px; background: #fff; padding: 4px; box-shadow: 0 0 0 1px var(--line); }
+    /* Без білої плашки: логотип з фоном заповнює плитку повністю, прозорий стоїть просто на картці */
+    .ev-logo { flex: none; width: auto; max-width: 132px; height: 60px; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 2px 8px #00000026; }
+    .ev-logo.lg-t, .fx-cd .fx-logo.lg-t, .hero .ev-logo.big.lg-t { border-radius: 0; box-shadow: none; object-fit: contain; filter: drop-shadow(0 2px 6px #00000059); }
     .row > .ev-logo + div { flex: 1; min-width: 0; }
-    .hero .ev-logo.big { display: block; width: auto; min-width: 96px; max-width: min(240px, 100%); height: 96px; border-radius: 18px; padding: 8px; margin: 0 0 12px; box-shadow: 0 2px 10px #0000001f; }
-    .fx-cd .fx-logo { position: absolute; top: 14px; right: 14px; width: auto; min-width: 56px; max-width: 112px; height: 56px; object-fit: contain; border-radius: 14px; background: #fff; padding: 5px; box-shadow: 0 4px 14px #00000040; z-index: 1; }
-    .fx-cd.has-logo > small, .fx-cd.has-logo > strong { padding-right: 76px; }
+    .hero .ev-logo.big { display: block; width: auto; height: auto; max-width: 100%; max-height: 180px; border-radius: 18px; margin: 0 0 14px; box-shadow: 0 4px 18px #00000040; }
+    .fx-cd .fx-logo { float: right; position: relative; z-index: 1; width: auto; max-width: 140px; height: 76px; object-fit: cover; border-radius: 14px; margin: 0 0 8px 14px; box-shadow: 0 4px 14px #00000059; }
+    .fx-cd.has-logo > .fx-cells, .fx-cd.has-logo > .fx-bar, .fx-cd.has-logo > .fx-fight { clear: both; }
     .lg-pick { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; }
     .lg-pick .lg-box { min-width: 72px; max-width: 150px; height: 72px; flex: none; border-radius: 14px; background: #fff; border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 26px; }
     .lg-pick .lg-box img { width: auto; max-width: 100%; height: 100%; object-fit: contain; padding: 5px; }
@@ -1475,7 +1477,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.03';
+  const APP_VERSION = 'v4.04';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -2588,7 +2590,9 @@ notify pgrst, 'reload schema';`;
   // ===== Логотипи змагань: публічне сховище «event-logos» =====
   const LOGO_BUCKET = 'event-logos';
   const logoUrl = path => path ? db.storage.from(LOGO_BUCKET).getPublicUrl(path).data.publicUrl : '';
-  const logoImg = (e, cls = 'ev-logo') => e && e.logo ? `<img class="${cls}" src="${esc(logoUrl(e.logo))}" alt="" loading="lazy" decoding="async">` : '';
+  // Прозорий логотип: нові файли мають префікс «t-», старі з iPhone — .png
+  const logoT = p => /^t-/.test(p) || (!/^o-/.test(p) && /\.png$/i.test(p));
+  const logoImg = (e, cls = 'ev-logo') => e && e.logo ? `<img class="${cls}${logoT(e.logo) ? ' lg-t' : ''}" src="${esc(logoUrl(e.logo))}" alt="" loading="lazy" decoding="async">` : '';
   // Обробка логотипа: обрізає порожні поля (прозорі або однотонні, як білий фон скріншота),
   // зменшує до 512 px по довшій стороні; з прозорістю — WebP/PNG, без прозорості — WebP/JPEG (легше)
   async function logoBlob(file) {
@@ -2621,6 +2625,7 @@ notify pgrst, 'reload schema';`;
     cx.drawImage(c0, minX, minY, cw, ch, 0, 0, c.width, c.height);
     let b = await new Promise(r => c.toBlob(r, 'image/webp', 0.9));
     if (!b || b.type !== 'image/webp') b = await new Promise(r => c.toBlob(r, alpha ? 'image/png' : 'image/jpeg', 0.9));
+    b.alpha = alpha;
     return b;
   }
   function initialsOf(name) { return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
@@ -7723,7 +7728,7 @@ notify pgrst, 'reload schema';`;
         obj.stream_url = obj.streams[0]?.url || null;
         const oldLogo = ev && ev.logo;
         if (lg.blob) {
-          const path = Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + ({ 'image/png': '.png', 'image/jpeg': '.jpg' }[lg.blob.type] || '.webp');
+          const path = (lg.blob.alpha ? 't-' : 'o-') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + ({ 'image/png': '.png', 'image/jpeg': '.jpg' }[lg.blob.type] || '.webp');
           const up = await db.storage.from(LOGO_BUCKET).upload(path, lg.blob, { contentType: lg.blob.type, cacheControl: '31536000' });
           if (up.error) { toast('Не вдалося завантажити логотип: ' + up.error.message); throw up.error; }
           obj.logo = path;
