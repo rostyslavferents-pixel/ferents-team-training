@@ -1270,6 +1270,10 @@ alter table public.events add column if not exists dates date[];
 alter table public.events add column if not exists date_end date;
 create or replace function public.events_norm_dates() returns trigger language plpgsql set search_path = public as $$
 begin
+  -- Стара версія застосунку змінює лише date — тоді подія стає одноденною на нову дату
+  if tg_op = 'UPDATE' and new.dates is not distinct from old.dates and new.date is distinct from old.date then
+    new.dates := array[new.date];
+  end if;
   new.dates := (select array_agg(d order by d) from (select distinct unnest(coalesce(new.dates, '{}'::date[]) || new.date) d) s where d is not null);
   new.date := new.dates[1];
   new.date_end := new.dates[array_length(new.dates, 1)];
