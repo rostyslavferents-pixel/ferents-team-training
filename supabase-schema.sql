@@ -1264,3 +1264,17 @@ create policy "coach event logos" on storage.objects for all to authenticated
   using (bucket_id = 'event-logos' and public.is_coach())
   with check (bucket_id = 'event-logos' and public.is_coach());
 notify pgrst, 'reload schema';
+
+-- Кілька днів події: dates — усі дні, date — перший, date_end — останній (тригер сам упорядковує)
+alter table public.events add column if not exists dates date[];
+alter table public.events add column if not exists date_end date;
+create or replace function public.events_norm_dates() returns trigger language plpgsql set search_path = public as $$
+begin
+  new.dates := (select array_agg(d order by d) from (select distinct unnest(coalesce(new.dates, '{}'::date[]) || new.date) d) s where d is not null);
+  new.date := new.dates[1];
+  new.date_end := new.dates[array_length(new.dates, 1)];
+  return new;
+end $$;
+drop trigger if exists events_norm_dates on public.events;
+create trigger events_norm_dates before insert or update on public.events for each row execute function public.events_norm_dates();
+update public.events set dates = array[date] where dates is null;

@@ -1477,7 +1477,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.04';
+  const APP_VERSION = 'v4.05';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -3142,7 +3142,7 @@ notify pgrst, 'reload schema';`;
       q(db.from('attendance').select('athlete_id, date').eq('date', t).eq('present', true)),
       q(db.from('payments').select('athlete_id, month').eq('month', t.slice(0, 7) + '-01')),
       q(db.from('schedule').select('*').order('start_time')),
-      q(db.from('events').select('title, date').gte('date', t).order('date').limit(1)),
+      q(db.from('events').select('title, date, dates, date_end').gte('date_end', t).order('date').limit(1)),
       db.from('training_plans').select('group_name, title').eq('date', t),
     ]).then(([a1, a2, a3, a4, a5, a6]) => [a1,
       withPending('attendance', a2, r => r.date === t).filter(r => r.present !== false),
@@ -3295,7 +3295,7 @@ notify pgrst, 'reload schema';`;
             <div class="grow"><strong>${esc(s.group_name || '')}</strong><span>${esc([s.section, stat].filter(Boolean).join(' · '))}</span></div><b class="m-val">${n}/${total}</b></a>`; }).join('')}</div>` : '';
     }
     const [fxCoachWin, fxCoachCh] = await Promise.all([fxWinners().catch(() => ''), fxChallenge(null).catch(() => '')]);
-    const fxEv = TEST ? (await q(db.from('events').select('*').gte('date', t).order('date').limit(1)))[0] : null;
+    const fxEv = TEST ? (await q(db.from('events').select('*').gte('date_end', t).order('date').limit(1)))[0] : null;
     $('#view').innerHTML = `
       ${TEST ? `<div class="fx-test"><b>🧪 Тестова версія: нові фішки</b>
         <div class="muted small" style="margin-bottom:8px">Вогник — як побачить спортсмен після серії тренувань:</div>
@@ -3304,7 +3304,7 @@ notify pgrst, 'reload schema';`;
         <div class="chips"><button type="button" class="chip" data-fx-demo="bday">🎂 Показати</button></div>
         <div id="fxDemoBday"></div>
         ${fxEv ? `<div class="muted small" style="margin:12px 0 8px">Відлік — з'являється у спортсменів-учасників за 30 днів до змагань:</div>${fxCountdownHtml(fxEv, '', '#events')}
-          <div class="muted small" style="margin:4px 0 8px">А так у день змагань:</div>${fxCountdownHtml({ ...fxEv, date: t }, '', '#events')}` : ''}</div>` : ''}
+          <div class="muted small" style="margin:4px 0 8px">А так у день змагань:</div>${fxCountdownHtml({ ...fxEv, date: t, dates: [t] }, '', '#events')}` : ''}</div>` : ''}
       ${monoTop}
       ${installCard()}
       ${pushC}
@@ -3428,7 +3428,7 @@ notify pgrst, 'reload schema';`;
   function fxPct(at) { const span = 30 * 864e5; return Math.max(0, Math.min(99, Math.floor((Date.now() - (at - span)) / span * 100))); }
   function fxCountdownHtml(e, who, href, fights, atStr) {
     const fg = fights ? `<div class="fx-fight">${fights}</div>` : '';
-    const day = atStr ? atStr.slice(0, 10) : e.date;
+    const day = atStr ? atStr.slice(0, 10) : evNext(e);
     const t = today(), dd = Math.round((new Date(day + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
     const place = e.place ? ' · ' + esc(e.place) : '';
     const lg = logoImg(e, 'fx-logo'), hl = lg ? ' has-logo' : '';
@@ -3436,7 +3436,7 @@ notify pgrst, 'reload schema';`;
         <strong><span class="fx-beat">🥋</span> Сьогодні бій!</strong><span>${esc(e.title)}${place}</span>${fg}
         <span style="margin-top:8px;font-weight:500">${who ? esc(who) + ', с' : 'С'}енсей і вся команда вболівають за тебе 💪🇺🇦</span>
         <div class="fx-bar"><div class="fx-bar-top"><span>Підготовка завершена</span><b>100%</b></div><div class="fx-track"><div class="fx-fill" style="width:100%"></div></div></div></a>`;
-    const at = new Date(atStr ? atStr + ':00' : e.date + 'T09:00:00');
+    const at = new Date(atStr ? atStr + ':00' : day + 'T09:00:00');
     return `<a class="fx-cd${hl}" href="${href}" data-fx-to="${at.toISOString()}">${lg}<small>ДО ЗМАГАНЬ ⏳</small>
         <strong>${esc(e.title)}</strong><span>${fmtDate(day, { weekday: 'long', day: 'numeric', month: 'long' })}${place}${who ? '<br>Бере участь: ' + esc(who) : ''}</span>${fg}
         <div class="fx-cells"><div><b data-u="d">–</b><em>днів</em></div><div><b data-u="h">–</b><em>год</em></div><div><b data-u="m">–</b><em>хв</em></div><div><b data-u="s">–</b><em>сек</em></div></div>
@@ -3497,7 +3497,7 @@ notify pgrst, 'reload schema';`;
     const col = (p, lbl) => `<div class="p${p}">${medalSvg(p)}<div class="bar"><b>${cnt(p)}</b><em>${lbl}</em></div></div>`;
     const shown = list.slice(0, 4), more = list.length - shown.length;
     return `<div class="fx-glass" data-fx-ev="${e.event_id}"><div class="fx-lbl">РЕЗУЛЬТАТИ ЗМАГАНЬ</div>
-      <div class="fx-h">${esc(e.title)}</div><div class="fx-sub">${fmtDate(e.date, { day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</div>
+      <div class="fx-h">${esc(e.title)}</div><div class="fx-sub">${fmtEvDates(e, { day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</div>
       <div class="fx-pod">${col('2', 'срібло')}${col('1', 'золото')}${col('3', 'бронза')}</div>
       <div style="margin-top:14px">${shown.map((r, i) => `<div class="fx-win" style="animation-delay:${(1 + i * .12).toFixed(2)}s"><span class="ini">${esc(fxInit(r.full_name))}</span>
         <div class="grow"><strong>${esc(r.full_name)}</strong>${r.n ? `<span>${esc(r.n)}</span>` : ''}</div>${medalSvg(r.p)}</div>`).join('')}
@@ -3674,7 +3674,7 @@ notify pgrst, 'reload schema';`;
     const [kids0, schAll, ev, att, rating, news, pushC] = await Promise.all([
       q(db.from('athletes').select('*').order('full_name')),
       q(db.from('schedule').select('*').order('start_time')),
-      q(db.from('events').select('*').gte('date', t).order('date')),
+      q(db.from('events').select('*').gte('date_end', t).order('date')),
       q(db.from('attendance').select('athlete_id, date').eq('present', true).gte('date', monthStart)),
       db.rpc('team_rating').then(r => r.data || []),
       db.from('announcements').select('*').gte('created_at', new Date(Date.now() - 21 * 864e5).toISOString())
@@ -3744,7 +3744,7 @@ notify pgrst, 'reload schema';`;
     const myEv = canSee('events') ? ev.find(e => going(e).length) : null;
     let myEvBlock = '';
     if (myEv) {
-      const dd = Math.round((new Date(myEv.date + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
+      const dd = Math.round((new Date(evNext(myEv, t) + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
       const whenEv = dd === 0 ? 'сьогодні' : dd === 1 ? 'завтра' : `через ${dd} дн.`;
       const who = kids.length > 1 || !isAthleteM()
         ? going(myEv).map(id => kids.find(a => String(a.id) === id)?.full_name).filter(Boolean).map(firstNameOf).join(', ') : '';
@@ -3753,12 +3753,12 @@ notify pgrst, 'reload schema';`;
       if (dd <= 30) myEvBlock = fxCountdownHtml(myEv, who, tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events', fights, fightAt(myEv, going(myEv)));
       else myEvBlock = `<a class="now${dd <= 7 ? '' : ' soon'}" href="${tripOn(myEv) ? '#trip/' + encodeURIComponent(myEv.id) : '#events'}"><i class="dot"></i>
         <div><b>${icon('belt')}${isAthleteM() && kids.length === 1 ? 'Твоя наступна подія' : 'Наступна подія'}: ${whenEv}</b>
-          <span>${esc(myEv.title)} · ${fmtDate(myEv.date, { weekday: 'short', day: 'numeric', month: 'long' })}${myEv.place ? ' · ' + esc(myEv.place) : ''}${who ? '<br>Бере участь: ' + esc(who) : ''}${tripOn(myEv) ? '<br>' + icon('note') + 'Памʼятка до виїзду' : ''}</span></div><i class="go">›</i></a>`;
+          <span>${esc(myEv.title)} · ${fmtEvDates(myEv, { weekday: 'short', day: 'numeric', month: 'long' })}${myEv.place ? ' · ' + esc(myEv.place) : ''}${who ? '<br>Бере участь: ' + esc(who) : ''}${tripOn(myEv) ? '<br>' + icon('note') + 'Памʼятка до виїзду' : ''}</span></div><i class="go">›</i></a>`;
     }
     const evHtml = ev.length && canSee('events') ? `<h3>Найближчі події</h3><div class="list">${ev.slice(0, 3).map(e => {
         const g = going(e).map(id => kids.find(a => String(a.id) === id)?.full_name).filter(Boolean).map(firstNameOf);
         return `<a class="row" href="#events"><div><strong>${esc(e.title)}</strong>
-          <span>${fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</span>
+          <span>${fmtEvDates(e, { weekday: 'short', day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</span>
           ${g.length ? `<span style="color:var(--ok)">${icon('belt')}бере участь: ${esc(g.join(', '))}</span>` : ''}</div><span class="chev">›</span></a>`;
       }).join('')}</div>` : '';
     // Оголошення: важливі за 3 тижні + звичайні за тиждень, максимум 2; решта — у вкладці «Оголошення»
@@ -3791,7 +3791,7 @@ notify pgrst, 'reload schema';`;
           `<a href="#${r}" style="--mc:${c}"><span>${icon(ic)}</span>${l}</a>`).join('')}</div>`;
       const visitsList = att.filter(x => String(x.athlete_id) === String(k.id)).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
       const feed = [
-        ...ev.filter(e => going(e).length).slice(0, 2).map(e => ({ d: e.date, ic: 'trophy', c: '#eab308', t: e.title, s: fmtDate(e.date, { day: 'numeric', month: 'long' }) + (e.place ? ' · ' + e.place : ''), v: (() => { const dd = Math.round((new Date(e.date + 'T12:00') - new Date(t + 'T12:00')) / 864e5); return dd === 0 ? 'сьогодні' : dd === 1 ? 'завтра' : 'через ' + dd + ' дн'; })(), vc: '#eab308', href: '#events' })),
+        ...ev.filter(e => going(e).length).slice(0, 2).map(e => ({ d: e.date, ic: 'trophy', c: '#eab308', t: e.title, s: fmtEvDates(e, { day: 'numeric', month: 'long' }) + (e.place ? ' · ' + e.place : ''), v: (() => { const dd = Math.round((new Date(evNext(e, t) + 'T12:00') - new Date(t + 'T12:00')) / 864e5); return dd === 0 ? 'сьогодні' : dd === 1 ? 'завтра' : 'через ' + dd + ' дн'; })(), vc: '#eab308', href: '#events' })),
         ...visitsList.map(x => ({ d: x.date, ic: 'check', c: '#22c55e', t: 'Тренування', s: fmtDate(x.date, { weekday: 'long', day: 'numeric', month: 'long' }), v: '+1', vc: '#22c55e', href: '#athlete/' + encodeURIComponent(k.id) })),
       ];
       monoFeed = feed.length ? `<h3>Історія</h3><div class="list m-feed">${feed.map(f => `<a class="row" href="${f.href}"><span class="m-ic" style="--mc:${f.c}">${icon(f.ic)}</span>
@@ -3853,12 +3853,12 @@ notify pgrst, 'reload schema';`;
     setActions(''); drawTabbar('mteam');
     const h = memberHubs().team, t = today();
     const [ev, news] = await Promise.all([
-      h.includes('events') ? db.from('events').select('title, date').gte('date', t).order('date').limit(1).then(r => r.data || [], () => []) : [],
+      h.includes('events') ? db.from('events').select('title, date, dates, date_end').gte('date_end', t).order('date').limit(1).then(r => r.data || [], () => []) : [],
       h.includes('news') ? db.from('announcements').select('title, body, created_at').order('created_at', { ascending: false }).limit(1).then(r => r.data || [], () => []) : [],
     ]);
     const e = ev[0], n = news[0];
     $('#view').innerHTML = `
-      ${h.includes('events') ? hubCard('events', 'calendar', 'Події', e ? `Найближча: ${esc(e.title)} · ${fmtDate(e.date, { day: 'numeric', month: 'long' })}` : 'Змагання, атестації, збори') : ''}
+      ${h.includes('events') ? hubCard('events', 'calendar', 'Події', e ? `Найближча: ${esc(e.title)} · ${fmtEvDates(e, { day: 'numeric', month: 'long' })}` : 'Змагання, атестації, збори') : ''}
       ${h.includes('rating') ? hubCard('rating', 'trophy', 'Рейтинг', 'Місця та заслуги спортсменів') : ''}
       ${h.includes('news') ? hubCard('news', 'megaphone', 'Оголошення', n ? esc(String(n.title || n.body || '').slice(0, 70)) : 'Новини й опитування команди') : ''}
       ${h.includes('chat') ? hubCard('chat', 'chatb', 'Чат команди', 'Спілкування з командою') : ''}`;
@@ -4522,7 +4522,7 @@ notify pgrst, 'reload schema';`;
     }
     const myEvs = ((await db.from('events').select('*').order('date')).data || [])
       .filter(e => Array.isArray(e.participants) && e.participants.map(String).includes(String(a.id)));
-    const evs = myEvs.filter(e => e.date >= today());
+    const evs = myEvs.filter(e => evEnd(e) >= today());
     const aws = await loadAwards(r => r.eq('athlete_id', a.id));
     const resEvs = myEvs.filter(e => resultsOf(e, a.id).length).reverse();
     const medalN = p => resEvs.reduce((n, e) => n + resultsOf(e, a.id).filter(x => x.p === p).length, 0);
@@ -4647,7 +4647,7 @@ notify pgrst, 'reload schema';`;
         return `<a class="mcell ${p ? 'ok' : 'bad'}" href="#payments" data-month="${m}">${short(m)}<b>${p ? '✓' : '✗'}</b></a>`;
       }).join('')}</div>` : ''}
       ${evs.length ? `<h3>Найближчі події</h3><div class="list">${evs.map(e => `<a class="row" href="#event/${encodeURIComponent(e.id)}">
-          <div><strong>${esc(e.title)}</strong><span>${fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</span></div>
+          <div><strong>${esc(e.title)}</strong><span>${fmtEvDates(e, { weekday: 'short', day: 'numeric', month: 'long' })}${e.place ? ' · ' + esc(e.place) : ''}</span></div>
           <span class="chev">›</span></a>`).join('')}</div>` : ''}
       ${resEvs.length ? `<div class="sec"><h3>${trophy()} Результати змагань</h3><span class="muted small">${['1', '2', '3'].map(p => medalN(p) ? placeIcon(p) + '<span class="medal-n">×' + medalN(p) + '</span>' : '').filter(Boolean).join(' ')}</span></div>
         <div class="stats">
@@ -4657,7 +4657,7 @@ notify pgrst, 'reload schema';`;
         </div>
         <div class="list">${resEvs.map(e => `<a class="row" href="#event/${encodeURIComponent(e.id)}">
           <div><strong>${resultsOf(e, a.id).map(x => placeIcon(x.p)).join('')} ${esc(e.title)}</strong>
-          <span>${fmtDate(e.date, { day: 'numeric', month: 'long', year: 'numeric' })} · ${esc(resultsOf(e, a.id).map(placeText).join('; '))}</span></div>
+          <span>${fmtEvDates(e, { day: 'numeric', month: 'long', year: 'numeric' })} · ${esc(resultsOf(e, a.id).map(placeText).join('; '))}</span></div>
           <span class="chev">›</span></a>`).join('')}</div>` : ''}
       ${awardsHtml(a, aws)}
       <div class="sec"><h3>Атестації</h3>${coach ? '<button type="button" class="btn light sm" id="addG">+ Атестація</button>' : ''}</div>
@@ -5524,7 +5524,7 @@ notify pgrst, 'reload schema';`;
       </div>
       ${evRows.length ? `<h3>${trophy()} Перед змаганнями</h3><div class="list">${evRows.map(({ e, r }) => { const z = readyZone(r.score);
         return `<a class="row" href="#event/${encodeURIComponent(e.id)}"><div class="grow"><strong>${esc(e.title)}</strong>
-          <span>${fmtDate(e.date, { day: 'numeric', month: 'long', year: 'numeric' })} · сон ${hm(r.sleep_h)}${r.date !== e.date ? ' (напередодні)' : ''}</span></div>
+          <span>${fmtEvDates(e, { day: 'numeric', month: 'long', year: 'numeric' })} · сон ${hm(r.sleep_h)}${r.date !== e.date ? ' (напередодні)' : ''}</span></div>
           <span class="badge" style="background:${z.c}22;color:${z.c}">${r.score}%</span></a>`; }).join('')}</div>` : ''}
       ${months.length ? `<h3>По місяцях</h3><div class="list">${months.map(m => { const mr = rows.filter(r => r.date.startsWith(m)), s = avgOf(mr, 'score');
         return `<div class="row"><div class="grow"><strong>${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}</strong>
@@ -7221,22 +7221,22 @@ notify pgrst, 'reload schema';`;
       .map(id => myKids.find(a => String(a.id) === id)).filter(Boolean);
     const kidsIn = e => kidsAt(e).map(a => a.full_name);
     const t = today();
-    const upcoming = all.filter(e => e.date >= t);
-    const past = all.filter(e => e.date < t).reverse().slice(0, 10);
+    const upcoming = all.filter(e => evEnd(e) >= t);
+    const past = all.filter(e => evEnd(e) < t).reverse().slice(0, 10);
 
     const item = e => {
-      const days = Math.round((new Date(e.date + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
+      const days = Math.round((new Date(evNext(e, t) + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
       const badge = days === 0 ? '<span class="badge gold">сьогодні</span>'
         : days > 0 ? `<span class="badge gold">через ${days} дн.</span>` : '';
       const n = Array.isArray(e.participants) ? e.participants.length : 0;
       const body = `<div><strong>${esc(e.title)}</strong>
-        <span>${fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}${e.place ? ' · ' + esc(e.place) : ''}</span>
+        <span>${fmtEvDates(e, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}${e.place ? ' · ' + esc(e.place) : ''}</span>
         ${isCoach() && n ? `<span>${icon('users')}${n} ${n % 10 === 1 && n % 100 !== 11 ? 'учасник' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'учасники' : 'учасників'}</span>` : ''}
         ${!isCoach() && e.description ? `<span class="tasks" style="margin-top:2px">${linkify(e.description)}</span>` : ''}
         ${eventStreams(e).length ? (isCoach() ? `<span>${icon('tv')}${eventStreams(e).map(streamName).join(', ')}</span>` : `<span>${streamLinks(e)}</span>`) : ''}
         ${!isCoach() && kidsIn(e).length ? `<span style="color:var(--ok)">${icon('belt')}бере участь: ${esc(kidsAt(e).map(a => { const f = fightTxt(fightOf(e, a.id)); return a.full_name + (f ? ' — ' + f : ''); }).join('; '))}</span>` : ''}
         ${!isCoach() && e.date <= t && e.results && typeof e.results === 'object' && Object.keys(e.results).length ? `<a class="btn sm light" href="#results/${encodeURIComponent(e.id)}" style="margin-top:8px;align-self:flex-start">${trophy()} Результати</a>` : ''}
-        ${!isCoach() && kidsIn(e).length && tripOn(e) && e.date >= t ? `<a class="btn sm" href="#trip/${encodeURIComponent(e.id)}" style="margin-top:8px;align-self:flex-start">${icon('note')}Памʼятка до виїзду</a>` : ''}</div>${badge}`;
+        ${!isCoach() && kidsIn(e).length && tripOn(e) && evEnd(e) >= t ? `<a class="btn sm" href="#trip/${encodeURIComponent(e.id)}" style="margin-top:8px;align-self:flex-start">${icon('note')}Памʼятка до виїзду</a>` : ''}</div>${badge}`;
       return isCoach()
         ? `<a class="row" href="#event/${encodeURIComponent(e.id)}">${logoImg(e)}${body}</a>`
         : `<div class="row" style="cursor:default">${logoImg(e)}${body}</div>`;
@@ -7263,7 +7263,7 @@ notify pgrst, 'reload schema';`;
     $('#editBtn').onclick = () => eventForm(ev);
 
     const t = today();
-    const days = Math.round((new Date(ev.date + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
+    const days = Math.round((new Date(evNext(ev, t) + 'T12:00') - new Date(t + 'T12:00')) / 864e5);
     const hasCol = 'participants' in ev;
     const ids = new Set((Array.isArray(ev.participants) ? ev.participants : []).map(String));
     const people = ath.filter(a => ids.has(String(a.id)));
@@ -7280,7 +7280,7 @@ notify pgrst, 'reload schema';`;
       <div class="hero">
         ${logoImg(ev, 'ev-logo big')}
         <h2>${esc(ev.title)}</h2>
-        <div class="note" style="margin-top:6px">${icon('calendar')}${fmtDate(ev.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        <div class="note" style="margin-top:6px">${icon('calendar')}${fmtEvDates(ev, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           ${days === 0 ? ' · <b>сьогодні</b>' : days > 0 ? ` · через ${days} дн.` : ''}</div>
         ${ev.place ? `<div class="note">${icon('pin')}${esc(ev.place)}</div>` : ''}
         ${eventStreams(ev).length ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${streamLinks(ev, 'btn sm')}</div>` : ''}
@@ -7336,7 +7336,7 @@ notify pgrst, 'reload schema';`;
     const ftb = $('#ftBtn'); if (ftb) ftb.onclick = () => tripRoomsDialog(ev, people, true);
     const cb = $('#copyBtn');
     if (cb) cb.onclick = async () => {
-      const text = `${ev.title}, ${fmtDate(ev.date, { day: 'numeric', month: 'long', year: 'numeric' })}${ev.place ? ', ' + ev.place : ''}\n` +
+      const text = `${ev.title}, ${fmtEvDates(ev, { day: 'numeric', month: 'long', year: 'numeric' })}${ev.place ? ', ' + ev.place : ''}\n` +
         people.map((a, i) => `${i + 1}. ${line(a)}`).join('\n');
       copyText(text, 'Список скопійовано');
     };
@@ -7451,7 +7451,7 @@ notify pgrst, 'reload schema';`;
     const blocks = GROUPS.map(([p, lbl]) => { const L = rows.filter(r => (r.p || '') === p || (p === 'u' && !['1', '2', '3', '4', '5'].includes(r.p)));
       return L.length ? `<div class="sec"><h3>${medalSvg(p)}${lbl}</h3><span class="muted small">${L.length}</span></div><div class="list">${L.map(row).join('')}</div>` : ''; }).join('');
     $('#view').innerHTML = `
-      <div class="hero"><div><h2>${esc(e.title)}</h2><span>${fmtDate(e.date, { day: 'numeric', month: 'long', year: 'numeric' })}${e.place ? ' · ' + esc(e.place) : ''}</span></div>
+      <div class="hero"><div><h2>${esc(e.title)}</h2><span>${fmtEvDates(e, { day: 'numeric', month: 'long', year: 'numeric' })}${e.place ? ' · ' + esc(e.place) : ''}</span></div>
         <div class="rs-sum">${['1', '2', '3'].map(p => `<div>${medalSvg(p)}<b>${cnt(p)}</b></div>`).join('')}<div class="rs-ppl"><b>${people}</b><span>${r1.error ? 'призерів' : 'учасників'}</span></div></div></div>
       ${blocks}`;
   }
@@ -7467,7 +7467,7 @@ notify pgrst, 'reload schema';`;
     if (!ev || (!isCoach() && !t.on)) { $('#view').innerHTML = '<div class="empty">Памʼятки до цієї події поки немає</div>'; return; }
     const ids = (Array.isArray(ev.participants) ? ev.participants : []).map(String);
     const mine = isCoach() ? [] : kids.filter(a => ids.includes(String(a.id)));
-    const days = Math.round((new Date(ev.date + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
+    const days = Math.round((new Date(evNext(ev) + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
     const blk = (ic, label, body) => body ? `<div class="tr-b"><span class="tr-ic">${icon(ic)}</span><div><small>${label}</small>${body}</div></div>` : '';
     const txt = s => s ? `<b>${esc(s).replace(/\n/g, '<br>')}</b>` : '';
     const map = s => s ? ` <a class="link" href="${mapUrl(s.split('\n').join(', '))}" target="_blank" rel="noopener">на карті ↗</a>` : '';
@@ -7485,7 +7485,7 @@ notify pgrst, 'reload schema';`;
       ${isCoach() && !t.on ? '<div class="info">Памʼятку вимкнено — учасники її не бачать.</div>' : ''}
       <div class="hero tr-hero"><small>${days > 0 ? `До виїзду ${days} ${days === 1 ? 'день' : days < 5 ? 'дні' : 'днів'}` : days === 0 ? 'Сьогодні' : 'Минула подія'}</small>
         <h2>${esc(ev.title)}</h2>
-        <div class="note">${icon('calendar')}${fmtDate(ev.date, { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
+        <div class="note">${icon('calendar')}${fmtEvDates(ev, { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
       ${you}
       <div class="panel tr-list">
         ${blk('send', 'Виїзд', txt(t.depart) + (t.meet ? `<span>${esc(t.meet)}</span><span>${map(t.meet).trim()}</span>` : ''))}
@@ -7672,12 +7672,12 @@ notify pgrst, 'reload schema';`;
       try {
         await q(db.from('events').update({ participants: ids }).eq('id', ev.id));
         // Сповіщення лише тим, кого щойно додали (самим спортсменам і їхнім батькам)
-        if (added.length && ev.date >= today()) notify('event_join', { athlete_ids: added,
+        if (added.length && evEnd(ev) >= today()) notify('event_join', { athlete_ids: added,
           title: '🥋 Участь у події: ' + ev.title,
           body: 'Вас (або вашого спортсмена) додано до списку учасників.\n' +
-            fmtDate(ev.date, { weekday: 'short', day: 'numeric', month: 'long' }) + (ev.place ? ' · ' + ev.place : ''),
+            fmtEvDates(ev, { weekday: 'short', day: 'numeric', month: 'long' }) + (ev.place ? ' · ' + ev.place : ''),
           url: './#events' });
-        dlg.close(); toast(`Учасників: ${ids.length}${added.length && ev.date >= today() ? ' · сповіщення надіслано новим' : ''}`); render();
+        dlg.close(); toast(`Учасників: ${ids.length}${added.length && evEnd(ev) >= today() ? ' · сповіщення надіслано новим' : ''}`); render();
       }
       catch (err) { btn.disabled = false; }
     };
@@ -7691,6 +7691,24 @@ notify pgrst, 'reload schema';`;
     return list.length ? list : (e && e.stream_url ? [{ label: '', url: e.stream_url }] : []);
   }
   const streamName = x => x.label ? 'Татамі ' + x.label : 'Трансляція';
+  // ===== Кілька днів події: dates — усі дні (по порядку), date — перший, date_end — останній =====
+  const evDates = e => (e && Array.isArray(e.dates) && e.dates.length ? [...e.dates].sort() : [e.date]);
+  const evEnd = e => e.date_end || evDates(e).slice(-1)[0];
+  const evNext = (e, t = today()) => evDates(e).find(d => d >= t) || e.date;   // сьогоднішній або наступний день події
+  // «13–14 грудня», «13, 15 грудня», «30 листопада, 1 грудня» (+ рік, якщо просили)
+  function fmtEvDates(e, o = { day: 'numeric', month: 'long' }) {
+    const ds = evDates(e);
+    if (ds.length < 2) return fmtDate(ds[0], o);
+    const byMonth = [];
+    for (const d of ds) { const m = d.slice(0, 7), last = byMonth[byMonth.length - 1]; if (last && last.m === m) last.d.push(d); else byMonth.push({ m, d: [d] }); }
+    const txt = byMonth.map(({ d }) => {
+      const runs = [];
+      for (const x of d) { const r = runs[runs.length - 1]; if (r && shiftDate(r[1], 1) === x) r[1] = x; else runs.push([x, x]); }
+      const n = x => Number(x.slice(8));
+      return runs.map(([a, b]) => a === b ? n(a) : n(a) + '–' + n(b)).join(', ') + ' ' + fmtDate(d[0], { day: 'numeric', month: 'long' }).replace(/^\d+\s*/, '');
+    }).join(', ');
+    return o.year ? txt + ' ' + ds[ds.length - 1].slice(0, 4) + ' р.' : txt;
+  }
   function streamLinks(e, cls = 'link') {
     return eventStreams(e).map(x => `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener">${icon('tv')}${esc(streamName(x))}</a>`).join(cls === 'link' ? ' · ' : ' ');
   }
@@ -7706,7 +7724,7 @@ notify pgrst, 'reload schema';`;
       values: ev || { date: today() },
       fields: [
         { name: 'title', label: 'Назва (змагання, атестація, збори…)', required: true },
-        { name: 'date', label: 'Дата', type: 'date', required: true },
+        { name: 'date', label: 'Дата (перший день)', type: 'date', required: true },
         { name: 'place', label: 'Місце' },
         { name: 'description', label: 'Опис', type: 'textarea', attrs: 'placeholder="Посилання можна вставити просто так або як [Назва](https://...)"' },
       ],
@@ -7720,6 +7738,7 @@ notify pgrst, 'reload schema';`;
         <div id="stRows">${(rowsInit.length ? rowsInit : [{}]).map(streamRow).join('')}</div>
         <button type="button" class="linkbtn" id="stAdd" style="margin-top:8px">+ ще татамі</button>`,
       onSave: async obj => {
+        obj.dates = [...new Set([obj.date, ...[...document.querySelectorAll('#xdRows input')].map(i => i.value)].filter(Boolean))].sort();
         obj.streams = [...document.querySelectorAll('#stRows .st-row')].map(r => {
           let url = r.querySelector('[data-st=url]').value.trim();
           if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
@@ -7737,12 +7756,23 @@ notify pgrst, 'reload schema';`;
         if (ev) return q(db.from('events').update(obj).eq('id', ev.id));
         await q(db.from('events').insert(obj));
         notify('event', { title: '📅 Нова подія: ' + obj.title,
-          body: fmtDate(obj.date, { weekday: 'short', day: 'numeric', month: 'long' }) + (obj.place ? ' · ' + obj.place : '') +
+          body: (obj.dates.length > 1 ? fmtEvDates(obj) : fmtDate(obj.date, { weekday: 'short', day: 'numeric', month: 'long' })) + (obj.place ? ' · ' + obj.place : '') +
             obj.streams.map(x => '\n📺 ' + streamName(x) + ': ' + x.url).join(''), url: './#events' });
       },
       onDelete: ev ? async () => { await q(db.from('events').delete().eq('id', ev.id)); location.hash = '#events'; } : null,
       onUndo: ev ? () => { const { id, ...rest } = ev; return q(db.from('events').insert(rest)); } : null,
     });
+    // Додаткові дні — одразу під полем «Дата»
+    const dIn = $('#dlg form [name=date]');
+    if (dIn) {
+      const xdRow = (v = '') => `<div class="xd-row" style="display:flex;gap:6px;margin-top:6px;align-items:center"><input type="date" value="${esc(v)}" style="flex:1;min-width:0"><button type="button" class="linkbtn" data-xd-del aria-label="Прибрати">✕</button></div>`;
+      dIn.closest('label').insertAdjacentHTML('afterend', `<div class="xd" style="margin:-4px 0 12px"><div id="xdRows">${(ev ? evDates(ev).slice(1) : []).map(xdRow).join('')}</div>
+        <button type="button" class="linkbtn" id="xdAdd" style="margin-top:6px">+ ще день</button></div>`);
+      const xb = $('#xdRows');
+      $('#xdAdd').onclick = () => { const last = [...xb.querySelectorAll('input')].map(i => i.value).filter(Boolean).sort().pop() || dIn.value;
+        xb.insertAdjacentHTML('beforeend', xdRow(last ? shiftDate(last, 1) : '')); };
+      xb.onclick = e => { const d = e.target.closest('[data-xd-del]'); if (d) d.closest('.xd-row').remove(); };
+    }
     const lgBox = $('#lgBox'), lgFile = $('#lgFile');
     $('#lgPick').onclick = () => lgFile.click();
     lgFile.onchange = async () => {
@@ -8774,7 +8804,7 @@ end $$;\n` });
     setTimeout(() => $('#srchQ').focus(), 50);
     const [ath, evs] = await Promise.all([
       q(db.from('athletes').select('*').order('full_name')).catch(() => []),
-      q(db.from('events').select('id, title, date, place').order('date', { ascending: false })).catch(() => []),
+      q(db.from('events').select('id, title, date, dates, date_end, place').order('date', { ascending: false })).catch(() => []),
     ]);
     const norm = x => String(x || '').toLowerCase().replace(/[’'`ʼ]/g, '').replace(/ё/g, 'е').trim();
     const pages = Object.entries(TITLES).filter(([r]) => VIEWS[r] && !['athlete', 'event', 'join', 'rating', 'results'].includes(r));
@@ -8791,7 +8821,7 @@ end $$;\n` });
       box.innerHTML = (A.length ? `<div class="day-title">Спортсмени</div><div class="list">${A.map(a => go('#athlete/' + encodeURIComponent(a.id),
           `${avatarHtml(a, '')}<div class="grow"><strong>${beltTag(a.belt)}${esc(a.full_name)}</strong><span>${esc([groupLabel(a), isActive(a) ? '' : 'неактивний', a.parent_name ? 'батьки: ' + a.parent_name : ''].filter(Boolean).join(' · '))}</span></div>`)).join('')}</div>` : '')
         + (E.length ? `<div class="day-title">Події</div><div class="list">${E.map(e => go('#event/' + encodeURIComponent(e.id),
-          `<div class="grow"><strong>${icon('calendar')}${esc(e.title)}</strong><span>${fmtDate(e.date, { day: 'numeric', month: 'long', year: 'numeric' })}${e.place ? ' · ' + esc(e.place) : ''}</span></div>`)).join('')}</div>` : '')
+          `<div class="grow"><strong>${icon('calendar')}${esc(e.title)}</strong><span>${fmtEvDates(e, { day: 'numeric', month: 'long', year: 'numeric' })}${e.place ? ' · ' + esc(e.place) : ''}</span></div>`)).join('')}</div>` : '')
         + (P.length ? `<div class="day-title">Розділи</div><div class="list">${P.map(([r, t]) => go('#' + r, `<div class="grow"><strong>${esc(t)}</strong></div>`)).join('')}</div>` : '')
         || '<div class="empty">Нічого не знайдено</div>';
     };

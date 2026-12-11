@@ -41,9 +41,12 @@ Deno.serve(async (req) => {
   if (hour === 7) {
     const { data: tgRow0 } = await db.from("team_settings").select("value").eq("key", "telegram").maybeSingle();
     const app0 = String((tgRow0?.value as { app?: string } | null)?.app || "");
-    const { data: evs } = await db.from("events").select("id, title, place, participants").eq("date", now.day);
+    // Подія може тривати кілька днів: вітаємо в день виступу спортсмена (якщо вказано), інакше — в перший день
+    const { data: evs } = await db.from("events").select("id, title, place, participants, date, trip").contains("dates", [now.day]);
     for (const ev of (evs ?? []) as any[]) {
-      const ids = (Array.isArray(ev.participants) ? ev.participants : []).map(String);
+      const fdate = (ev.trip && typeof ev.trip === "object" && ev.trip.fdate) || {};
+      const ids = (Array.isArray(ev.participants) ? ev.participants : []).map(String)
+        .filter((id: string) => (fdate[id] || ev.date) === now.day);
       if (!ids.length) continue;
       const [{ data: kids }, { data: links }] = await Promise.all([
         db.from("athletes").select("id, full_name").in("id", ids),
