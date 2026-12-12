@@ -1507,7 +1507,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.07';
+  const APP_VERSION = 'v4.08';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -9045,7 +9045,7 @@ end $$;\n` });
   })();
   // Етапи раунду: зі старих налаштувань (робота + відпочинок) або перевірені збережені
   function tmFixSteps(c) {
-    let st = Array.isArray(c.steps) ? c.steps.filter(x => x && (x.k === 'work' || x.k === 'rest') && x.d > 0).map(x => ({ k: x.k, d: Math.min(3600, Math.max(5, Math.round(x.d))) })) : [];
+    let st = Array.isArray(c.steps) ? c.steps.filter(x => x && (x.k === 'work' || x.k === 'rest') && x.d > 0).map(x => ({ k: x.k, d: Math.min(3600, Math.max(1, Math.round(x.d))) })) : [];
     if (!st.length) st = [{ k: 'work', d: c.work || 40 }, ...(c.rest ? [{ k: 'rest', d: c.rest }] : [])];
     if (!st.some(x => x.k === 'work')) st.unshift({ k: 'work', d: 20 });
     return st.slice(0, 12);
@@ -9244,7 +9244,7 @@ end $$;\n` });
     else if (f.startsWith('step:')) {
       const x = tmS.interval.steps[+f.slice(5)]; if (!x) return;
       const st = tmStepOf(x.d, dir > 0);
-      x.d = Math.min(3600, Math.max(5, Math.round((x.d + dir * st) / st) * st));
+      x.d = Math.min(3600, Math.max(1, Math.round((x.d + dir * st) / st) * st));
     }
     else {
       const def = TM_FIELDS[m].find(x => x[0] === f); if (!def) return;
@@ -9288,7 +9288,7 @@ end $$;\n` });
   }
   // Межі поля: [тип, мінімум, максимум]
   function tmLim(f) {
-    if (f.startsWith('step:')) return ['t', 5, 3600];
+    if (f.startsWith('step:')) return ['t', 1, 3600];
     const d = (TM_FIELDS[tmS.mode] || []).find(x => x[0] === f); return d ? [d[2], d[3], d[4]] : null;
   }
   // «45» → 45 с, «1:30» → 90 с, «1.30» чи «1,30» → 90 с
