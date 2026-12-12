@@ -1120,6 +1120,9 @@
     .tm-step { display: flex; align-items: center; gap: 4px; flex: none; }
     .tm-step button { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .08s, background .15s; }
     .tm-step button:active { transform: scale(.92); background: var(--line); }
+    .tm-step b[data-v]:not([data-v="prep"]) { cursor: text; border-radius: 10px; padding: 6px 0; }
+    .tm-step b[data-v]:not([data-v="prep"]):active { background: var(--bg); }
+    .tm-inp { width: 64px; height: 40px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); text-align: center; font: inherit; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0; outline: none; }
     .tm-step b { min-width: 64px; text-align: center; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .tm-quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; justify-content: center; }
     .tm-quick .chip { padding: 7px 12px; font-size: 13px; font-weight: 600; background: var(--bg); box-shadow: none; }
@@ -9036,7 +9039,7 @@ end $$;\n` });
     const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
     return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
   }
-  function tmStepOf(v, up) { const x = up ? v : v - 1; return x < 60 ? 5 : x < 600 ? 15 : 60; }
+  function tmStepOf(v, up) { const x = up ? v : v - 1; return x < 60 ? 1 : x < 600 ? 5 : 60; }
   function tmPhases(mode, c, prep) {
     const P = [];
     if (prep) P.push({ k: 'prep', d: prep });
@@ -9161,7 +9164,7 @@ end $$;\n` });
         <div class="tm-row"><span>Звуковий сигнал</span><button type="button" class="tm-tg ${tmS.sound ? 'on' : ''}" data-tg="sound" aria-label="Звук"></button></div>
         ${'vibrate' in navigator ? `<div class="tm-row"><span>Вібрація</span><button type="button" class="tm-tg ${tmS.vibro ? 'on' : ''}" data-tg="vibro" aria-label="Вібрація"></button></div>` : ''}
       </div>
-      <p class="tm-hint">Екран не гасне, поки йде таймер. На iPhone вимкніть беззвучний режим, щоб чути сигнал.</p>
+      <p class="tm-hint">Натисни на число, щоб вписати своє: 45 — це 45 с, 1:30 — хвилина тридцять. Екран не гасне, поки йде таймер. На iPhone вимкніть беззвучний режим, щоб чути сигнал.</p>
     </div>`;
     const w = $('#view .tm-wrap');
     // Кнопки −/+: натиснути й тримати — значення змінюється швидко
@@ -9200,6 +9203,7 @@ end $$;\n` });
         if (tmS.presets.some(p => p.mode === m && JSON.stringify(p.cfg) === key)) { toast('Таке налаштування вже збережене'); return; }
         tmS.presets.push({ id: Date.now().toString(36), mode: m, cfg }); tmSave(); tmDraw(); toast('Збережено'); return;
       }
+      const ed = t.closest('.tm-step b[data-v]'); if (ed && ed.dataset.v !== 'prep') { tmEdit(ed); return; }
       if (t.closest('#tmGo')) { tmAudio(); tmOpen(m); }
     });
   }
@@ -9220,6 +9224,45 @@ end $$;\n` });
       c[f] = Math.min(hi, Math.max(lo, v));
     }
     tmSave(); tmRefresh();
+  }
+  // Межі поля: [тип, мінімум, максимум]
+  function tmLim(f) {
+    if (f.startsWith('step:')) return ['t', 5, 3600];
+    const d = (TM_FIELDS[tmS.mode] || []).find(x => x[0] === f); return d ? [d[2], d[3], d[4]] : null;
+  }
+  // «45» → 45 с, «1:30» → 90 с, «1.30» чи «1,30» → 90 с
+  function tmParse(v, type) {
+    v = String(v).trim().replace(/[.,]/g, ':');
+    if (!v) return null;
+    if (type === 'n') return /^\d+$/.test(v) ? Number(v) : null;
+    if (!/^\d+(:\d{1,2}){0,2}$/.test(v)) return null;
+    return v.split(':').map(Number).reduce((a, n) => a * 60 + n, 0);
+  }
+  // Натиснути на число — вписати своє значення
+  function tmEdit(b) {
+    const f = b.dataset.v, lim = tmLim(f); if (!lim) return;
+    const [type, lo, hi] = lim;
+    const inp = document.createElement('input');
+    inp.className = 'tm-inp'; inp.type = 'text'; inp.inputMode = type === 't' ? 'decimal' : 'numeric';
+    inp.value = b.textContent; inp.setAttribute('aria-label', 'Вписати значення');
+    b.replaceWith(inp); inp.focus(); inp.select();
+    let fin = false;
+    const done = ok => {
+      if (fin) return; fin = true;
+      if (ok) {
+        const v = tmParse(inp.value, type);
+        if (v == null) toast(type === 't' ? 'Впиши час, наприклад 45 або 1:30' : 'Впиши число');
+        else {
+          const val = Math.min(hi, Math.max(lo, v));
+          if (val !== v) toast(type === 't' ? `Можна від ${tmFmt(lo)} до ${tmFmt(hi)}` : `Можна від ${lo} до ${hi}`);
+          if (f.startsWith('step:')) { const x = tmS.interval.steps[+f.slice(5)]; if (x) x.d = val; } else tmS[tmS.mode][f] = val;
+          tmSave();
+        }
+      }
+      inp.replaceWith(b); tmRefresh();
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } else if (e.key === 'Escape') done(false); });
+    inp.addEventListener('blur', () => done(true));
   }
   function tmRefresh() {
     const m = tmS.mode, c = tmS[m], w = $('#view .tm-wrap'); if (!w) return;
