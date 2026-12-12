@@ -1109,7 +1109,10 @@
     .tm-wrap { --tm-w: #22c55e; --tm-r: #3b82f6; --tm-p: #f59e0b; --tm-s: #8b5cf6; }
     .tm-modes { margin: 0 -2px 12px; padding: 2px; }
     .tm-cfg { padding: 0; overflow: hidden; }
-    .tm-hero { padding: 18px 16px 14px; text-align: center; }
+    .tm-hero { padding: 18px 16px 14px; text-align: center; position: relative; }
+    .tm-zero { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 10px; padding: 6px 10px; background: var(--bg); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: transform .08s; }
+    .tm-zero:active { transform: scale(.94); }
+    .tm-zero .ic-svg { width: 14px; height: 14px; }
     .tm-hero small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
     .tm-hero b { display: block; font-size: 44px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 4px; }
     .tm-hero span { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
@@ -1507,7 +1510,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.08';
+  const APP_VERSION = 'v4.09';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -9024,6 +9027,13 @@ end $$;\n` });
     countdown: { time: 180 },
     presets: [],
   };
+  // «Обнулити»: чистий старт — один відрізок роботи, без відпочинків, 1 раунд
+  const TM_ZERO = {
+    interval: { work: 30, rest: 0, rounds: 1, sets: 1, setRest: 0, roundRest: 0, steps: [{ k: 'work', d: 30 }] },
+    tabata: { work: 20, rest: 10, rounds: 8, sets: 1, setRest: 60 },
+    emom: { every: 60, rounds: 1 },
+    countdown: { time: 60 },
+  };
   // [поле, підпис, тип (t — час, n — кількість), мінімум, максимум, колір крапки]
   const TM_FIELDS = {
     interval: [['roundRest', 'Відпочинок між раундами', 't', 0, 1800, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Сети', 'n', 1, 20], ['setRest', 'Відпочинок між сетами', 't', 0, 1800, 's']],
@@ -9175,7 +9185,7 @@ end $$;\n` });
       ${c.steps.length < 12 ? `<div class="tm-add"><button type="button" class="chip" data-addst="work">+ Робота</button><button type="button" class="chip" data-addst="rest">+ Відпочинок</button></div>` : ''}</div>`;
     const cfg = m === 'stopwatch'
       ? `<div class="card tm-cfg"><div class="tm-hero"><small>Секундомір</small><b>0:00.0</b><span>Старт, пауза і кола — час кожного кола окремо</span></div></div>`
-      : `<div class="card tm-cfg"><div class="tm-hero"><small>${m === 'countdown' ? 'Час' : 'Загалом'}</small><b id="tmTot">${tmFmt(tmTotal(m))}</b><span id="tmSum">${m === 'countdown' ? 'Зворотний відлік' : esc(tmSummary(m))}</span></div>${quick}${stepsBox}${rows}</div>`;
+      : `<div class="card tm-cfg"><div class="tm-hero"><button type="button" class="tm-zero" data-zero>${icon('restart')}Обнулити</button><small>${m === 'countdown' ? 'Час' : 'Загалом'}</small><b id="tmTot">${tmFmt(tmTotal(m))}</b><span id="tmSum">${m === 'countdown' ? 'Зворотний відлік' : esc(tmSummary(m))}</span></div>${quick}${stepsBox}${rows}</div>`;
     const pre = tmS.presets.filter(p => p.mode === m), curP = tmCurPreset(m);
     const saved = m === 'stopwatch' ? '' : `<div class="tm-saved"><h3>Мої програми</h3>
         ${pre.length ? `<div class="card tm-progs">${pre.map(p => `<div class="tm-prog${curP === p ? ' on' : ''}" data-pre="${p.id}">
@@ -9220,6 +9230,13 @@ end $$;\n` });
         const k = ad.dataset.addst, last = st[st.length - 1];
         if (k === 'work' && last.k === 'rest') st.splice(st.length - 1, 0, { k, d: 20 }); else st.push({ k, d: k === 'work' ? 20 : 10 });
         tmSave(); tmDraw(); return; }
+      if (t.closest('[data-zero]')) {
+        const prev = JSON.parse(JSON.stringify(tmS[m]));
+        tmS[m] = JSON.parse(JSON.stringify(TM_ZERO[m] || TM_DEF[m]));
+        tmSave(); tmDraw();
+        toast('Показники обнулено', false, { label: 'Повернути', fn: () => { tmS[m] = prev; tmSave(); if (tmS.mode === m && $('#view .tm-wrap')) tmDraw(); } });
+        return;
+      }
       const md = t.closest('[data-mode]'); if (md) { tmS.mode = md.dataset.mode; tmSave(); tmDraw(); return; }
       const tg = t.closest('[data-tg]'); if (tg) { tmS[tg.dataset.tg] = !tmS[tg.dataset.tg]; tg.classList.toggle('on', tmS[tg.dataset.tg]); tmSave(); if (tg.dataset.tg === 'sound' && tmS.sound) { tmAudio(); TM_SFX.go(); } return; }
       const qk = t.closest('[data-quick]'); if (qk) { tmS.countdown.time = Number(qk.dataset.quick); tmSave(); tmRefresh(); return; }
