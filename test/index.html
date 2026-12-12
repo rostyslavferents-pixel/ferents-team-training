@@ -1133,6 +1133,22 @@
     .tm-pre { display: flex; flex-wrap: wrap; gap: 8px; }
     .tm-pre .chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .tm-pre .chip em { font-style: normal; color: var(--muted); font-size: 16px; line-height: 1; padding: 0 0 1px 6px; margin-left: 2px; border-left: 1px solid var(--line); }
+    .tm-progs { padding: 0; overflow: hidden; margin-bottom: 10px; }
+    .tm-prog { display: flex; align-items: center; gap: 4px; padding: 10px 6px 10px 16px; border-top: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+    .tm-prog:first-child { border-top: 0; }
+    .tm-prog:active { background: var(--bg); }
+    .tm-prog.on { box-shadow: inset 3px 0 0 var(--ink); }
+    .tm-pn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .tm-pn b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tm-pn small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tm-pb { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 17px; cursor: pointer; }
+    .tm-pb:active { background: var(--bg); }
+    .tm-nf { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+    .tm-nf label { font-weight: 700; font-size: 14px; }
+    .tm-nf input { width: 100%; box-sizing: border-box; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; padding: 0 12px; outline: none; }
+    .tm-nf input:focus { border-color: var(--ink); }
+    .tm-nf small { color: var(--muted); font-size: 12.5px; }
+    .tm-nfb { display: flex; gap: 8px; justify-content: flex-end; }
     .tm-pre .chip.add { background: transparent; box-shadow: none; border: 1.5px dashed var(--border); color: var(--muted); }
     .tm-set { margin-top: 12px; padding: 4px 0; }
     .tm-set .tm-row { padding-top: 8px; padding-bottom: 8px; }
@@ -9023,6 +9039,7 @@ end $$;\n` });
     } catch (e) {}
     if (!TM_MODES.some(([k]) => k === d.mode)) d.mode = 'interval';
     d.interval.steps = tmFixSteps(d.interval);
+    if (Array.isArray(d.presets)) d.presets.forEach(p => { if (p && p.mode === 'interval' && p.cfg) p.cfg.steps = tmFixSteps(p.cfg); });
     return d;
   })();
   // Етапи раунду: зі старих налаштувань (робота + відпочинок) або перевірені збережені
@@ -9150,10 +9167,12 @@ end $$;\n` });
     const cfg = m === 'stopwatch'
       ? `<div class="card tm-cfg"><div class="tm-hero"><small>Секундомір</small><b>0:00.0</b><span>Старт, пауза і кола — час кожного кола окремо</span></div></div>`
       : `<div class="card tm-cfg"><div class="tm-hero"><small>${m === 'countdown' ? 'Час' : 'Загалом'}</small><b id="tmTot">${tmFmt(tmTotal(m))}</b><span id="tmSum">${m === 'countdown' ? 'Зворотний відлік' : esc(tmSummary(m))}</span></div>${quick}${stepsBox}${rows}</div>`;
-    const pre = tmS.presets.filter(p => p.mode === m);
-    const saved = m === 'stopwatch' ? '' : `<div class="tm-saved"><h3>Мої налаштування</h3><div class="tm-pre">
-        ${pre.map(p => `<button type="button" class="chip" data-pre="${p.id}">${esc(tmPresetName(m, p.cfg))}<em data-del="${p.id}" aria-label="Видалити">×</em></button>`).join('')}
-        <button type="button" class="chip add" data-save>+ Зберегти поточне</button></div></div>`;
+    const pre = tmS.presets.filter(p => p.mode === m), curP = tmCurPreset(m);
+    const saved = m === 'stopwatch' ? '' : `<div class="tm-saved"><h3>Мої програми</h3>
+        ${pre.length ? `<div class="card tm-progs">${pre.map(p => `<div class="tm-prog${curP === p ? ' on' : ''}" data-pre="${p.id}">
+          <div class="tm-pn"><b>${esc(p.name || tmPresetName(m, p.cfg))}</b><small>${esc(tmPresetName(m, p.cfg))} · ${tmFmt(tmPhases(m, p.cfg, 0).reduce((a, x) => a + x.d, 0))}</small></div>
+          <button type="button" class="tm-pb" data-ren="${p.id}" aria-label="Перейменувати">✎</button><button type="button" class="tm-pb" data-del="${p.id}" aria-label="Видалити">×</button></div>`).join('')}</div>` : ''}
+        <div class="tm-pre"><button type="button" class="chip add" data-save>+ Зберегти як програму</button></div></div>`;
     $('#view').innerHTML = `<div class="tm-wrap">
       <div class="chips seg tm-modes">${TM_MODES.map(([k, l]) => `<button type="button" class="chip ${k === m ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
       ${cfg}
@@ -9196,12 +9215,15 @@ end $$;\n` });
       const tg = t.closest('[data-tg]'); if (tg) { tmS[tg.dataset.tg] = !tmS[tg.dataset.tg]; tg.classList.toggle('on', tmS[tg.dataset.tg]); tmSave(); if (tg.dataset.tg === 'sound' && tmS.sound) { tmAudio(); TM_SFX.go(); } return; }
       const qk = t.closest('[data-quick]'); if (qk) { tmS.countdown.time = Number(qk.dataset.quick); tmSave(); tmRefresh(); return; }
       if (t.closest('[data-tabata]')) { Object.assign(tmS.tabata, { work: 20, rest: 10, rounds: 8, sets: 1 }); tmSave(); tmDraw(); return; }
-      const del = t.closest('[data-del]'); if (del) { tmS.presets = tmS.presets.filter(p => p.id !== del.dataset.del); tmSave(); tmDraw(); return; }
-      const pr = t.closest('[data-pre]'); if (pr) { const p = tmS.presets.find(x => x.id === pr.dataset.pre); if (p) { tmS[m] = { ...tmS[m], ...JSON.parse(JSON.stringify(p.cfg)) }; if (m === 'interval') tmS.interval.steps = tmFixSteps(tmS.interval); tmSave(); tmDraw(); toast('Налаштування застосовано'); } return; }
+      const rn = t.closest('[data-ren]'); if (rn) { const p = tmS.presets.find(x => x.id === rn.dataset.ren); if (p) tmNameForm(p); return; }
+      const del = t.closest('[data-del]'); if (del) { const dp = tmS.presets.find(p => p.id === del.dataset.del);
+        if (dp && !window.confirm(`Видалити програму «${dp.name || tmPresetName(m, dp.cfg)}»?`)) return;
+        tmS.presets = tmS.presets.filter(p => p.id !== del.dataset.del); tmSave(); tmDraw(); return; }
+      const pr = t.closest('[data-pre]'); if (pr) { const p = tmS.presets.find(x => x.id === pr.dataset.pre); if (p) { tmS[m] = { ...tmS[m], ...JSON.parse(JSON.stringify(p.cfg)) }; if (m === 'interval') tmS.interval.steps = tmFixSteps(tmS.interval); tmSave(); tmDraw(); toast(p.name ? `Програма «${p.name}»` : 'Налаштування застосовано'); } return; }
       if (t.closest('[data-save]')) {
-        const cfg = JSON.parse(JSON.stringify(tmS[m])), key = JSON.stringify(cfg);
-        if (tmS.presets.some(p => p.mode === m && JSON.stringify(p.cfg) === key)) { toast('Таке налаштування вже збережене'); return; }
-        tmS.presets.push({ id: Date.now().toString(36), mode: m, cfg }); tmSave(); tmDraw(); toast('Збережено'); return;
+        const same = tmCurPreset(m);
+        if (same) { toast(`Вже збережено як «${same.name || tmPresetName(m, same.cfg)}»`); return; }
+        tmNameForm(null); return;
       }
       const ed = t.closest('.tm-step b[data-v]'); if (ed && ed.dataset.v !== 'prep') { tmEdit(ed); return; }
       if (t.closest('#tmGo')) { tmAudio(); tmOpen(m); }
@@ -9224,6 +9246,36 @@ end $$;\n` });
       c[f] = Math.min(hi, Math.max(lo, v));
     }
     tmSave(); tmRefresh();
+  }
+  // Програма, що збігається з поточними налаштуваннями
+  function tmCurPreset(m) {
+    const key = JSON.stringify(tmS[m]);
+    return tmS.presets.find(p => p.mode === m && JSON.stringify({ ...tmS[m], ...p.cfg }) === key) || null;
+  }
+  // Назва програми: нова (p = null) або перейменування
+  function tmNameForm(p) {
+    const w = $('#view .tm-saved'); if (!w) return;
+    const old = w.querySelector('.tm-nf'); if (old) old.remove();
+    const m = tmS.mode, f = document.createElement('form');
+    f.className = 'card tm-nf';
+    f.innerHTML = `<label>${p ? 'Нова назва програми' : 'Назва програми'}</label>
+      <input type="text" maxlength="40" placeholder="Наприклад: Куміте 3 відрізки" value="${p ? esc(p.name || '') : ''}" enterkeyhint="done">
+      <small>${esc(tmPresetName(m, p ? p.cfg : tmS[m]))}</small>
+      <div class="tm-nfb"><button type="button" class="btn light" data-nfx>Скасувати</button><button type="submit" class="btn">Зберегти</button></div>`;
+    w.appendChild(f);
+    const inp = f.querySelector('input'); inp.focus();
+    f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    f.querySelector('[data-nfx]').onclick = () => f.remove();
+    f.onsubmit = e => {
+      e.preventDefault();
+      const name = inp.value.trim().replace(/\s+/g, ' ');
+      if (!name) { toast('Впиши назву'); inp.focus(); return; }
+      const dup = tmS.presets.find(x => x.mode === m && x !== p && (x.name || '').toLowerCase() === name.toLowerCase());
+      if (dup) { toast('Програма з такою назвою вже є'); inp.focus(); return; }
+      if (p) p.name = name;
+      else tmS.presets.push({ id: Date.now().toString(36), mode: m, name, cfg: JSON.parse(JSON.stringify(tmS[m])) });
+      tmSave(); tmDraw(); toast(p ? 'Перейменовано' : `Збережено «${name}»`);
+    };
   }
   // Межі поля: [тип, мінімум, максимум]
   function tmLim(f) {
@@ -9272,6 +9324,7 @@ end $$;\n` });
     const sr = w.querySelector('[data-row="setRest"]'); if (sr) sr.hidden = c.sets < 2;
     const tot = $('#tmTot'); if (tot) tot.textContent = tmFmt(tmTotal(m));
     const sum = $('#tmSum'); if (sum && m !== 'countdown') sum.textContent = tmSummary(m);
+    const cp = tmCurPreset(m); w.querySelectorAll('.tm-prog').forEach(el => el.classList.toggle('on', !!cp && el.dataset.pre === cp.id));
   }
 
   // ----- Повноекранний таймер -----
@@ -9286,7 +9339,7 @@ end $$;\n` });
     const el = document.createElement('div');
     el.className = 'tm-run';
     el.innerHTML = `<div class="tm-top"><button type="button" class="tm-ib" data-a="close" aria-label="Закрити">${icon('close')}</button>
-        <span>${TM_MODES.find(([k]) => k === mode)[1]}</span>
+        <span>${esc((!sw && tmCurPreset(mode) || {}).name || TM_MODES.find(([k]) => k === mode)[1])}</span>
         <button type="button" class="tm-ib" data-a="snd" aria-label="Звук">${icon(tmS.sound ? 'vol' : 'mute')}</button></div>
       <div class="tm-mid">
         <div class="tm-ph"></div>
