@@ -1510,7 +1510,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.10';
+  const APP_VERSION = 'v4.11';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -9133,7 +9133,25 @@ end $$;\n` });
       // Тихий звук відкриває аудіо на iPhone
       const o = tmAC.createOscillator(), g = tmAC.createGain(); g.gain.value = 0.0001;
       o.connect(g).connect(tmAC.destination); o.start(); o.stop(tmAC.currentTime + 0.02);
+      tmLoadSfx();
     } catch (e) {}
+  }
+  // Сигнали — студійні записи «біп, як на табло» (sounds/beep-*.mp3), підсилені до максимуму.
+  // Поки файли не завантажились (або без інтернету вперше) — грає запасний синтезований звук.
+  const TM_BUF = {}; let tmBufLoading = false;
+  function tmLoadSfx() {
+    if (tmBufLoading || !tmAC) return; tmBufLoading = true;
+    ['tick', 'go', 'rest', 'finish'].forEach(k => fetch(ROOTP + 'sounds/beep-' + k + '.mp3')
+      .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, no) => tmAC.decodeAudioData(ab, ok, no)))
+      .then(b => { TM_BUF[k] = b; })
+      .catch(() => {}));
+  }
+  function tmPlayBuf(k) {
+    const b = TM_BUF[k]; if (!b || !tmAC) return false;
+    const src = tmAC.createBufferSource(); src.buffer = b;
+    src.connect(tmAC.destination); src.start();
+    return true;
   }
   // Гучність: усі нотки йдуть через підсилення і компресор — голосно, але без хрипу на динаміку телефона
   function tmOut(ac) {
@@ -9162,7 +9180,7 @@ end $$;\n` });
   };
   const TM_VIB = { tick: 40, go: [250], rest: [120, 80, 120], finish: [300, 120, 300, 120, 600] };
   function tmFx(kind) {
-    if (tmS.sound) { tmAudio(); TM_SFX[kind](); }
+    if (tmS.sound) { tmAudio(); if (!tmPlayBuf(kind)) TM_SFX[kind](); }
     if (tmS.vibro && navigator.vibrate) try { navigator.vibrate(TM_VIB[kind]); } catch (e) {}
   }
   // Екран не гасне, поки йде таймер
@@ -9248,7 +9266,7 @@ end $$;\n` });
         return;
       }
       const md = t.closest('[data-mode]'); if (md) { tmS.mode = md.dataset.mode; tmSave(); tmDraw(); return; }
-      const tg = t.closest('[data-tg]'); if (tg) { tmS[tg.dataset.tg] = !tmS[tg.dataset.tg]; tg.classList.toggle('on', tmS[tg.dataset.tg]); tmSave(); if (tg.dataset.tg === 'sound' && tmS.sound) { tmAudio(); TM_SFX.go(); } return; }
+      const tg = t.closest('[data-tg]'); if (tg) { tmS[tg.dataset.tg] = !tmS[tg.dataset.tg]; tg.classList.toggle('on', tmS[tg.dataset.tg]); tmSave(); if (tg.dataset.tg === 'sound' && tmS.sound) { tmAudio(); if (!tmPlayBuf('go')) TM_SFX.go(); } return; }
       const qk = t.closest('[data-quick]'); if (qk) { tmS.countdown.time = Number(qk.dataset.quick); tmSave(); tmRefresh(); return; }
       if (t.closest('[data-tabata]')) { Object.assign(tmS.tabata, { work: 20, rest: 10, rounds: 8, sets: 1 }); tmSave(); tmDraw(); return; }
       const rn = t.closest('[data-ren]'); if (rn) { const p = tmS.presets.find(x => x.id === rn.dataset.ren); if (p) tmNameForm(p); return; }
