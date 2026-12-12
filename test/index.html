@@ -9018,7 +9018,7 @@ end $$;\n` });
   const TM_DEF = {
     mode: 'interval', sound: true, vibro: true, prep: 10,
     // steps — етапи одного раунду: кілька відрізків роботи різної довжини і відпочинок
-    interval: { work: 40, rest: 20, rounds: 8, sets: 1, setRest: 60, steps: [{ k: 'work', d: 40 }, { k: 'rest', d: 20 }] },
+    interval: { work: 40, rest: 20, rounds: 8, sets: 1, setRest: 60, roundRest: 20, steps: [{ k: 'work', d: 40 }] },
     tabata: { work: 20, rest: 10, rounds: 8, sets: 1, setRest: 60 },
     emom: { every: 60, rounds: 10 },
     countdown: { time: 180 },
@@ -9026,7 +9026,7 @@ end $$;\n` });
   };
   // [поле, підпис, тип (t — час, n — кількість), мінімум, максимум, колір крапки]
   const TM_FIELDS = {
-    interval: [['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Сети', 'n', 1, 20], ['setRest', 'Відпочинок між сетами', 't', 0, 1800, 's']],
+    interval: [['roundRest', 'Відпочинок між раундами', 't', 0, 1800, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Сети', 'n', 1, 20], ['setRest', 'Відпочинок між сетами', 't', 0, 1800, 's']],
     tabata: [['work', 'Робота', 't', 5, 600, 'w'], ['rest', 'Відпочинок', 't', 0, 600, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Кількість табат', 'n', 1, 20], ['setRest', 'Пауза між табатами', 't', 0, 1800, 's']],
     emom: [['every', 'Кожні', 't', 10, 600, 'w'], ['rounds', 'Раундів', 'n', 1, 99]],
     countdown: [['time', 'Час', 't', 5, 5999, 'w']],
@@ -9034,12 +9034,13 @@ end $$;\n` });
   const TM_PH = { prep: 'Приготуйся', work: 'Робота', rest: 'Відпочинок', setrest: 'Відпочинок між сетами', done: 'Готово' };
   let tmS = (() => {
     const d = JSON.parse(JSON.stringify(TM_DEF));
-    try { const s = JSON.parse(localStorage.getItem(TM_KEY) || 'null');
+    let s0 = null;
+    try { const s = s0 = JSON.parse(localStorage.getItem(TM_KEY) || 'null');
       if (s) for (const k in d) if (k in s) d[k] = (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) ? { ...d[k], ...s[k] } : s[k];
     } catch (e) {}
     if (!TM_MODES.some(([k]) => k === d.mode)) d.mode = 'interval';
-    d.interval.steps = tmFixSteps(d.interval);
-    if (Array.isArray(d.presets)) d.presets.forEach(p => { if (p && p.mode === 'interval' && p.cfg) p.cfg.steps = tmFixSteps(p.cfg); });
+    tmMigrate(d.interval, !s0 || !s0.interval || !('roundRest' in s0.interval));
+    if (Array.isArray(d.presets)) d.presets.forEach(p => { if (p && p.mode === 'interval' && p.cfg) tmMigrate(p.cfg, !('roundRest' in p.cfg)); });
     return d;
   })();
   // Етапи раунду: зі старих налаштувань (робота + відпочинок) або перевірені збережені
@@ -9049,6 +9050,12 @@ end $$;\n` });
     if (!st.some(x => x.k === 'work')) st.unshift({ k: 'work', d: 20 });
     return st.slice(0, 12);
   }
+  // Старі налаштування: відпочинок у кінці раунду стає «відпочинком між раундами»
+  function tmMigrate(c, old) {
+    c.steps = tmFixSteps(c);
+    if (old) { c.roundRest = 0; if (c.steps.length > 1 && c.steps[c.steps.length - 1].k === 'rest') c.roundRest = c.steps.pop().d; }
+    c.roundRest = Math.max(0, Math.min(1800, Math.round(Number(c.roundRest) || 0)));
+  }
   function tmSave() { try { localStorage.setItem(TM_KEY, JSON.stringify(tmS)); } catch (e) {} }
   // 0:45, 2:00, 1:05:30
   function tmFmt(sec) {
@@ -9056,6 +9063,8 @@ end $$;\n` });
     const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
     return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
   }
+  // 0 для часу — «без» (відпочинку немає)
+  function tmVal(v, t) { return t === 't' ? (v ? tmFmt(v) : 'без') : v; }
   function tmStepOf(v, up) { const x = up ? v : v - 1; return x < 60 ? 1 : x < 600 ? 5 : 60; }
   function tmPhases(mode, c, prep) {
     const P = [];
@@ -9069,8 +9078,8 @@ end $$;\n` });
         if (lastRound) {
           // Після останнього раунду сету — відпочинок між сетами замість звичайного
           while (R.length && R[R.length - 1].k === 'rest') R.pop();
-          if (s < c.sets) { if (c.setRest) R.push({ k: 'setrest', d: c.setRest, r, s }); else { const lr = st[st.length - 1]; if (lr.k === 'rest') R.push({ k: 'rest', d: lr.d, r, s }); } }
-        }
+          if (s < c.sets) { if (c.setRest) R.push({ k: 'setrest', d: c.setRest, r, s }); else if (c.roundRest) R.push({ k: 'rest', d: c.roundRest, r, s }); }
+        } else if (c.roundRest) R.push({ k: 'rest', d: c.roundRest, r, s });
         P.push(...R);
       }
     } else if (mode === 'tabata') {
@@ -9102,7 +9111,7 @@ end $$;\n` });
   function tmStepsTxt(c) {
     const st = tmFixSteps(c), out = [];
     st.forEach((x, i) => { const t = x.d < 60 ? x.d + 'с' : tmFmt(x.d); out.push((i ? (x.k === 'rest' ? ' / ' : (st[i - 1].k === 'rest' ? ' / ' : '+')) : '') + t); });
-    return out.join('');
+    return out.join('') + (c.roundRest ? ' / ' + (c.roundRest < 60 ? c.roundRest + 'с' : tmFmt(c.roundRest)) : '');
   }
 
   // ----- Звук: м'які «дзвіночки» через Web Audio -----
@@ -9156,10 +9165,10 @@ end $$;\n` });
     const m = tmS.mode, c = tmS[m], dot = { w: 'var(--tm-w)', r: 'var(--tm-r)', s: 'var(--tm-s)' };
     const rows = (TM_FIELDS[m] || []).map(([f, l, t, , , col]) => `<div class="tm-row" data-row="${f}"${f === 'setRest' && c.sets < 2 ? ' hidden' : ''}>
         <span>${l}</span>
-        <div class="tm-step"><button type="button" data-st="${f}" data-d="-1" aria-label="Менше">−</button><b data-v="${f}">${t === 't' ? tmFmt(c[f]) : c[f]}</b><button type="button" data-st="${f}" data-d="1" aria-label="Більше">+</button></div></div>`).join('');
+        <div class="tm-step"><button type="button" data-st="${f}" data-d="-1" aria-label="Менше">−</button><b data-v="${f}">${tmVal(c[f], t)}</b><button type="button" data-st="${f}" data-d="1" aria-label="Більше">+</button></div></div>`).join('');
     const quick = m === 'countdown' ? `<div class="tm-quick">${[1, 2, 3, 5, 10, 15, 20].map(n => `<button type="button" class="chip" data-quick="${n * 60}">${n} хв</button>`).join('')}</div>`
       : m === 'tabata' ? `<div class="tm-quick"><button type="button" class="chip" data-tabata="1">Класика 20/10 × 8</button></div>` : '';
-    const stepsBox = m !== 'interval' ? '' : `<div class="tm-steps"><div class="tm-sh">Етапи раунду<small>робота може бути з кількох відрізків</small></div>
+    const stepsBox = m !== 'interval' ? '' : `<div class="tm-steps"><div class="tm-sh">Етапи раунду<small>робота може бути з кількох відрізків; відпочинок між раундами — нижче</small></div>
       ${c.steps.map((x, i) => `<div class="tm-row tm-stp" data-k="${x.k}"><span><button type="button" class="tm-kind" data-kind="${i}">${x.k === 'work' ? 'Робота' : 'Відпочинок'}</button></span>
         <div class="tm-step"><button type="button" data-st="step:${i}" data-d="-1" aria-label="Менше">−</button><b data-v="step:${i}">${tmFmt(x.d)}</b><button type="button" data-st="step:${i}" data-d="1" aria-label="Більше">+</button>
         <button type="button" class="tm-x" data-rm="${i}" aria-label="Прибрати етап"${c.steps.length < 2 ? ' disabled' : ''}>×</button></div></div>`).join('')}
@@ -9296,12 +9305,13 @@ end $$;\n` });
     const [type, lo, hi] = lim;
     const inp = document.createElement('input');
     inp.className = 'tm-inp'; inp.type = 'text'; inp.inputMode = type === 't' ? 'decimal' : 'numeric';
-    inp.value = b.textContent; inp.setAttribute('aria-label', 'Вписати значення');
+    const orig = b.textContent;
+    inp.value = orig === 'без' ? '0' : orig; inp.setAttribute('aria-label', 'Вписати значення');
     b.replaceWith(inp); inp.focus(); inp.select();
     let fin = false;
     const done = ok => {
       if (fin) return; fin = true;
-      if (ok) {
+      if (ok && inp.value.trim() !== orig) {
         const v = tmParse(inp.value, type);
         if (v == null) toast(type === 't' ? 'Впиши час, наприклад 45 або 1:30' : 'Впиши число');
         else {
@@ -9318,7 +9328,7 @@ end $$;\n` });
   }
   function tmRefresh() {
     const m = tmS.mode, c = tmS[m], w = $('#view .tm-wrap'); if (!w) return;
-    (TM_FIELDS[m] || []).forEach(([f, , t]) => { const el = w.querySelector(`[data-v="${f}"]`); if (el) el.textContent = t === 't' ? tmFmt(c[f]) : c[f]; });
+    (TM_FIELDS[m] || []).forEach(([f, , t]) => { const el = w.querySelector(`[data-v="${f}"]`); if (el) el.textContent = tmVal(c[f], t); });
     if (m === 'interval') c.steps.forEach((x, i) => { const el = w.querySelector(`[data-v="step:${i}"]`); if (el) el.textContent = tmFmt(x.d); });
     const pv = w.querySelector('[data-v="prep"]'); if (pv) pv.textContent = tmS.prep ? tmS.prep + ' с' : 'без';
     const sr = w.querySelector('[data-row="setRest"]'); if (sr) sr.hidden = c.sets < 2;
