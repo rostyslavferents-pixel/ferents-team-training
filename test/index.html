@@ -1510,7 +1510,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.09';
+  const APP_VERSION = 'v4.10';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -9135,20 +9135,30 @@ end $$;\n` });
       o.connect(g).connect(tmAC.destination); o.start(); o.stop(tmAC.currentTime + 0.02);
     } catch (e) {}
   }
+  // Гучність: усі нотки йдуть через підсилення і компресор — голосно, але без хрипу на динаміку телефона
+  function tmOut(ac) {
+    if (ac.__tmOut) return ac.__tmOut;
+    const pre = ac.createGain(), comp = ac.createDynamicsCompressor(), post = ac.createGain();
+    pre.gain.value = 2.2;
+    comp.threshold.value = -16; comp.knee.value = 4; comp.ratio.value = 12; comp.attack.value = 0.001; comp.release.value = 0.12;
+    post.gain.value = 1.6;
+    pre.connect(comp).connect(post).connect(ac.destination);
+    return (ac.__tmOut = pre);
+  }
   function tmTone(f, dur, at, vol, type) {
     const ac = tmAC; if (!ac) return;
     const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
     o.type = type || 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(tmOut(ac)); o.start(t); o.stop(t + dur + 0.05);
   }
-  // Мʼякі дерев'яні нотки, як у ксилофона
-  function tmMarimba(f, at, vol, dur = .45) { tmTone(f, dur, at, vol, 'triangle'); tmTone(f * 4, dur * .25, at, vol * .25); }
+  // Мʼякі дерев'яні нотки, як у ксилофона; обертон ×2 робить звук яскравішим і краще чутним у залі
+  function tmMarimba(f, at, vol, dur = .5) { tmTone(f, dur, at, vol, 'triangle'); tmTone(f * 2, dur * .6, at, vol * .45); tmTone(f * 4, dur * .25, at, vol * .3); }
   const TM_SFX = {
-    tick: () => tmMarimba(660, 0, .35, .25),
-    go: () => { tmMarimba(784, 0, .45); tmMarimba(1175, .12, .45, .7); },
-    rest: () => { tmMarimba(880, 0, .4); tmMarimba(587, .14, .4, .7); },
-    finish: () => [523, 659, 784, 1047].forEach((f, i) => tmMarimba(f, i * .14, .45, i === 3 ? 1.1 : .4)),
+    tick: () => tmMarimba(880, 0, .9, .32),
+    go: () => { tmMarimba(784, 0, .7); tmMarimba(1175, .13, .75, .8); },
+    rest: () => { tmMarimba(880, 0, .65); tmMarimba(587, .15, .65, .8); },
+    finish: () => [523, 659, 784, 1047].forEach((f, i) => tmMarimba(f, i * .15, .7, i === 3 ? 1.3 : .45)),
   };
   const TM_VIB = { tick: 40, go: [250], rest: [120, 80, 120], finish: [300, 120, 300, 120, 600] };
   function tmFx(kind) {
