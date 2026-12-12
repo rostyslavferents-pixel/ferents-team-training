@@ -1120,6 +1120,9 @@
     .tm-step { display: flex; align-items: center; gap: 4px; flex: none; }
     .tm-step button { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .08s, background .15s; }
     .tm-step button:active { transform: scale(.92); background: var(--line); }
+    .tm-step b[data-v]:not([data-v="prep"]) { cursor: text; border-radius: 10px; padding: 6px 0; }
+    .tm-step b[data-v]:not([data-v="prep"]):active { background: var(--bg); }
+    .tm-inp { width: 64px; height: 40px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); text-align: center; font: inherit; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0; outline: none; }
     .tm-step b { min-width: 64px; text-align: center; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .tm-quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; justify-content: center; }
     .tm-quick .chip { padding: 7px 12px; font-size: 13px; font-weight: 600; background: var(--bg); box-shadow: none; }
@@ -1130,9 +1133,36 @@
     .tm-pre { display: flex; flex-wrap: wrap; gap: 8px; }
     .tm-pre .chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .tm-pre .chip em { font-style: normal; color: var(--muted); font-size: 16px; line-height: 1; padding: 0 0 1px 6px; margin-left: 2px; border-left: 1px solid var(--line); }
+    .tm-progs { padding: 0; overflow: hidden; margin-bottom: 10px; }
+    .tm-prog { display: flex; align-items: center; gap: 4px; padding: 10px 6px 10px 16px; border-top: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+    .tm-prog:first-child { border-top: 0; }
+    .tm-prog:active { background: var(--bg); }
+    .tm-prog.on { box-shadow: inset 3px 0 0 var(--ink); }
+    .tm-pn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .tm-pn b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tm-pn small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tm-pb { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 17px; cursor: pointer; }
+    .tm-pb:active { background: var(--bg); }
+    .tm-nf { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+    .tm-nf label { font-weight: 700; font-size: 14px; }
+    .tm-nf input { width: 100%; box-sizing: border-box; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; padding: 0 12px; outline: none; }
+    .tm-nf input:focus { border-color: var(--ink); }
+    .tm-nf small { color: var(--muted); font-size: 12.5px; }
+    .tm-nfb { display: flex; gap: 8px; justify-content: flex-end; }
     .tm-pre .chip.add { background: transparent; box-shadow: none; border: 1.5px dashed var(--border); color: var(--muted); }
     .tm-set { margin-top: 12px; padding: 4px 0; }
     .tm-set .tm-row { padding-top: 8px; padding-bottom: 8px; }
+    .tm-steps { border-top: 1px solid var(--line); }
+    .tm-sh { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 6px; font-weight: 700; font-size: 15px; }
+    .tm-sh small { font-weight: 500; font-size: 12.5px; color: var(--muted); }
+    .tm-stp { border-top: 0; padding-top: 6px; padding-bottom: 6px; }
+    .tm-kind { border: 0; border-radius: 10px; padding: 7px 11px; font: inherit; font-size: 14px; font-weight: 600; background: var(--bg); color: var(--ink); cursor: pointer; min-width: 106px; text-align: left; transition: transform .08s; }
+    .tm-kind:active { transform: scale(.95); }
+    .tm-stp[data-k="rest"] .tm-kind { color: var(--muted); font-weight: 500; }
+    .tm-step .tm-x { width: 30px; font-size: 18px; background: transparent; color: var(--muted); }
+    .tm-step .tm-x:disabled { opacity: .25; }
+    .tm-add { display: flex; gap: 8px; padding: 6px 16px 12px; }
+    .tm-add .chip { padding: 7px 12px; font-size: 13px; font-weight: 600; background: var(--bg); box-shadow: none; }
     .tm-tg { position: relative; width: 50px; height: 30px; border: 0; border-radius: 999px; background: var(--border); cursor: pointer; transition: background .2s; flex: none; }
     .tm-tg::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s; }
     .tm-tg.on { background: var(--ok); }
@@ -1477,7 +1507,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.06';
+  const APP_VERSION = 'v4.07';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -8987,7 +9017,8 @@ end $$;\n` });
   const TM_MODES = [['interval', 'Інтервали'], ['tabata', 'Табата'], ['emom', 'EMOM'], ['stopwatch', 'Секундомір'], ['countdown', 'Відлік']];
   const TM_DEF = {
     mode: 'interval', sound: true, vibro: true, prep: 10,
-    interval: { work: 40, rest: 20, rounds: 8, sets: 1, setRest: 60 },
+    // steps — етапи одного раунду: кілька відрізків роботи різної довжини і відпочинок
+    interval: { work: 40, rest: 20, rounds: 8, sets: 1, setRest: 60, roundRest: 20, steps: [{ k: 'work', d: 40 }] },
     tabata: { work: 20, rest: 10, rounds: 8, sets: 1, setRest: 60 },
     emom: { every: 60, rounds: 10 },
     countdown: { time: 180 },
@@ -8995,7 +9026,7 @@ end $$;\n` });
   };
   // [поле, підпис, тип (t — час, n — кількість), мінімум, максимум, колір крапки]
   const TM_FIELDS = {
-    interval: [['work', 'Робота', 't', 5, 3600, 'w'], ['rest', 'Відпочинок', 't', 0, 3600, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Сети', 'n', 1, 20], ['setRest', 'Відпочинок між сетами', 't', 0, 1800, 's']],
+    interval: [['roundRest', 'Відпочинок між раундами', 't', 0, 1800, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Сети', 'n', 1, 20], ['setRest', 'Відпочинок між сетами', 't', 0, 1800, 's']],
     tabata: [['work', 'Робота', 't', 5, 600, 'w'], ['rest', 'Відпочинок', 't', 0, 600, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Кількість табат', 'n', 1, 20], ['setRest', 'Пауза між табатами', 't', 0, 1800, 's']],
     emom: [['every', 'Кожні', 't', 10, 600, 'w'], ['rounds', 'Раундів', 'n', 1, 99]],
     countdown: [['time', 'Час', 't', 5, 5999, 'w']],
@@ -9003,12 +9034,28 @@ end $$;\n` });
   const TM_PH = { prep: 'Приготуйся', work: 'Робота', rest: 'Відпочинок', setrest: 'Відпочинок між сетами', done: 'Готово' };
   let tmS = (() => {
     const d = JSON.parse(JSON.stringify(TM_DEF));
-    try { const s = JSON.parse(localStorage.getItem(TM_KEY) || 'null');
+    let s0 = null;
+    try { const s = s0 = JSON.parse(localStorage.getItem(TM_KEY) || 'null');
       if (s) for (const k in d) if (k in s) d[k] = (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) ? { ...d[k], ...s[k] } : s[k];
     } catch (e) {}
     if (!TM_MODES.some(([k]) => k === d.mode)) d.mode = 'interval';
+    tmMigrate(d.interval, !s0 || !s0.interval || !('roundRest' in s0.interval));
+    if (Array.isArray(d.presets)) d.presets.forEach(p => { if (p && p.mode === 'interval' && p.cfg) tmMigrate(p.cfg, !('roundRest' in p.cfg)); });
     return d;
   })();
+  // Етапи раунду: зі старих налаштувань (робота + відпочинок) або перевірені збережені
+  function tmFixSteps(c) {
+    let st = Array.isArray(c.steps) ? c.steps.filter(x => x && (x.k === 'work' || x.k === 'rest') && x.d > 0).map(x => ({ k: x.k, d: Math.min(3600, Math.max(5, Math.round(x.d))) })) : [];
+    if (!st.length) st = [{ k: 'work', d: c.work || 40 }, ...(c.rest ? [{ k: 'rest', d: c.rest }] : [])];
+    if (!st.some(x => x.k === 'work')) st.unshift({ k: 'work', d: 20 });
+    return st.slice(0, 12);
+  }
+  // Старі налаштування: відпочинок у кінці раунду стає «відпочинком між раундами»
+  function tmMigrate(c, old) {
+    c.steps = tmFixSteps(c);
+    if (old) { c.roundRest = 0; if (c.steps.length > 1 && c.steps[c.steps.length - 1].k === 'rest') c.roundRest = c.steps.pop().d; }
+    c.roundRest = Math.max(0, Math.min(1800, Math.round(Number(c.roundRest) || 0)));
+  }
   function tmSave() { try { localStorage.setItem(TM_KEY, JSON.stringify(tmS)); } catch (e) {} }
   // 0:45, 2:00, 1:05:30
   function tmFmt(sec) {
@@ -9016,11 +9063,26 @@ end $$;\n` });
     const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
     return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
   }
-  function tmStepOf(v, up) { const x = up ? v : v - 1; return x < 60 ? 5 : x < 600 ? 15 : 60; }
+  // 0 для часу — «без» (відпочинку немає)
+  function tmVal(v, t) { return t === 't' ? (v ? tmFmt(v) : 'без') : v; }
+  function tmStepOf(v, up) { const x = up ? v : v - 1; return x < 60 ? 1 : x < 600 ? 5 : 60; }
   function tmPhases(mode, c, prep) {
     const P = [];
     if (prep) P.push({ k: 'prep', d: prep });
-    if (mode === 'interval' || mode === 'tabata') {
+    if (mode === 'interval') {
+      const st = tmFixSteps(c), nw = st.filter(x => x.k === 'work').length;
+      for (let s = 1; s <= c.sets; s++) for (let r = 1; r <= c.rounds; r++) {
+        let wn = 0;
+        const R = st.map(x => ({ k: x.k, d: x.d, r, s, ...(x.k === 'work' ? { wn: ++wn, nw } : {}) }));
+        const lastRound = r === c.rounds;
+        if (lastRound) {
+          // Після останнього раунду сету — відпочинок між сетами замість звичайного
+          while (R.length && R[R.length - 1].k === 'rest') R.pop();
+          if (s < c.sets) { if (c.setRest) R.push({ k: 'setrest', d: c.setRest, r, s }); else if (c.roundRest) R.push({ k: 'rest', d: c.roundRest, r, s }); }
+        } else if (c.roundRest) R.push({ k: 'rest', d: c.roundRest, r, s });
+        P.push(...R);
+      }
+    } else if (mode === 'tabata') {
       for (let s = 1; s <= c.sets; s++) for (let r = 1; r <= c.rounds; r++) {
         P.push({ k: 'work', d: c.work, r, s });
         if (r < c.rounds) { if (c.rest) P.push({ k: 'rest', d: c.rest, r, s }); }
@@ -9035,12 +9097,21 @@ end $$;\n` });
     const c = tmS[mode];
     if (mode === 'emom') return `${c.rounds} × кожні ${tmFmt(c.every)}`;
     if (mode === 'countdown') return 'Зворотний відлік';
+    if (mode === 'interval') return `${c.rounds} × (${tmStepsTxt(c)})${c.sets > 1 ? ` × ${c.sets} сети` : ''}`;
     return `${c.rounds} × (${tmFmt(c.work)} + ${tmFmt(c.rest)})${c.sets > 1 ? ` × ${c.sets} ${mode === 'tabata' ? 'табати' : 'сети'}` : ''}`;
   }
   function tmPresetName(mode, c) {
     if (mode === 'emom') return `EMOM ${tmFmt(c.every)} × ${c.rounds}`;
     if (mode === 'countdown') return tmFmt(c.time);
+    if (mode === 'interval') return `${tmStepsTxt(c)} × ${c.rounds}${c.sets > 1 ? ' × ' + c.sets : ''}`;
     return `${tmFmt(c.work)}/${tmFmt(c.rest)} × ${c.rounds}${c.sets > 1 ? ' × ' + c.sets : ''}`;
+  }
+
+  // «20+15+10 / 10» — робота через плюс, відпочинок після скісної
+  function tmStepsTxt(c) {
+    const st = tmFixSteps(c), out = [];
+    st.forEach((x, i) => { const t = x.d < 60 ? x.d + 'с' : tmFmt(x.d); out.push((i ? (x.k === 'rest' ? ' / ' : (st[i - 1].k === 'rest' ? ' / ' : '+')) : '') + t); });
+    return out.join('') + (c.roundRest ? ' / ' + (c.roundRest < 60 ? c.roundRest + 'с' : tmFmt(c.roundRest)) : '');
   }
 
   // ----- Звук: м'які «дзвіночки» через Web Audio -----
@@ -9094,16 +9165,23 @@ end $$;\n` });
     const m = tmS.mode, c = tmS[m], dot = { w: 'var(--tm-w)', r: 'var(--tm-r)', s: 'var(--tm-s)' };
     const rows = (TM_FIELDS[m] || []).map(([f, l, t, , , col]) => `<div class="tm-row" data-row="${f}"${f === 'setRest' && c.sets < 2 ? ' hidden' : ''}>
         <span>${l}</span>
-        <div class="tm-step"><button type="button" data-st="${f}" data-d="-1" aria-label="Менше">−</button><b data-v="${f}">${t === 't' ? tmFmt(c[f]) : c[f]}</b><button type="button" data-st="${f}" data-d="1" aria-label="Більше">+</button></div></div>`).join('');
+        <div class="tm-step"><button type="button" data-st="${f}" data-d="-1" aria-label="Менше">−</button><b data-v="${f}">${tmVal(c[f], t)}</b><button type="button" data-st="${f}" data-d="1" aria-label="Більше">+</button></div></div>`).join('');
     const quick = m === 'countdown' ? `<div class="tm-quick">${[1, 2, 3, 5, 10, 15, 20].map(n => `<button type="button" class="chip" data-quick="${n * 60}">${n} хв</button>`).join('')}</div>`
       : m === 'tabata' ? `<div class="tm-quick"><button type="button" class="chip" data-tabata="1">Класика 20/10 × 8</button></div>` : '';
+    const stepsBox = m !== 'interval' ? '' : `<div class="tm-steps"><div class="tm-sh">Етапи раунду<small>робота може бути з кількох відрізків; відпочинок між раундами — нижче</small></div>
+      ${c.steps.map((x, i) => `<div class="tm-row tm-stp" data-k="${x.k}"><span><button type="button" class="tm-kind" data-kind="${i}">${x.k === 'work' ? 'Робота' : 'Відпочинок'}</button></span>
+        <div class="tm-step"><button type="button" data-st="step:${i}" data-d="-1" aria-label="Менше">−</button><b data-v="step:${i}">${tmFmt(x.d)}</b><button type="button" data-st="step:${i}" data-d="1" aria-label="Більше">+</button>
+        <button type="button" class="tm-x" data-rm="${i}" aria-label="Прибрати етап"${c.steps.length < 2 ? ' disabled' : ''}>×</button></div></div>`).join('')}
+      ${c.steps.length < 12 ? `<div class="tm-add"><button type="button" class="chip" data-addst="work">+ Робота</button><button type="button" class="chip" data-addst="rest">+ Відпочинок</button></div>` : ''}</div>`;
     const cfg = m === 'stopwatch'
       ? `<div class="card tm-cfg"><div class="tm-hero"><small>Секундомір</small><b>0:00.0</b><span>Старт, пауза і кола — час кожного кола окремо</span></div></div>`
-      : `<div class="card tm-cfg"><div class="tm-hero"><small>${m === 'countdown' ? 'Час' : 'Загалом'}</small><b id="tmTot">${tmFmt(tmTotal(m))}</b><span id="tmSum">${m === 'countdown' ? 'Зворотний відлік' : esc(tmSummary(m))}</span></div>${quick}${rows}</div>`;
-    const pre = tmS.presets.filter(p => p.mode === m);
-    const saved = m === 'stopwatch' ? '' : `<div class="tm-saved"><h3>Мої налаштування</h3><div class="tm-pre">
-        ${pre.map(p => `<button type="button" class="chip" data-pre="${p.id}">${esc(tmPresetName(m, p.cfg))}<em data-del="${p.id}" aria-label="Видалити">×</em></button>`).join('')}
-        <button type="button" class="chip add" data-save>+ Зберегти поточне</button></div></div>`;
+      : `<div class="card tm-cfg"><div class="tm-hero"><small>${m === 'countdown' ? 'Час' : 'Загалом'}</small><b id="tmTot">${tmFmt(tmTotal(m))}</b><span id="tmSum">${m === 'countdown' ? 'Зворотний відлік' : esc(tmSummary(m))}</span></div>${quick}${stepsBox}${rows}</div>`;
+    const pre = tmS.presets.filter(p => p.mode === m), curP = tmCurPreset(m);
+    const saved = m === 'stopwatch' ? '' : `<div class="tm-saved"><h3>Мої програми</h3>
+        ${pre.length ? `<div class="card tm-progs">${pre.map(p => `<div class="tm-prog${curP === p ? ' on' : ''}" data-pre="${p.id}">
+          <div class="tm-pn"><b>${esc(p.name || tmPresetName(m, p.cfg))}</b><small>${esc(tmPresetName(m, p.cfg))} · ${tmFmt(tmPhases(m, p.cfg, 0).reduce((a, x) => a + x.d, 0))}</small></div>
+          <button type="button" class="tm-pb" data-ren="${p.id}" aria-label="Перейменувати">✎</button><button type="button" class="tm-pb" data-del="${p.id}" aria-label="Видалити">×</button></div>`).join('')}</div>` : ''}
+        <div class="tm-pre"><button type="button" class="chip add" data-save>+ Зберегти як програму</button></div></div>`;
     $('#view').innerHTML = `<div class="tm-wrap">
       <div class="chips seg tm-modes">${TM_MODES.map(([k, l]) => `<button type="button" class="chip ${k === m ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('')}</div>
       ${cfg}
@@ -9114,7 +9192,7 @@ end $$;\n` });
         <div class="tm-row"><span>Звуковий сигнал</span><button type="button" class="tm-tg ${tmS.sound ? 'on' : ''}" data-tg="sound" aria-label="Звук"></button></div>
         ${'vibrate' in navigator ? `<div class="tm-row"><span>Вібрація</span><button type="button" class="tm-tg ${tmS.vibro ? 'on' : ''}" data-tg="vibro" aria-label="Вібрація"></button></div>` : ''}
       </div>
-      <p class="tm-hint">Екран не гасне, поки йде таймер. На iPhone вимкніть беззвучний режим, щоб чути сигнал.</p>
+      <p class="tm-hint">Натисни на число, щоб вписати своє: 45 — це 45 с, 1:30 — хвилина тридцять. Екран не гасне, поки йде таймер. На iPhone вимкніть беззвучний режим, щоб чути сигнал.</p>
     </div>`;
     const w = $('#view .tm-wrap');
     // Кнопки −/+: натиснути й тримати — значення змінюється швидко
@@ -9130,23 +9208,44 @@ end $$;\n` });
     w.addEventListener('contextmenu', e => { if (e.target.closest('[data-st]')) e.preventDefault(); });
     w.addEventListener('click', e => {
       const t = e.target;
+      const kd = t.closest('[data-kind]'); if (kd) { const st = tmS.interval.steps, x = st[+kd.dataset.kind];
+        if (x.k === 'work' && st.filter(y => y.k === 'work').length < 2) { toast('Потрібен хоча б один відрізок роботи'); return; }
+        x.k = x.k === 'work' ? 'rest' : 'work'; tmSave(); tmDraw(); return; }
+      const rm = t.closest('[data-rm]'); if (rm) { const st = tmS.interval.steps, i = +rm.dataset.rm;
+        if (st.length < 2) return;
+        if (st[i].k === 'work' && st.filter(y => y.k === 'work').length < 2) { toast('Потрібен хоча б один відрізок роботи'); return; }
+        st.splice(i, 1); tmSave(); tmDraw(); return; }
+      const ad = t.closest('[data-addst]'); if (ad) { const st = tmS.interval.steps;
+        // Новий відрізок роботи стає перед відпочинком у кінці раунду
+        const k = ad.dataset.addst, last = st[st.length - 1];
+        if (k === 'work' && last.k === 'rest') st.splice(st.length - 1, 0, { k, d: 20 }); else st.push({ k, d: k === 'work' ? 20 : 10 });
+        tmSave(); tmDraw(); return; }
       const md = t.closest('[data-mode]'); if (md) { tmS.mode = md.dataset.mode; tmSave(); tmDraw(); return; }
       const tg = t.closest('[data-tg]'); if (tg) { tmS[tg.dataset.tg] = !tmS[tg.dataset.tg]; tg.classList.toggle('on', tmS[tg.dataset.tg]); tmSave(); if (tg.dataset.tg === 'sound' && tmS.sound) { tmAudio(); TM_SFX.go(); } return; }
       const qk = t.closest('[data-quick]'); if (qk) { tmS.countdown.time = Number(qk.dataset.quick); tmSave(); tmRefresh(); return; }
       if (t.closest('[data-tabata]')) { Object.assign(tmS.tabata, { work: 20, rest: 10, rounds: 8, sets: 1 }); tmSave(); tmDraw(); return; }
-      const del = t.closest('[data-del]'); if (del) { tmS.presets = tmS.presets.filter(p => p.id !== del.dataset.del); tmSave(); tmDraw(); return; }
-      const pr = t.closest('[data-pre]'); if (pr) { const p = tmS.presets.find(x => x.id === pr.dataset.pre); if (p) { tmS[m] = { ...tmS[m], ...p.cfg }; tmSave(); tmDraw(); toast('Налаштування застосовано'); } return; }
+      const rn = t.closest('[data-ren]'); if (rn) { const p = tmS.presets.find(x => x.id === rn.dataset.ren); if (p) tmNameForm(p); return; }
+      const del = t.closest('[data-del]'); if (del) { const dp = tmS.presets.find(p => p.id === del.dataset.del);
+        if (dp && !window.confirm(`Видалити програму «${dp.name || tmPresetName(m, dp.cfg)}»?`)) return;
+        tmS.presets = tmS.presets.filter(p => p.id !== del.dataset.del); tmSave(); tmDraw(); return; }
+      const pr = t.closest('[data-pre]'); if (pr) { const p = tmS.presets.find(x => x.id === pr.dataset.pre); if (p) { tmS[m] = { ...tmS[m], ...JSON.parse(JSON.stringify(p.cfg)) }; if (m === 'interval') tmS.interval.steps = tmFixSteps(tmS.interval); tmSave(); tmDraw(); toast(p.name ? `Програма «${p.name}»` : 'Налаштування застосовано'); } return; }
       if (t.closest('[data-save]')) {
-        const cfg = { ...tmS[m] }, key = JSON.stringify(cfg);
-        if (tmS.presets.some(p => p.mode === m && JSON.stringify(p.cfg) === key)) { toast('Таке налаштування вже збережене'); return; }
-        tmS.presets.push({ id: Date.now().toString(36), mode: m, cfg }); tmSave(); tmDraw(); toast('Збережено'); return;
+        const same = tmCurPreset(m);
+        if (same) { toast(`Вже збережено як «${same.name || tmPresetName(m, same.cfg)}»`); return; }
+        tmNameForm(null); return;
       }
+      const ed = t.closest('.tm-step b[data-v]'); if (ed && ed.dataset.v !== 'prep') { tmEdit(ed); return; }
       if (t.closest('#tmGo')) { tmAudio(); tmOpen(m); }
     });
   }
   function tmBump(f, dir) {
     const m = tmS.mode;
     if (f === 'prep') { tmS.prep = Math.min(30, Math.max(0, tmS.prep + dir * 5)); }
+    else if (f.startsWith('step:')) {
+      const x = tmS.interval.steps[+f.slice(5)]; if (!x) return;
+      const st = tmStepOf(x.d, dir > 0);
+      x.d = Math.min(3600, Math.max(5, Math.round((x.d + dir * st) / st) * st));
+    }
     else {
       const def = TM_FIELDS[m].find(x => x[0] === f); if (!def) return;
       const [, , t, lo, hi] = def, c = tmS[m];
@@ -9157,13 +9256,85 @@ end $$;\n` });
     }
     tmSave(); tmRefresh();
   }
+  // Програма, що збігається з поточними налаштуваннями
+  function tmCurPreset(m) {
+    const key = JSON.stringify(tmS[m]);
+    return tmS.presets.find(p => p.mode === m && JSON.stringify({ ...tmS[m], ...p.cfg }) === key) || null;
+  }
+  // Назва програми: нова (p = null) або перейменування
+  function tmNameForm(p) {
+    const w = $('#view .tm-saved'); if (!w) return;
+    const old = w.querySelector('.tm-nf'); if (old) old.remove();
+    const m = tmS.mode, f = document.createElement('form');
+    f.className = 'card tm-nf';
+    f.innerHTML = `<label>${p ? 'Нова назва програми' : 'Назва програми'}</label>
+      <input type="text" maxlength="40" placeholder="Наприклад: Куміте 3 відрізки" value="${p ? esc(p.name || '') : ''}" enterkeyhint="done">
+      <small>${esc(tmPresetName(m, p ? p.cfg : tmS[m]))}</small>
+      <div class="tm-nfb"><button type="button" class="btn light" data-nfx>Скасувати</button><button type="submit" class="btn">Зберегти</button></div>`;
+    w.appendChild(f);
+    const inp = f.querySelector('input'); inp.focus();
+    f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    f.querySelector('[data-nfx]').onclick = () => f.remove();
+    f.onsubmit = e => {
+      e.preventDefault();
+      const name = inp.value.trim().replace(/\s+/g, ' ');
+      if (!name) { toast('Впиши назву'); inp.focus(); return; }
+      const dup = tmS.presets.find(x => x.mode === m && x !== p && (x.name || '').toLowerCase() === name.toLowerCase());
+      if (dup) { toast('Програма з такою назвою вже є'); inp.focus(); return; }
+      if (p) p.name = name;
+      else tmS.presets.push({ id: Date.now().toString(36), mode: m, name, cfg: JSON.parse(JSON.stringify(tmS[m])) });
+      tmSave(); tmDraw(); toast(p ? 'Перейменовано' : `Збережено «${name}»`);
+    };
+  }
+  // Межі поля: [тип, мінімум, максимум]
+  function tmLim(f) {
+    if (f.startsWith('step:')) return ['t', 5, 3600];
+    const d = (TM_FIELDS[tmS.mode] || []).find(x => x[0] === f); return d ? [d[2], d[3], d[4]] : null;
+  }
+  // «45» → 45 с, «1:30» → 90 с, «1.30» чи «1,30» → 90 с
+  function tmParse(v, type) {
+    v = String(v).trim().replace(/[.,]/g, ':');
+    if (!v) return null;
+    if (type === 'n') return /^\d+$/.test(v) ? Number(v) : null;
+    if (!/^\d+(:\d{1,2}){0,2}$/.test(v)) return null;
+    return v.split(':').map(Number).reduce((a, n) => a * 60 + n, 0);
+  }
+  // Натиснути на число — вписати своє значення
+  function tmEdit(b) {
+    const f = b.dataset.v, lim = tmLim(f); if (!lim) return;
+    const [type, lo, hi] = lim;
+    const inp = document.createElement('input');
+    inp.className = 'tm-inp'; inp.type = 'text'; inp.inputMode = type === 't' ? 'decimal' : 'numeric';
+    const orig = b.textContent;
+    inp.value = orig === 'без' ? '0' : orig; inp.setAttribute('aria-label', 'Вписати значення');
+    b.replaceWith(inp); inp.focus(); inp.select();
+    let fin = false;
+    const done = ok => {
+      if (fin) return; fin = true;
+      if (ok && inp.value.trim() !== orig) {
+        const v = tmParse(inp.value, type);
+        if (v == null) toast(type === 't' ? 'Впиши час, наприклад 45 або 1:30' : 'Впиши число');
+        else {
+          const val = Math.min(hi, Math.max(lo, v));
+          if (val !== v) toast(type === 't' ? `Можна від ${tmFmt(lo)} до ${tmFmt(hi)}` : `Можна від ${lo} до ${hi}`);
+          if (f.startsWith('step:')) { const x = tmS.interval.steps[+f.slice(5)]; if (x) x.d = val; } else tmS[tmS.mode][f] = val;
+          tmSave();
+        }
+      }
+      inp.replaceWith(b); tmRefresh();
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } else if (e.key === 'Escape') done(false); });
+    inp.addEventListener('blur', () => done(true));
+  }
   function tmRefresh() {
     const m = tmS.mode, c = tmS[m], w = $('#view .tm-wrap'); if (!w) return;
-    (TM_FIELDS[m] || []).forEach(([f, , t]) => { const el = w.querySelector(`[data-v="${f}"]`); if (el) el.textContent = t === 't' ? tmFmt(c[f]) : c[f]; });
+    (TM_FIELDS[m] || []).forEach(([f, , t]) => { const el = w.querySelector(`[data-v="${f}"]`); if (el) el.textContent = tmVal(c[f], t); });
+    if (m === 'interval') c.steps.forEach((x, i) => { const el = w.querySelector(`[data-v="step:${i}"]`); if (el) el.textContent = tmFmt(x.d); });
     const pv = w.querySelector('[data-v="prep"]'); if (pv) pv.textContent = tmS.prep ? tmS.prep + ' с' : 'без';
     const sr = w.querySelector('[data-row="setRest"]'); if (sr) sr.hidden = c.sets < 2;
     const tot = $('#tmTot'); if (tot) tot.textContent = tmFmt(tmTotal(m));
     const sum = $('#tmSum'); if (sum && m !== 'countdown') sum.textContent = tmSummary(m);
+    const cp = tmCurPreset(m); w.querySelectorAll('.tm-prog').forEach(el => el.classList.toggle('on', !!cp && el.dataset.pre === cp.id));
   }
 
   // ----- Повноекранний таймер -----
@@ -9178,7 +9349,7 @@ end $$;\n` });
     const el = document.createElement('div');
     el.className = 'tm-run';
     el.innerHTML = `<div class="tm-top"><button type="button" class="tm-ib" data-a="close" aria-label="Закрити">${icon('close')}</button>
-        <span>${TM_MODES.find(([k]) => k === mode)[1]}</span>
+        <span>${esc((!sw && tmCurPreset(mode) || {}).name || TM_MODES.find(([k]) => k === mode)[1])}</span>
         <button type="button" class="tm-ib" data-a="snd" aria-label="Звук">${icon(tmS.sound ? 'vol' : 'mute')}</button></div>
       <div class="tm-mid">
         <div class="tm-ph"></div>
@@ -9297,14 +9468,14 @@ end $$;\n` });
     if (i !== R.last.i || sec !== R.last.s || force) {
       el.dataset.k = p.k;
       el.classList.toggle('hot', R.mode === 'countdown' && sec <= 10 && p.k === 'work');
-      phEl.textContent = R.mode === 'countdown' && p.k === 'work' ? 'Відлік' : R.mode === 'emom' && p.k === 'work' ? 'Хвилина ' + p.r : TM_PH[p.k];
+      phEl.textContent = R.mode === 'countdown' && p.k === 'work' ? 'Відлік' : R.mode === 'emom' && p.k === 'work' ? 'Хвилина ' + p.r : p.nw > 1 ? `Робота ${p.wn}/${p.nw}` : TM_PH[p.k];
       tm.textContent = tmFmt(sec);
       const works = R.ph.filter(x => x.k === 'work'), rounds = (tmS[R.mode] || {}).rounds;
       const cur = p.r ? p : R.ph.find(x => x.k === 'work');
       if (R.mode === 'countdown') sub.textContent = '';
       else if (cur) sub.innerHTML = `Раунд ${cur.r}/${rounds}${cur.s && tmS[R.mode].sets > 1 ? `<i>·</i>${R.mode === 'tabata' ? 'Табата' : 'Сет'} ${cur.s}/${tmS[R.mode].sets}` : ''}`;
       const nx = R.ph[i + 1];
-      el.querySelector('.tm-next').innerHTML = nx ? `Далі: <b>${nx.k === 'work' && R.mode === 'emom' ? 'Хвилина ' + nx.r : TM_PH[nx.k]}</b> ${tmFmt(nx.d)}` : R.mode === 'countdown' ? '' : 'Останній етап';
+      el.querySelector('.tm-next').innerHTML = nx ? `Далі: <b>${nx.k === 'work' && R.mode === 'emom' ? 'Хвилина ' + nx.r : nx.nw > 1 ? `Робота ${nx.wn}/${nx.nw}` : TM_PH[nx.k]}</b> ${tmFmt(nx.d)}` : R.mode === 'countdown' ? '' : 'Останній етап';
       el.querySelector('.tm-left').textContent = R.mode === 'countdown' ? '' : 'Залишилось ' + tmFmt(Math.ceil((R.total - t) / 1000));
       const wi = works.indexOf(p.k === 'work' ? p : null);
       const doneW = works.filter(x => x.b <= t).length;
