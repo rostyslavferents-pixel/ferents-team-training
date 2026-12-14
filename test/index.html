@@ -1155,6 +1155,10 @@
     .tm-pre .chip.add { background: transparent; box-shadow: none; border: 1.5px dashed var(--border); color: var(--muted); }
     .tm-set { margin-top: 12px; padding: 4px 0; }
     .tm-set .tm-row { padding-top: 8px; padding-bottom: 8px; }
+    .tm-row > span small { display: none; }
+    .tm-row.tm-off > span { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .tm-row.tm-off > span small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .tm-row.tm-off .tm-step { opacity: .5; }
     .tm-steps { border-top: 1px solid var(--line); }
     .tm-sh { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 6px; font-weight: 700; font-size: 15px; }
     .tm-sh small { font-weight: 500; font-size: 12.5px; color: var(--muted); }
@@ -9023,7 +9027,7 @@ end $$;\n` });
     // steps — етапи одного раунду: кілька відрізків роботи різної довжини і відпочинок
     interval: { work: 40, rest: 20, rounds: 8, sets: 1, setRest: 60, roundRest: 20, steps: [{ k: 'work', d: 40 }] },
     tabata: { work: 20, rest: 10, rounds: 8, sets: 1, setRest: 60 },
-    emom: { every: 60, rounds: 10 },
+    emom: { every: 60, rounds: 10, sets: 1, setRest: 60 },
     countdown: { time: 180 },
     presets: [],
   };
@@ -9031,14 +9035,14 @@ end $$;\n` });
   const TM_ZERO = {
     interval: { work: 30, rest: 0, rounds: 1, sets: 1, setRest: 0, roundRest: 0, steps: [{ k: 'work', d: 30 }] },
     tabata: { work: 20, rest: 10, rounds: 8, sets: 1, setRest: 60 },
-    emom: { every: 60, rounds: 1 },
+    emom: { every: 60, rounds: 1, sets: 1, setRest: 0 },
     countdown: { time: 60 },
   };
   // [поле, підпис, тип (t — час, n — кількість), мінімум, максимум, колір крапки]
   const TM_FIELDS = {
     interval: [['roundRest', 'Відпочинок між раундами', 't', 0, 1800, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Сети', 'n', 1, 20], ['setRest', 'Відпочинок між сетами', 't', 0, 1800, 's']],
     tabata: [['work', 'Робота', 't', 5, 600, 'w'], ['rest', 'Відпочинок', 't', 0, 600, 'r'], ['rounds', 'Раунди', 'n', 1, 99], ['sets', 'Кількість табат', 'n', 1, 20], ['setRest', 'Пауза між табатами', 't', 0, 1800, 's']],
-    emom: [['every', 'Кожні', 't', 10, 600, 'w'], ['rounds', 'Раундів', 'n', 1, 99]],
+    emom: [['every', 'Кожні', 't', 10, 600, 'w'], ['rounds', 'Раундів', 'n', 1, 99], ['sets', 'Сети', 'n', 1, 20], ['setRest', 'Відпочинок між сетами', 't', 0, 1800, 's']],
     countdown: [['time', 'Час', 't', 5, 5999, 'w']],
   };
   const TM_PH = { prep: 'Приготуйся', work: 'Робота', rest: 'Відпочинок', setrest: 'Відпочинок між сетами', done: 'Готово' };
@@ -9098,20 +9102,26 @@ end $$;\n` });
         if (r < c.rounds) { if (c.rest) P.push({ k: 'rest', d: c.rest, r, s }); }
         else if (s < c.sets) { if (c.setRest) P.push({ k: 'setrest', d: c.setRest, r, s }); else if (c.rest) P.push({ k: 'rest', d: c.rest, r, s }); }
       }
-    } else if (mode === 'emom') { for (let r = 1; r <= c.rounds; r++) P.push({ k: 'work', d: c.every, r }); }
+    } else if (mode === 'emom') {
+      const sets = c.sets || 1;
+      for (let s = 1; s <= sets; s++) {
+        for (let r = 1; r <= c.rounds; r++) P.push({ k: 'work', d: c.every, r, s });
+        if (s < sets && c.setRest) P.push({ k: 'setrest', d: c.setRest, r: c.rounds, s });
+      }
+    }
     else if (mode === 'countdown') P.push({ k: 'work', d: c.time });
     return P;
   }
   function tmTotal(mode) { return tmPhases(mode, tmS[mode], 0).reduce((a, p) => a + p.d, 0); }
   function tmSummary(mode) {
     const c = tmS[mode];
-    if (mode === 'emom') return `${c.rounds} × кожні ${tmFmt(c.every)}`;
+    if (mode === 'emom') return `${c.rounds} × кожні ${tmFmt(c.every)}${c.sets > 1 ? ` × ${c.sets} сети` : ''}`;
     if (mode === 'countdown') return 'Зворотний відлік';
     if (mode === 'interval') return `${c.rounds} × (${tmStepsTxt(c)})${c.sets > 1 ? ` × ${c.sets} сети` : ''}`;
     return `${c.rounds} × (${tmFmt(c.work)} + ${tmFmt(c.rest)})${c.sets > 1 ? ` × ${c.sets} ${mode === 'tabata' ? 'табати' : 'сети'}` : ''}`;
   }
   function tmPresetName(mode, c) {
-    if (mode === 'emom') return `EMOM ${tmFmt(c.every)} × ${c.rounds}`;
+    if (mode === 'emom') return `EMOM ${tmFmt(c.every)} × ${c.rounds}${c.sets > 1 ? ' × ' + c.sets : ''}`;
     if (mode === 'countdown') return tmFmt(c.time);
     if (mode === 'interval') return `${tmStepsTxt(c)} × ${c.rounds}${c.sets > 1 ? ' × ' + c.sets : ''}`;
     return `${tmFmt(c.work)}/${tmFmt(c.rest)} × ${c.rounds}${c.sets > 1 ? ' × ' + c.sets : ''}`;
@@ -9201,8 +9211,8 @@ end $$;\n` });
   }
   function tmDraw() {
     const m = tmS.mode, c = tmS[m], dot = { w: 'var(--tm-w)', r: 'var(--tm-r)', s: 'var(--tm-s)' };
-    const rows = (TM_FIELDS[m] || []).map(([f, l, t, , , col]) => `<div class="tm-row" data-row="${f}"${f === 'setRest' && c.sets < 2 ? ' hidden' : ''}>
-        <span>${l}</span>
+    const rows = (TM_FIELDS[m] || []).map(([f, l, t, , , col]) => `<div class="tm-row${f === 'setRest' && c.sets < 2 ? ' tm-off' : ''}" data-row="${f}">
+        <span>${l}${f === 'setRest' ? `<small>діє, коли ${m === 'tabata' ? 'табат' : 'сетів'} 2 і більше</small>` : ''}</span>
         <div class="tm-step"><button type="button" data-st="${f}" data-d="-1" aria-label="Менше">−</button><b data-v="${f}">${tmVal(c[f], t)}</b><button type="button" data-st="${f}" data-d="1" aria-label="Більше">+</button></div></div>`).join('');
     const quick = m === 'countdown' ? `<div class="tm-quick">${[1, 2, 3, 5, 10, 15, 20].map(n => `<button type="button" class="chip" data-quick="${n * 60}">${n} хв</button>`).join('')}</div>`
       : m === 'tabata' ? `<div class="tm-quick"><button type="button" class="chip" data-tabata="1">Класика 20/10 × 8</button></div>` : '';
@@ -9376,7 +9386,7 @@ end $$;\n` });
     (TM_FIELDS[m] || []).forEach(([f, , t]) => { const el = w.querySelector(`[data-v="${f}"]`); if (el) el.textContent = tmVal(c[f], t); });
     if (m === 'interval') c.steps.forEach((x, i) => { const el = w.querySelector(`[data-v="step:${i}"]`); if (el) el.textContent = tmFmt(x.d); });
     const pv = w.querySelector('[data-v="prep"]'); if (pv) pv.textContent = tmS.prep ? tmS.prep + ' с' : 'без';
-    const sr = w.querySelector('[data-row="setRest"]'); if (sr) sr.hidden = c.sets < 2;
+    const sr = w.querySelector('[data-row="setRest"]'); if (sr) sr.classList.toggle('tm-off', c.sets < 2);
     const tot = $('#tmTot'); if (tot) tot.textContent = tmFmt(tmTotal(m));
     const sum = $('#tmSum'); if (sum && m !== 'countdown') sum.textContent = tmSummary(m);
     const cp = tmCurPreset(m); w.querySelectorAll('.tm-prog').forEach(el => el.classList.toggle('on', !!cp && el.dataset.pre === cp.id));
