@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Ferents Team">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Ferents Team Training</title>
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="../manifest.web../manifest">
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/karate-192.png">
   <link rel="apple-touch-icon" href="../icons/karate-apple-180.png">
 
@@ -1514,12 +1514,12 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.12';
+  const APP_VERSION = 'v4.13';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
   const TEST = /\/test(\/|$)/.test(location.pathname); // тестова версія нових фішок
-  const ROOTP = BETA || TEST ? '../' : './'; // де лежать спільні файли сайту
+  const ROOTP = BETA || TEST ? '' : './'; // де лежать спільні файли сайту
   document.getElementById('appVersion').textContent = APP_VERSION + (BETA || TEST ? ' · пробна версія' : '');
 
   // ===== Особисті налаштування (зберігаються на пристрої) =====
@@ -9189,8 +9189,8 @@ end $$;\n` });
     finish: () => [523, 659, 784, 1047].forEach((f, i) => tmMarimba(f, i * .15, .7, i === 3 ? 1.3 : .45)),
   };
   const TM_VIB = { tick: 40, go: [250], rest: [120, 80, 120], finish: [300, 120, 300, 120, 600] };
-  function tmFx(kind) {
-    if (tmS.sound) { tmAudio(); if (!tmPlayBuf(kind)) TM_SFX[kind](); }
+  function tmFx(kind, snd = true) {
+    if (tmS.sound && snd) { tmAudio(); if (!tmPlayBuf(kind)) TM_SFX[kind](); }
     if (tmS.vibro && navigator.vibrate) try { navigator.vibrate(TM_VIB[kind]); } catch (e) {}
   }
   // Екран не гасне, поки йде таймер
@@ -9201,7 +9201,57 @@ end $$;\n` });
       if (!on && tmWL) { const w = tmWL; tmWL = null; await w.release(); }
     } catch (e) {}
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tmRun && tmRun.running) tmWake(true); });
+  document.addEventListener('visibilitychange', () => {
+    const R = tmRun; if (!R) return;
+    if (document.visibilityState === 'visible') {
+      if (R.running) { tmWake(true); tmAudio(); }
+      // Повернулися в додаток: час уже правильний — просто показуємо його, без запізнілих сигналів
+      R.quiet = true; tmPaint(true); R.quiet = false;
+      tmSched(R);
+    } else tmPersist();
+  });
+  // ----- Таймер у фоні -----
+  // Час рахуємо за годинником (Date.now), тож він не відстає, навіть коли телефон «заморожує» сторінку.
+  // Стан таймера зберігаємо — якщо телефон закрив додаток у фоні, таймер відкриється з того ж місця.
+  // Сигнали наперед ставимо в чергу Web Audio — на Android вони звучать і тоді, коли додаток згорнутий.
+  const TM_RUN_KEY = 'ft_tm_run';
+  const tmNow = () => Date.now();
+  function tmPersist() {
+    const R = tmRun;
+    try {
+      if (!R || R.done || (!R.running && !R.base)) { localStorage.removeItem(TM_RUN_KEY); return; }
+      localStorage.setItem(TM_RUN_KEY, JSON.stringify({ mode: R.mode, sw: R.sw, ph: R.ph, total: R.total, base: R.base, t0: R.t0, running: R.running, laps: R.laps, name: R.name, at: tmNow() }));
+    } catch (e) {}
+  }
+  function tmUnsched(R) { (R.srcs || []).forEach(x => { try { x.stop(); } catch (e) {} }); R.srcs = []; R.sched = false; }
+  function tmCanSched(R) { return R.running && !R.sw && !R.done && tmS.sound && tmAC && tmAC.state === 'running' && ['tick', 'go', 'rest', 'finish'].every(k => TM_BUF[k]); }
+  function tmSched(R) {
+    if (!R) return;
+    tmUnsched(R);
+    if (!tmCanSched(R)) return;
+    const t = tmElapsed(), now = tmAC.currentTime, ev = [];
+    // Ті самі сигнали, що й під час гри на екрані: початок етапу і 3-2-1 перед його кінцем
+    R.ph.forEach((p, i) => {
+      if ((i > 0 || p.k !== 'prep') && p.k !== 'prep' && p.a > t + 40) ev.push([p.a, p.k === 'work' ? 'go' : 'rest']);
+      if (p.d >= 5) [3, 2, 1].forEach(n => { const at = p.b - n * 1000; if (at > t + 40) ev.push([at, 'tick']); });
+    });
+    if (R.total > t + 40) ev.push([R.total, 'finish']);
+    ev.forEach(([at, k]) => {
+      try { const src = tmAC.createBufferSource(); src.buffer = TM_BUF[k]; src.connect(tmAC.destination); src.start(now + (at - t) / 1000); R.srcs.push(src); } catch (e) {}
+    });
+    R.sched = true;
+  }
+  // Після перезапуску додатка: якщо таймер ішов — відкриваємо його знову
+  function tmRestore() {
+    if (tmRun) return;
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(TM_RUN_KEY) || 'null'); } catch (e) {}
+    if (!d || !(isCoach() || isAthleteM())) return;
+    const el = d.base + (d.running ? tmNow() - d.t0 : 0);
+    const stale = d.sw ? tmNow() - d.at > 12 * 3600e3 : el > d.total + 15 * 60e3 || (!d.running && tmNow() - d.at > 12 * 3600e3);
+    if (stale || !Array.isArray(d.ph)) { try { localStorage.removeItem(TM_RUN_KEY); } catch (e) {} return; }
+    tmOpen(d.mode, d);
+  }
 
   // ----- Екран налаштувань -----
   function timerView() {
@@ -9395,16 +9445,19 @@ end $$;\n` });
   // ----- Повноекранний таймер -----
   let tmRun = null;
   const TM_C = 2 * Math.PI * 92;
-  function tmOpen(mode) {
+  function tmOpen(mode, saved) {
     tmClose(true);
     const sw = mode === 'stopwatch';
-    const ph = sw ? [] : tmPhases(mode, tmS[mode], tmS.prep);
-    let acc = 0; ph.forEach(p => { p.a = acc; acc += p.d * 1000; p.b = acc; });
-    const R = tmRun = { mode, sw, ph, total: acc, base: 0, t0: 0, running: false, laps: [], last: { i: -1, s: null }, done: false };
+    let ph, acc = 0;
+    if (saved) { ph = saved.ph || []; acc = saved.total || 0; }
+    else { ph = sw ? [] : tmPhases(mode, tmS[mode], tmS.prep); ph.forEach(p => { p.a = acc; acc += p.d * 1000; p.b = acc; }); }
+    const name = saved ? saved.name : (!sw && tmCurPreset(mode) || {}).name || TM_MODES.find(([k]) => k === mode)[1];
+    const R = tmRun = { mode, sw, ph, total: acc, base: 0, t0: 0, running: false, laps: [], last: { i: -1, s: null }, done: false, name, srcs: [] };
+    if (saved) { R.base = saved.base || 0; R.t0 = saved.t0 || 0; R.running = !!saved.running; R.laps = saved.laps || []; }
     const el = document.createElement('div');
     el.className = 'tm-run';
     el.innerHTML = `<div class="tm-top"><button type="button" class="tm-ib" data-a="close" aria-label="Закрити">${icon('close')}</button>
-        <span>${esc((!sw && tmCurPreset(mode) || {}).name || TM_MODES.find(([k]) => k === mode)[1])}</span>
+        <span>${esc(name)}</span>
         <button type="button" class="tm-ib" data-a="snd" aria-label="Звук">${icon(tmS.sound ? 'vol' : 'mute')}</button></div>
       <div class="tm-mid">
         <div class="tm-ph"></div>
@@ -9424,10 +9477,10 @@ end $$;\n` });
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a;
       if (a === 'close') { if (R.running && !R.done && !R.sw && tmElapsed() > 3000 && !confirmClose()) return; tmClose(); return; }
-      if (a === 'snd') { tmS.sound = !tmS.sound; tmSave(); b.innerHTML = icon(tmS.sound ? 'vol' : 'mute'); if (tmS.sound) tmAudio(); return; }
+      if (a === 'snd') { tmS.sound = !tmS.sound; tmSave(); b.innerHTML = icon(tmS.sound ? 'vol' : 'mute'); if (tmS.sound) tmAudio(); tmSched(R); return; }
       if (a === 'play') { tmAudio(); if (R.done) { R.done = false; R.base = 0; R.running = false; R.last = { i: -1, s: null }; } tmToggle(); return; }
-      if (a === 'reset') { R.base = 0; R.t0 = performance.now(); R.laps = []; if (!R.running) R.base = 0; tmPaint(true); return; }
-      if (a === 'lap') { if (!R.running) return; const t = tmElapsed(), prev = R.laps.length ? R.laps[R.laps.length - 1].t : 0; R.laps.push({ t, d: t - prev }); tmFx('tick'); tmPaint(true); return; }
+      if (a === 'reset') { R.base = 0; R.t0 = tmNow(); R.laps = []; if (!R.running) R.base = 0; tmPaint(true); tmPersist(); return; }
+      if (a === 'lap') { if (!R.running) return; const t = tmElapsed(), prev = R.laps.length ? R.laps[R.laps.length - 1].t : 0; R.laps.push({ t, d: t - prev }); tmFx('tick'); tmPaint(true); tmPersist(); return; }
       if (a === 'skip' || a === 'back') tmJump(a === 'skip' ? 1 : -1);
     });
     // Кнопка «Назад» телефона закриває таймер, а не сторінку
@@ -9437,25 +9490,32 @@ end $$;\n` });
     R.iv = setInterval(() => tmTick(), 200);
     const loop = () => { if (tmRun !== R) return; tmTick(); R.raf = requestAnimationFrame(loop); };
     R.raf = requestAnimationFrame(loop);
-    tmPaint(true);
-    tmToggle();
+    if (saved) {
+      // Відновлений таймер: без сигналу за пропущений етап
+      R.quiet = true; tmPaint(true); R.quiet = false;
+      if (R.running) { tmWake(true); tmAudio(); }
+      tmSched(R); tmPersist();
+    } else { tmPaint(true); tmToggle(); }
   }
   function confirmClose() { return window.confirm('Зупинити таймер?'); }
   function tmClose(fromPop) {
     const R = tmRun; if (!R) return;
     tmRun = null;
+    tmUnsched(R);
+    try { localStorage.removeItem(TM_RUN_KEY); } catch (e) {}
     cancelAnimationFrame(R.raf); clearInterval(R.iv);
     removeEventListener('popstate', R.pop);
     R.el.remove();
     tmWake(false);
     if (!fromPop && history.state && history.state.tm) history.back();
   }
-  function tmElapsed() { const R = tmRun; return R ? R.base + (R.running ? performance.now() - R.t0 : 0) : 0; }
+  function tmElapsed() { const R = tmRun; return R ? Math.max(0, R.base + (R.running ? tmNow() - R.t0 : 0)) : 0; }
   function tmToggle() {
     const R = tmRun; if (!R) return;
     if (R.running) { R.base = tmElapsed(); R.running = false; tmWake(false); }
-    else { R.t0 = performance.now(); R.running = true; tmWake(true); }
+    else { R.t0 = tmNow(); R.running = true; tmWake(true); }
     tmPaint(true);
+    tmSched(R); tmPersist();
   }
   function tmJump(dir) {
     const R = tmRun; if (!R || R.sw || R.done) return;
@@ -9464,11 +9524,17 @@ end $$;\n` });
     let to;
     if (dir > 0) to = R.ph[i].b;
     else to = (t - R.ph[i].a > 2000 || i === 0) ? R.ph[i].a : R.ph[i - 1].a;
-    R.base = to; R.t0 = performance.now();
+    R.base = to; R.t0 = tmNow();
     R.last = { i: dir > 0 ? i : -1, s: null };
     tmTick();
+    tmSched(R); tmPersist();
   }
-  function tmTick() { tmPaint(false); }
+  function tmTick() {
+    const R = tmRun;
+    // Звуки довантажились уже після старту — ставимо сигнали в чергу
+    if (R && !R.sched && !document.hidden && tmCanSched(R)) tmSched(R);
+    tmPaint(false);
+  }
   function tmPaint(force) {
     const R = tmRun; if (!R) return;
     const el = R.el, t = tmElapsed();
@@ -9495,7 +9561,9 @@ end $$;\n` });
     if (t >= R.total) {
       if (!R.done) {
         R.done = true; R.running = false; R.base = R.total; tmWake(false);
-        if (R.last.i !== -2) tmFx('finish');
+        const was = R.sched; R.sched = false; R.srcs = [];
+        if (R.last.i !== -2 && !R.quiet) tmFx('finish', !was);
+        tmPersist();
         R.last.i = -2;
         el.dataset.k = 'done'; el.classList.remove('hot', 'paused');
         phEl.textContent = TM_PH.done;
@@ -9515,10 +9583,11 @@ end $$;\n` });
     const i = R.ph.findIndex(p => t < p.b), p = R.ph[i];
     const left = (p.b - t) / 1000, sec = Math.ceil(left - 1e-6);
     // Сигнали: новий етап і 3-2-1 перед його кінцем
-    if (R.running) {
-      if (i !== R.last.i) { if (R.last.i !== -1 || i > 0 || p.k !== 'prep') { if (p.k === 'work') tmFx('go'); else if (p.k !== 'prep') tmFx('rest'); }
+    if (R.running && !R.quiet) {
+      const snd = !R.sched; // сигнали вже стоять у черзі Web Audio — тут лише вібрація
+      if (i !== R.last.i) { if (R.last.i !== -1 || i > 0 || p.k !== 'prep') { if (p.k === 'work') tmFx('go', snd); else if (p.k !== 'prep') tmFx('rest', snd); }
         el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
-      else if (sec !== R.last.s && sec <= 3 && sec >= 1 && p.d >= 5) tmFx('tick');
+      else if (sec !== R.last.s && sec <= 3 && sec >= 1 && p.d >= 5) tmFx('tick', snd);
     }
     if (i !== R.last.i || sec !== R.last.s || force) {
       el.dataset.k = p.k;
@@ -9975,6 +10044,7 @@ end $$;\n` });
       render();
       flushQueue();
       checkPrivacy().catch(() => {});
+      tmRestore();
     } else {
       hideSplash();
       state.role = null;
