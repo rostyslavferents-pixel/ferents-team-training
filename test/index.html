@@ -1514,7 +1514,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.13';
+  const APP_VERSION = 'v4.14';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -9204,11 +9204,12 @@ end $$;\n` });
   document.addEventListener('visibilitychange', () => {
     const R = tmRun; if (!R) return;
     if (document.visibilityState === 'visible') {
+      // На екрані сигнали грають наживо, як раніше (так їх чути і поверх музики)
+      tmUnsched(R);
       if (R.running) { tmWake(true); tmAudio(); }
       // Повернулися в додаток: час уже правильний — просто показуємо його, без запізнілих сигналів
       R.quiet = true; tmPaint(true); R.quiet = false;
-      tmSched(R);
-    } else tmPersist();
+    } else { tmSched(R); tmPersist(); }
   });
   // ----- Таймер у фоні -----
   // Час рахуємо за годинником (Date.now), тож він не відстає, навіть коли телефон «заморожує» сторінку.
@@ -9224,7 +9225,8 @@ end $$;\n` });
     } catch (e) {}
   }
   function tmUnsched(R) { (R.srcs || []).forEach(x => { try { x.stop(); } catch (e) {} }); R.srcs = []; R.sched = false; }
-  function tmCanSched(R) { return R.running && !R.sw && !R.done && tmS.sound && tmAC && tmAC.state === 'running' && ['tick', 'go', 'rest', 'finish'].every(k => TM_BUF[k]); }
+  // Черга сигналів — лише поки додаток згорнутий
+  function tmCanSched(R) { return document.hidden && R.running && !R.sw && !R.done && tmS.sound && tmAC && tmAC.state === 'running' && ['tick', 'go', 'rest', 'finish'].every(k => TM_BUF[k]); }
   function tmSched(R) {
     if (!R) return;
     tmUnsched(R);
@@ -9531,8 +9533,7 @@ end $$;\n` });
   }
   function tmTick() {
     const R = tmRun;
-    // Звуки довантажились уже після старту — ставимо сигнали в чергу
-    if (R && !R.sched && !document.hidden && tmCanSched(R)) tmSched(R);
+    if (R && R.sched && !document.hidden) tmUnsched(R);
     tmPaint(false);
   }
   function tmPaint(force) {
