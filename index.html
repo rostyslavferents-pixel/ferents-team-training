@@ -1531,7 +1531,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.17';
+  const APP_VERSION = 'v4.18';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -7612,6 +7612,12 @@ notify pgrst, 'reload schema';`;
   const progItems = ev => (Array.isArray(progOf(ev).items) ? progOf(ev).items : []).filter(x => x && x.t);
   const progNote = ev => String(progOf(ev).note || '').trim();
   const progOn = ev => !!(progItems(ev).length || progNote(ev));
+  // Текст розкладу для сповіщення (і для нових учасників)
+  function progMsg(ev) {
+    const list = progItems(ev), note = progNote(ev), multi = evDates(ev).length > 1;
+    return (list.length ? '\n\n🗓 Розклад:\n' + list.slice(0, 8).map(x => progLine(x, multi)).join('\n') + (list.length > 8 ? '\n…' : '') : '') +
+      (note ? '\n\n❗ Важлива інформація:\n' + (note.length > 400 ? note.slice(0, 400) + '… (далі в застосунку)' : note) : '');
+  }
   const progLine = (x, multi) => (multi && x.d ? fmtDate(x.d, { day: 'numeric', month: 'numeric' }) + ' ' : '') + (x.h ? x.h + ' — ' : '') + x.t;
   function programForm(ev, people) {
     const dlg = $('#dlg'), p = progOf(ev), days = evDates(ev), multi = days.length > 1;
@@ -7627,9 +7633,9 @@ notify pgrst, 'reload schema';`;
       <div id="pgRows">${items.map(rowHtml).join('')}</div>
       <button type="button" class="btn light sm" id="pgAdd" style="margin:4px 0 12px">+ Додати пункт</button>
       <label>Важлива інформація<textarea name="note" rows="7" placeholder="Напр.: зважування в кімоно; приїхати за годину до старту своєї категорії; мати з собою документ і страховку">${esc(p.note || '')}</textarea></label>
-      <label class="check"><input type="checkbox" name="send" ${people.length ? 'checked' : 'disabled'}>${people.length
-        ? `Надіслати сповіщення учасникам і батькам (${people.length} ${people.length === 1 ? 'спортсмен' : people.length < 5 ? 'спортсмени' : 'спортсменів'}) — у застосунок і Telegram`
-        : 'Сповіщення: спершу додайте учасників події'}</label>
+      <div class="info" style="margin:4px 0 0">${icon('bell')}${people.length
+        ? `Після збереження сповіщення одразу піде учасникам і батькам (${people.length} ${people.length === 1 ? 'спортсмен' : people.length < 5 ? 'спортсмени' : 'спортсменів'}) — у застосунок і Telegram.`
+        : 'Учасників ще немає. Кожен, кого додасте, отримає розклад і важливу інформацію разом зі сповіщенням про участь.'}</div>
       <div class="dlg-actions"><div class="emo-bar" role="toolbar" aria-label="Швидкі знаки">${EMO_QUICK.map(e => `<button type="button" data-emo="${e}" aria-label="Вставити ${e}">${e}</button>`).join('')}</div><span class="spacer"></span>
         <button type="button" class="btn light" data-act="cancel">Скасувати</button><button type="submit" class="btn">Зберегти</button></div></form>`;
     const form = dlg.querySelector('form'), box = form.querySelector('#pgRows');
@@ -7652,17 +7658,14 @@ notify pgrst, 'reload schema';`;
       e.preventDefault();
       const btn = form.querySelector('[type=submit]'); btn.disabled = true;
       const list = read().filter(x => x.t).sort((a, b) => (a.d || '').localeCompare(b.d || '') || (a.h || '99').localeCompare(b.h || '99'));
-      const note = form.note.value.trim(), send = form.send.checked && people.length;
+      const note = form.note.value.trim(), send = people.length > 0 && (list.length > 0 || !!note);
       const program = { items: list, note, sent_at: p.sent_at || null };
       if (send) program.sent_at = new Date().toISOString();
       try {
         await q(db.from('events').update({ program }).eq('id', ev.id));
         let msg = 'Розклад збережено';
         if (send) {
-          const lines = list.slice(0, 8).map(x => progLine(x, multi));
-          const body = fmtEvDates(ev, { weekday: 'short', day: 'numeric', month: 'long' }) + (ev.place ? ' · ' + ev.place : '') +
-            (lines.length ? '\n\n' + lines.join('\n') + (list.length > 8 ? '\n…' : '') : '') +
-            (note ? '\n\n❗ Важлива інформація:\n' + (note.length > 400 ? note.slice(0, 400) + '… (далі в застосунку)' : note) : '');
+          const body = fmtEvDates(ev, { weekday: 'short', day: 'numeric', month: 'long' }) + (ev.place ? ' · ' + ev.place : '') + progMsg({ ...ev, program });
           const r = await notify('event_join', { athlete_ids: people.map(a => a.id),
             title: (p.sent_at ? '🔄 Оновлено розклад: ' : '🗓 Розклад змагань: ') + ev.title, body, url: './#program/' + encodeURIComponent(ev.id) });
           const d = (r && r.data) || {};
@@ -7884,8 +7887,8 @@ notify pgrst, 'reload schema';`;
         if (added.length && evEnd(ev) >= today()) notify('event_join', { athlete_ids: added,
           title: '🥋 Участь у події: ' + ev.title,
           body: 'Вас (або вашого спортсмена) додано до списку учасників.\n' +
-            fmtEvDates(ev, { weekday: 'short', day: 'numeric', month: 'long' }) + (ev.place ? ' · ' + ev.place : ''),
-          url: './#events' });
+            fmtEvDates(ev, { weekday: 'short', day: 'numeric', month: 'long' }) + (ev.place ? ' · ' + ev.place : '') + (progOn(ev) ? progMsg(ev) : ''),
+          url: progOn(ev) ? './#program/' + encodeURIComponent(ev.id) : './#events' });
         dlg.close(); toast(`Учасників: ${ids.length}${added.length && evEnd(ev) >= today() ? ' · сповіщення надіслано новим' : ''}`); render();
       }
       catch (err) { btn.disabled = false; }
