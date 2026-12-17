@@ -1514,7 +1514,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.15';
+  const APP_VERSION = 'v4.16';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -1711,7 +1711,7 @@
 
   const WEEKDAYS = ['', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
   const TITLES = {
-    home: 'Особистий кабінет', athletes: 'Мої спортсмени', attendance: 'Відвідування',
+    home: 'Особистий кабінет', athletes: 'Мої спортсмени', archive: 'Архів', attendance: 'Відвідування',
     athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', results: 'Результати змагань', messages: 'Особисто від сенсея'
   };
 
@@ -2903,7 +2903,7 @@ notify pgrst, 'reload schema';`;
   function groupLabel(a) {
     return [state.hasSection && state.section === 'Усі' ? a.section : '', a.group_name || 'Без групи'].filter(Boolean).join(' · ');
   }
-  function isActive(a) { return a.active !== false; }
+  function isActive(a) { return a.active !== false && !a.archived_at; }
 
   let toastTimer;
   // toast('Видалено', false, { label: 'Скасувати', fn: async () => … })
@@ -4225,12 +4225,13 @@ notify pgrst, 'reload schema';`;
     setActions('<button class="btn light" id="bulkBtn">Списком</button> <button class="btn" id="addBtn">+ Додати</button>');
     $('#addBtn').onclick = () => athleteForm();
 
-    const [list, weights, ls] = await Promise.all([
+    const [all, weights, ls] = await Promise.all([
       q(db.from('athletes').select('*').order('full_name')),
       lastWeights(),
       linkStatus().catch(() => null),
     ]);
-    noteSection(list);
+    noteSection(all);
+    const arch = all.filter(a => a.archived_at), list = all.filter(a => !a.archived_at);
     $('#bulkBtn').onclick = () => bulkAthletes(list);
     const urlOf = state.hasPhoto ? await photoUrls(list.map(a => a.photo)).catch(() => () => '') : () => '';
     const noSec = state.hasSection ? list.filter(a => isActive(a) && !a.section) : [];
@@ -4244,7 +4245,9 @@ notify pgrst, 'reload schema';`;
       ${chips(true)}
       <p class="muted small" id="count"></p>
       ${ls ? '<p class="muted small" style="margin-top:-4px">' + icon('phone') + 'є акаунт у застосунку · ' + icon('send') + 'підключено Telegram · <a class="link" href="#connections">хто ще не підключився</a></p>' : ''}
-      <div class="list" id="athList"></div>`;
+      <div class="list" id="athList"></div>
+      ${arch.length ? `<div class="list" style="margin-top:14px"><a class="row dim" href="#archive">${icon('box')}
+        <div class="grow"><strong>Архів</strong><span>Видалені: ${arch.length} · статистика лише для вас</span></div><span class="chev">›</span></a></div>` : ''}`;
 
     const draw = () => {
       const s = state.search.toLowerCase();
@@ -4505,8 +4508,12 @@ notify pgrst, 'reload schema';`;
           } catch (err) { toast('Анкету збережено, але фото — ні: ' + (err.message || err), true); }
         }
       },
-      onDelete: a ? async () => { await q(db.from('athletes').delete().eq('id', a.id)); location.hash = '#athletes'; } : null,
-      deleteText: 'Видалити спортсмена разом з усією історією відвідувань, оплат і ваги?\n\nЯкщо він просто перестав ходити — краще зніміть галочку «Активний».',
+      onDelete: !a ? null : a.archived_at
+        ? async () => { await q(db.from('athletes').delete().eq('id', a.id)); location.hash = '#archive'; }
+        : async () => { await q(db.rpc('archive_athlete', { p_athlete: a.id })); location.hash = '#athletes'; },
+      deleteText: a && a.archived_at
+        ? 'Видалити назавжди разом з усією історією відвідувань, оплат, ваги й нагород?\n\nЦе не можна буде скасувати — зі статистики він теж зникне.'
+        : 'Спортсмен зникне з команди, його акаунт буде видалено (і акаунт батьків, якщо інших дітей у команді немає).\n\nВідвідування, оплати й нагороди залишаться в «Архіві» — їх бачите лише ви.',
     });
     const fileIn = $('#phFile');
     if (fileIn) fileIn.onchange = async () => {
@@ -4524,6 +4531,24 @@ notify pgrst, 'reload schema';`;
     if (delPh) delPh.onclick = () => { photoRemove = true; photoNew = null; $('#dlg .photo-edit .avatar').textContent = initialsOf(a.full_name); };
     const sqlBtn = $('#phSql');
     if (sqlBtn) sqlBtn.onclick = () => copyText(PHOTO_SQL, 'SQL скопійовано — вставте в Supabase → SQL Editor');
+  }
+
+  // ----- Архів: видалені спортсмени, статистика лише для сенсея -----
+  async function archiveView() {
+    setActions('');
+    const arch = await q(db.from('athletes').select('*').not('archived_at', 'is', null));
+    const st = new Map((await db.rpc('archive_stats').then(r => r.data || [], () => [])).map(r => [String(r.athlete_id), r]));
+    const sorted = arch.slice().sort((x, y) => String(y.archived_at).localeCompare(String(x.archived_at)));
+    $('#view').innerHTML = `
+      <div class="info"><b>${icon('box')}Архів</b><br>Спортсмени, яких ви видалили. Їхніх акаунтів уже немає, у застосунку їх ніхто не бачить —
+        відвідування, оплати й нагороди збережено лише для вашої статистики. Через рік в архіві спортсмен видаляється назавжди автоматично.</div>
+      <div class="list">${sorted.map(a => {
+        const r = st.get(String(a.id)) || {};
+        const info = [groupLabel(a), 'в архіві з ' + fmtDate(a.archived_at.slice(0, 10)) + ' ' + a.archived_at.slice(0, 4),
+          (r.trainings || 0) + ' трен.', r.paid_months ? 'оплат: ' + r.paid_months + ' міс.' : '', r.awards ? 'нагород: ' + r.awards : ''].filter(Boolean);
+        return `<a class="row" href="#athlete/${encodeURIComponent(a.id)}">${avatarHtml(a, '')}
+          <div class="grow"><strong>${esc(a.full_name)}</strong><span>${esc(info.join(' · '))}</span></div><span class="chev">›</span></a>`;
+      }).join('') || '<div class="empty">Архів порожній</div>'}</div>`;
   }
 
   // ----- Сторінка спортсмена -----
@@ -4636,7 +4661,18 @@ notify pgrst, 'reload schema';`;
         return `<a href="#athlete/${encodeURIComponent(k.id)}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${avatarHtml(k, kUrl(k.photo), 'av')}<span>${esc(firstNameOf(k.full_name))}</span></a>`; }).join('')}</nav>`;
     }
 
-    $('#view').innerHTML = `${kidSw}
+    let archHtml = '';
+    if (coach && a.archived_at) {
+      const r = ((await db.rpc('archive_stats').then(x => x.data || [], () => [])).find(x => String(x.athlete_id) === String(a.id))) || {};
+      archHtml = `<div class="info"><b>${icon('box')}В архіві з ${fmtDate(a.archived_at.slice(0, 10))} ${a.archived_at.slice(0, 4)}</b><br>
+        За весь час: <b>${r.trainings || 0}</b> тренувань${r.first_date ? ` (${fmtDate(r.first_date)} ${r.first_date.slice(0, 4)} – ${fmtDate(r.last_date)} ${r.last_date.slice(0, 4)})` : ''}
+        · оплачено місяців: <b>${r.paid_months || 0}</b>${Number(r.paid_sum) ? ` (${Math.round(Number(r.paid_sum))} грн)` : ''}
+        · нагород: <b>${r.awards || 0}</b>
+        <br><span class="muted small">Автоматично видалиться назавжди ${(() => { const d = new Date(a.archived_at); d.setFullYear(d.getFullYear() + 1); const x = d.toISOString().slice(0, 10); return fmtDate(x) + ' ' + x.slice(0, 4); })()}</span>
+        <br><button type="button" class="btn sm light" id="unarchBtn" style="margin-top:8px">Повернути в команду</button></div>`;
+    }
+
+    $('#view').innerHTML = `${kidSw}${archHtml}
       <div class="hero">
         <div class="hero-top">${coach ? avatarHtml(a, photoUrl, 'avatar') : `<label class="av-edit" title="Змінити фото">${avatarHtml(a, photoUrl, 'avatar')}
             <span class="av-cam">${icon('camera')}</span><input type="file" accept="image/*" id="myPhoto" hidden></label>`}
@@ -4723,6 +4759,10 @@ notify pgrst, 'reload schema';`;
     $('#addW').onclick = () => weightForm(a);
     $('#pmBtn').onclick = () => personalMsgDialog(a);
     if ($('#pmMore')) $('#pmMore').onclick = () => personalMsgDialog(a);
+    if ($('#unarchBtn')) $('#unarchBtn').onclick = async () => {
+      if (!(await confirmSheet({ title: 'Повернути в команду?', text: 'Спортсмен знову зʼявиться у списках. Акаунти не відновлюються — він і батьки зареєструються заново за спільним посиланням.', ok: 'Повернути', danger: false }))) return;
+      try { await q(db.rpc('unarchive_athlete', { p_athlete: a.id })); toast('Повернуто в команду'); render(); } catch (e) {}
+    };
     drawAccess(a);
     const rIn = $('#rateIn'), rOut = $('#rateOut');
     if (rIn) rIn.onclick = async () => {
@@ -9614,7 +9654,7 @@ end $$;\n` });
   //  НАВІГАЦІЯ ТА ВХІД
   // =====================================================================
   const VIEWS = {
-    home: homeView, athletes: athletesView, rating: ratingView, athlete: athleteView, event: eventView, attendance: attendanceView, payments: paymentsView,
+    home: homeView, athletes: athletesView, archive: archiveView, rating: ratingView, athlete: athleteView, event: eventView, attendance: attendanceView, payments: paymentsView,
     training: trainingView, plans: plansView, tests: testsView,
     schedule: scheduleView, events: eventsView, materials: materialsView,
     links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, results: resultsView, messages: messagesView,
@@ -9623,10 +9663,10 @@ end $$;\n` });
   // Що бачать батьки і спортсмени
   // Завжди доступні; решта — за перемикачами в «Керування командою»
   function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip'] : []), 'results']; }
-  const PARENT_ROUTE = { warmup: 'training', trip: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
+  const PARENT_ROUTE = { warmup: 'training', trip: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
   // Нижня панель для тренера: вкладка → які екрани до неї належать
   const TABS = [['home', 'Головна'], ['attendance', 'Відмітки'], ['payments', 'Оплати'], ['athletes', 'Спортсмени'], ['chat', 'Чат']];
-  const TAB_OF = { athlete: 'athletes', rating: 'athletes' };
+  const TAB_OF = { athlete: 'athletes', archive: 'athletes', rating: 'athletes' };
   // Нижня панель для батьків і спортсменів: [посилання, підпис, іконка]
   // Розділи для батьків і спортсменів: кожна функція має одне місце
   function memberHubs() {
