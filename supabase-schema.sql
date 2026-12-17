@@ -1282,3 +1282,6 @@ end $$;
 drop trigger if exists events_norm_dates on public.events;
 create trigger events_norm_dates before insert or update on public.events for each row execute function public.events_norm_dates();
 update public.events set dates = array[date] where dates is null;
+
+-- Розклад змагань і «Що підготувати» (v4.17)
+alter table public.events add column if not exists program jsonb not null default '{}'::jsonb;
