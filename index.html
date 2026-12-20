@@ -7391,6 +7391,7 @@ notify pgrst, 'reload schema';`;
             <div><strong>${beltTag(a.belt)}${esc(a.full_name)}${rs.length ? ' ' + rs.map(x => placeIcon(x.p)).join('') : ''}${rm ? `<span class="tr-tag">к. ${esc(rm)}</span>` : ''}${st ? `<span class="tr-tag">місце ${esc(st)}</span>` : ''}${fightOf(ev, a.id).tm ? `<span class="tr-tag">Т${esc(fightOf(ev, a.id).tm)}</span>` : ''}${fightOf(ev, a.id).n ? `<span class="tr-tag">№${esc(fightOf(ev, a.id).n)}</span>` : ''}${fightOf(ev, a.id).h ? `<span class="tr-tag">${esc(fightOf(ev, a.id).h)}</span>` : ''}</strong><span>${esc(rs.length ? rs.map(placeText).join('; ') : line(a).split(' — ').slice(1).join(' · '))}</span></div></a>
             <input class="ew-in" data-ew="${esc(String(a.id))}" value="${ev0 ? esc(String(ev0).replace('.', ',')) : ''}" placeholder="кг" inputmode="decimal" aria-label="Вага на змагання, кг"></div>`; }).join('') || '<div class="empty">Учасників ще не вибрано</div>'}</div>
         ${people.length ? `<button type="button" class="btn wide" id="resBtn" style="margin-bottom:8px">${icon('medal')} ${people.some(a => resultsOf(ev, a.id).length) ? 'Змінити результати' : 'Внести результати'}</button>
+          ${people.some(a => medalsOf(ev, a.id).length) ? `<button type="button" class="btn light wide" id="grBtn" style="margin-bottom:8px">${icon('send')} Привітати призерів</button>` : ''}
           <button type="button" class="btn light wide" id="copyBtn">${icon('copy')}Скопіювати список для заявки</button>` : ''}
         <div class="sec"><h3>Змагання й виїзд</h3>${progOn(ev) ? `<a class="btn sm light" href="#program/${encodeURIComponent(ev.id)}">Як бачать учасники</a>` : ''}${tripOn(ev) ? `<a class="btn sm light" href="#trip/${encodeURIComponent(ev.id)}">Як бачать учасники</a>` : ''}</div>
         <div class="list">
@@ -7412,6 +7413,8 @@ notify pgrst, 'reload schema';`;
       if (!('results' in ev)) { copyText(RESULTS_SQL, 'Спершу виконайте цей SQL у Supabase → SQL Editor (скопійовано)'); return; }
       resultsDialog(ev, people);
     };
+    const gb = $('#grBtn');
+    if (gb) gb.onclick = () => congratsDialog(ev, people);
     // Вага на ці змагання: вписується праворуч у рядку, зберігається одразу
     $('#view').querySelectorAll('[data-ew]').forEach(inp => {
       inp.onchange = async () => {
@@ -7823,6 +7826,75 @@ notify pgrst, 'reload schema';`;
         toast(`Результати збережено${medals ? ' · медалей: ' + medals : ''}`);
         render();
       } catch (err) { btn.disabled = false; }
+    };
+    draw();
+    dlg.showModal();
+  }
+
+  // ----- Привітання призерів: особисте повідомлення батькам (або самому спортсмену, якщо батьки не зареєстровані) -----
+  const MEDAL_EMOJI = { 1: '🥇', 2: '🥈', 3: '🥉' };
+  function medalsOf(ev, id) { return resultsOf(ev, id).filter(x => MEDAL_EMOJI[x.p]).sort((a, b) => a.p - b.p); }
+  const congratsHead = ev => `Вітаємо! 🏆 ${String(ev.title).trim()}`;
+  function congratsText(ev, a, tail) {
+    return congratsHead(ev) + '\n\n' + medalsOf(ev, a.id).map(x => `${MEDAL_EMOJI[x.p]} ${firstNameOf(a.full_name)} — ${x.p} місце${x.n ? ' (' + x.n + ')' : ''}`).join('\n') + (tail ? '\n\n' + tail : '');
+  }
+  async function congratsDialog(ev, people) {
+    const dlg = $('#dlg'), list = people.filter(a => medalsOf(ev, a.id).length);
+    let links, mem, old;
+    try {
+      [links, mem, old] = await Promise.all([
+        q(db.from('member_athletes').select('email, athlete_id').in('athlete_id', list.map(a => a.id))),
+        q(db.from('members').select('email, role')),
+        q(db.from('coach_messages').select('athlete_id, body').in('athlete_id', list.map(a => a.id)).gte('created_at', ev.date)),
+      ]);
+    } catch (err) { return; }
+    const role = new Map(mem.map(m => [String(m.email).toLowerCase(), m.role]));
+    const done = new Set(old.filter(m => String(m.body).startsWith(congratsHead(ev) + '\n')).map(m => String(m.athlete_id)));
+    const rows = list.map(a => {
+      const rs = links.filter(l => String(l.athlete_id) === String(a.id)).map(l => role.get(String(l.email).toLowerCase()));
+      return { a, to: rs.includes('parent') ? 'p' : rs.includes('athlete') ? 'a' : '', best: Number(medalsOf(ev, a.id)[0].p) };
+    }).sort((x, y) => x.best - y.best || x.a.full_name.localeCompare(y.a.full_name, 'uk'));
+    const todo = () => rows.filter(r => r.to && !done.has(String(r.a.id)));
+    const none = rows.filter(r => !r.to).length;
+    dlg.innerHTML = `<form><h3>${icon('medal')} Привітати призерів</h3>
+      <p class="muted small" style="margin:4px 0 10px">Кожен бачить лише результат своєї дитини: у застосунку, а якщо підключено бота — і в Telegram.${none ? ` Без акаунта: ${none} — їм повідомлення не надійде.` : ''}</p>
+      <label for="grTail">Побажання наприкінці</label>
+      <textarea id="grTail" rows="2" maxlength="500">Сенсей і вся команда пишаються! 🥋</textarea>
+      <label>Так виглядатиме повідомлення</label>
+      <div class="panel" id="grPrev" style="white-space:pre-wrap;margin:4px 0 12px;padding:12px"></div>
+      <label>Призери · ${rows.length}</label>
+      <div class="list" id="grList" style="max-height:34vh;overflow:auto"></div>
+      <div class="dlg-actions"><span class="spacer"></span>
+        <button type="button" class="btn light" data-act="cancel">Скасувати</button>
+        <button type="submit" class="btn"></button></div></form>`;
+    const form = dlg.querySelector('form'), btn = form.querySelector('[type=submit]'), tail = form.querySelector('#grTail');
+    let busy = false;
+    const draw = () => {
+      form.querySelector('#grPrev').textContent = congratsText(ev, (todo()[0] || rows[0]).a, tail.value.trim());
+      form.querySelector('#grList').innerHTML = rows.map(r => `<div class="row" style="cursor:default"><div><strong>${medalsOf(ev, r.a.id).map(x => placeIcon(x.p)).join('')} ${esc(r.a.full_name)}</strong>
+        <span>${done.has(String(r.a.id)) ? '<span style="color:var(--ok)">Надіслано ✓</span>' : r.to === 'p' ? 'Батькам' : r.to === 'a' ? 'Спортсмену (батьків не зареєстровано)' : 'Немає акаунта'}</span></div></div>`).join('');
+      const n = todo().length;
+      btn.disabled = busy || !n;
+      btn.innerHTML = n ? `${icon('send')}Надіслати · ${n}` : 'Усім надіслано';
+    };
+    tail.oninput = () => { form.querySelector('#grPrev').textContent = congratsText(ev, (todo()[0] || rows[0]).a, tail.value.trim()); };
+    form.querySelector('[data-act=cancel]').onclick = () => { if (!busy) dlg.close(); };
+    dlg.oncancel = e => { if (busy) e.preventDefault(); };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const queue = todo(), end = tail.value.trim();
+      if (busy || !queue.length) return;
+      busy = true; btn.disabled = tail.disabled = true;
+      let ok = 0, tg = 0, bad = 0;
+      for (const r of queue) {
+        btn.textContent = `Надсилаю ${ok + bad + 1} з ${queue.length}…`;
+        const { data, error } = await db.functions.invoke('telegram', { body: { action: 'personal', athlete_id: r.a.id, text: congratsText(ev, r.a, end),
+          to_athlete: r.to === 'a', to_parents: r.to === 'p' } }).catch(err => ({ error: err }));
+        if (error || !data || data.error) bad++; else { ok++; if (data.telegram) tg++; done.add(String(r.a.id)); }
+      }
+      busy = false; tail.disabled = false; draw();
+      toast(`Привітання надіслано: ${ok} · з них у Telegram: ${tg}` + (bad ? ` · не вдалося: ${bad}, натисніть ще раз` : ''), bad > 0);
+      if (!bad) dlg.close();
     };
     draw();
     dlg.showModal();
