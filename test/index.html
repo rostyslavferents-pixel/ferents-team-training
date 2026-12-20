@@ -3995,7 +3995,7 @@ notify pgrst, 'reload schema';`;
     const gymNext = gym ? gym.G.workouts[gym.last ? Number(gym.last.workout) % gym.G.workouts.length : 0] : null;
     $('#view').innerHTML = `${schHtml}
       ${gym || h.length > (h.includes('schedule') ? 1 : 0) ? '<h3>Усе для тренувань</h3>' : ''}
-      ${gym ? hubCard('gym', 'dumbbell', 'Зал', `Сьогодні за чергою: ${esc(gymNext ? gymNext.name : '')}`) : ''}
+      ${gym ? hubCard('gym', 'dumbbell', 'Зал', `${esc(gym.G.workouts.map(w => w.name).join(' або '))} — у зручний для тебе час`) : ''}
       ${h.includes('plans') ? hubCard('plans', 'plans', 'Завдання від сенсея', nextPlan ? `Найближче: ${fmtDate(nextPlan.date, { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Що робити на тренуванні і вдома') : ''}
       ${h.includes('timer') ? hubCard('timer', 'timer', 'Таймер', 'Інтервали, Табата, EMOM, секундомір') : ''}
       ${h.includes('links') ? hubCard('links', 'film', 'Відео', 'Ката, техніка й інші матеріали') : ''}
@@ -6817,7 +6817,7 @@ notify pgrst, 'reload schema';`;
     const t = today(), month = t.slice(0, 7);
     const doneToday = logs.find(l => l.date === t && Number(l.workout) === wi + 1);
     const total = W.items.reduce((s, it) => s + gyMin(it), 0), str = W.items.some(it => it.strength);
-    const seg = `<div class="chips seg gy-seg">${G.workouts.map((w, i) => `<button type="button" class="chip ${i === wi ? 'on' : ''}" data-gyw="${i}">${esc(w.name)}${!coach && i === next - 1 ? ' · наступне' : ''}</button>`).join('')}</div>`;
+    const seg = `<div class="chips seg gy-seg">${G.workouts.map((w, i) => `<button type="button" class="chip ${i === wi ? 'on' : ''}" data-gyw="${i}">${esc(w.name)}</button>`).join('')}</div>`;
     let hero;
     if (coach) {
       hero = `<div class="gy-hero"><div class="gy-kick">Ferents Team · Зал</div><h2>${esc(G.title || 'Гайд по тренуваннях у залі')}</h2>
@@ -6825,8 +6825,8 @@ notify pgrst, 'reload schema';`;
         <div class="chips seg">${[['guide', 'Гайд'], ['stats', 'Хто виконує'], ['edit', 'Редагувати']].map(([k, l]) => `<button type="button" class="chip ${tab === k ? 'on' : ''}" data-gytab="${k}">${l}</button>`).join('')}</div>`;
     } else {
       const last = logs[0], mCnt = logs.filter(l => String(l.date).startsWith(month)).length;
-      hero = `<div class="gy-hero"><div class="gy-kick">Сьогодні за чергою</div><h2>${esc(G.workouts[next - 1].name)}</h2>
-        <p>${last ? `Минулого разу: ${esc((G.workouts[Number(last.workout) - 1] || {}).name || '')}, ${fmtDate(last.date, { day: 'numeric', month: 'long' })}` : esc(G.subtitle || 'Два тренування по черзі')}</p>
+      hero = `<div class="gy-hero"><div class="gy-kick">Зал · у будь-який час</div><h2>${esc(G.title || 'Гайд по тренуваннях у залі')}</h2>
+        <p>${last ? `Минулого разу: ${esc((G.workouts[Number(last.workout) - 1] || {}).name || '')}, ${fmtDate(last.date, { day: 'numeric', month: 'long' })}` : esc(G.subtitle || 'Обери тренування і виконуй, коли зручно')}</p>
         <div class="gy-hstat"><span>${total ? '≈ ' + gyMinTxt(total) + (str ? ' + силова' : '') : ''}</span><span>У цьому місяці: ${mCnt}</span><span>Усього: ${logs.length}</span></div></div>`;
     }
     if (tab === 'stats') return gyStats(G, hero);
@@ -6857,7 +6857,7 @@ notify pgrst, 'reload schema';`;
         y.insertAdjacentHTML('afterend', `<div class="wu-play rv-thumb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(y.dataset.wuyt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Відео"></iframe></div>`); return; }
       const d = e.target.closest('[data-gydone]');
       if (d && me) { moBusy(d);
-        try { await q(db.from('gym_log').insert({ athlete_id: me.id, workout: wi + 1 })); await moDone(d); if (typeof fxConfetti === 'function') fxConfetti(); toast('Записано! Наступного разу — ' + G.workouts[(wi + 1) % n].name); state.gyW = null; gymView(); }
+        try { await q(db.from('gym_log').insert({ athlete_id: me.id, workout: wi + 1 })); await moDone(d); if (typeof fxConfetti === 'function') fxConfetti(); toast('Записано! ' + W.name + ' виконано'); state.gyW = null; gymView(); }
         catch (err) { moFail(d); } return; }
       const u = e.target.closest('[data-gyundo]');
       if (u && me) { await q(db.from('gym_log').delete().eq('athlete_id', me.id).eq('workout', wi + 1).eq('date', t)); state.gyW = wi; gymView(); }
