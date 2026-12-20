@@ -1464,6 +1464,92 @@
 
     .mo-in { animation: rise .38s var(--ease) both; }
     @media (prefers-reduced-motion: reduce) { .mo-in, .mo-from-r, .mo-from-l, .mo-menu, .mo-shake, .mo-ck path { animation: none !important; } .mo-ghost { display: none; } }
+    /* ===== Зал: гайд по тренуваннях у тренажерному залі ===== */
+    .gy-hero { position: relative; overflow: hidden; background: var(--head); color: #fff; border-radius: 18px; padding: 16px 16px 14px; margin-bottom: 10px; }
+    .gy-hero::after { content: ''; position: absolute; right: -50px; top: -60px; width: 190px; height: 190px; border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, #C8102E 45%, transparent), transparent 70%); pointer-events: none; }
+    .gy-hero > * { position: relative; z-index: 1; }
+    .gy-kick { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #9ca3af; text-transform: uppercase; }
+    .gy-hero h2 { margin: 4px 0 2px; font-size: 25px; line-height: 1.15; color: #fff; }
+    .gy-hero p { margin: 0; color: #cbd0d7; font-size: 13px; line-height: 1.45; }
+    .gy-hero .gy-hstat { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .gy-hero .gy-hstat span { background: #ffffff14; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #e5e7eb; }
+    .gy-seg { margin: 2px 0 8px; }
+    .gy-ov { display: flex; background: var(--head); border-radius: 14px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; }
+    .gy-ov a { flex: 1 0 86px; padding: 10px 10px 11px; color: #fff; text-decoration: none; }
+    .gy-ov a + a { border-left: 1px solid #ffffff17; }
+    .gy-ov b { display: block; color: #ef4444; font-size: 15px; font-weight: 800; }
+    .gy-ov span { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.25; margin-top: 3px; }
+    .gy-ov i { display: block; font-style: normal; font-size: 11px; color: #9ca3af; margin-top: 2px; }
+    .gy-sc { background: var(--card); border-radius: 14px; box-shadow: 0 2px 8px #0000000d; margin-bottom: 6px; }
+    .gy-sc summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; font-weight: 700; font-size: 14px; }
+    .gy-sc summary::-webkit-details-marker { display: none; }
+    .gy-sc summary .gy-bars { display: flex; gap: 3px; }
+    .gy-sc summary .gy-bars i { width: 12px; height: 6px; border-radius: 3px; }
+    .gy-sc summary .chev { margin-left: auto; transition: transform .2s; }
+    .gy-sc[open] summary .chev { transform: rotate(90deg); }
+    .gy-scl { padding: 0 14px 12px; display: grid; gap: 8px; }
+    .gy-scl > div { display: grid; grid-template-columns: 26px 1fr; gap: 0 10px; align-items: start; }
+    .gy-scl b { font-size: 20px; font-weight: 800; color: var(--lv); line-height: 1.1; }
+    .gy-scl strong { font-size: 14px; }
+    .gy-scl strong em { font-style: normal; font-weight: 600; font-size: 12px; color: var(--muted); margin-left: 6px; }
+    .gy-scl span { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .gy-scl p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .gy-item { background: var(--card); border-radius: 16px; padding: 14px; margin: 12px 0; box-shadow: 0 2px 8px #0000000d; scroll-margin-top: 72px; }
+    .gy-ih { display: flex; align-items: center; gap: 10px; }
+    .gy-n { width: 30px; height: 30px; border-radius: 9px; background: #C8102E; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; }
+    .gy-ih h4 { margin: 0; font-size: 16.5px; flex: 1; line-height: 1.25; }
+    .gy-min { background: var(--primary); color: var(--on-primary); font-weight: 800; font-size: 12px; padding: 4px 9px; border-radius: 999px; flex: none; }
+    .gy-note { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 6px 0 0 40px; }
+    .gy-co { background: color-mix(in srgb, #C8102E 8%, var(--card)); border-left: 3px solid #C8102E; border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin-top: 10px; }
+    .gy-co p { margin: 0; } .gy-co p + p { margin-top: 6px; }
+    .gy-blk { border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; overflow: hidden; }
+    .gy-bh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 6px 8px 6px 11px;
+      background: color-mix(in srgb, var(--ink) 4%, var(--card)); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .gy-bh em { font-style: normal; color: #C8102E; }
+    .gy-go { border: 0; border-radius: 999px; background: #C8102E; color: #fff; font: inherit; font-size: 12.5px; font-weight: 800; padding: 6px 12px 6px 10px;
+      display: inline-flex; gap: 4px; align-items: center; cursor: pointer; text-transform: none; letter-spacing: 0; flex: none; }
+    .gy-go .ic-svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+    .gy-r { display: grid; grid-template-columns: 50px 1fr; gap: 1px 10px; padding: 10px 10px 10px 9px; border-top: 1px solid var(--line); border-left: 3px solid var(--lv); }
+    .gy-t { font-weight: 800; font-size: 15px; line-height: 1.3; }
+    .gy-p { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+    .gy-i { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .gy-m { grid-column: 2; display: flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 11px; font-weight: 800; color: var(--lv); letter-spacing: .03em; }
+    .gy-m i { width: 15px; height: 5px; border-radius: 3px; background: var(--line); }
+    .gy-m i.on { background: var(--lv); }
+    .gy-m span { margin-left: 4px; }
+    .gy-m em { font-style: normal; color: var(--muted); font-weight: 700; margin-left: auto; }
+    .gy-me { grid-column: 2; justify-self: start; margin-top: 6px; border: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer;
+      background: color-mix(in srgb, var(--lv) 14%, var(--card)); border-radius: 8px; padding: 5px 9px; }
+    .gy-me.none { color: var(--lv); }
+    .gy-rest { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 8px 9px 11px; border-radius: 12px; border-left: 3px solid var(--lv);
+      background: color-mix(in srgb, var(--ink) 4%, var(--card)); font-size: 13.5px; }
+    .gy-rest b { font-size: 14px; flex: none; }
+    .gy-rest span { flex: 1; min-width: 0; color: var(--muted); line-height: 1.35; }
+    .gy-rest .gy-go { background: var(--primary); color: var(--on-primary); }
+    .gy-x { border-top: 1px solid var(--line); }
+    .gy-x .wu-row { border-radius: 0; padding: 8px 10px; }
+    .gy-x .wu-n small { margin-top: 2px; font-weight: 700; color: var(--ink); opacity: .75; }
+    .gy-x .wu-play { margin: 0 10px 10px; }
+    .gy-done { margin: 16px 0 6px; }
+    .gy-done .btn { width: 100%; padding: 15px; font-size: 16px; background: #C8102E; color: #fff; }
+    .gy-done .btn .ic-svg { width: 20px; height: 20px; }
+    .gy-ok { display: flex; align-items: center; gap: 12px; background: var(--ok-bg); color: var(--ok); border-radius: 14px; padding: 13px 14px; font-weight: 700; }
+    .gy-ok span { flex: 1; }
+    .gy-ok button { border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; opacity: .8; }
+    .gy-tbl .row strong small { font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 6px; }
+    .gy-cnt { flex: none; min-width: 44px; text-align: center; font-weight: 800; font-size: 18px; }
+    .gy-cnt small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .gy-ed-it { display: flex; align-items: center; gap: 10px; }
+    .gy-ed-it .grow { flex: 1; min-width: 0; }
+    .gy-ed-it .gy-mv { display: flex; gap: 4px; }
+    .gy-ed-it .gy-mv button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
+    .gy-ed-tb { border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px 10px; margin-top: 12px; }
+    .gy-ed-tb > h5 { margin: 8px 0 0; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .gy-ed-row { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 2px; }
+    .gy-ed-row .gy-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+    .gy-ed-del { border: 0; background: transparent; color: var(--bad); font: inherit; font-size: 13px; cursor: pointer; padding: 6px 0 0; }
+    .gy-ed-add { margin-top: 10px; }
   </style>
 </head>
 
@@ -1663,6 +1749,7 @@
 
   // Іконки (лінійні, беруть колір тексту)
   const ICONS = {
+    dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
     shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
     medal: '<path d="M7.5 2.5h3.5l2.2 5.8M16.5 2.5H13l-1 2.6"/><circle cx="12" cy="15" r="6.5"/><path d="m12 11.8 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1735,7 +1822,7 @@
   const WEEKDAYS = ['', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
   const TITLES = {
     home: 'Особистий кабінет', athletes: 'Мої спортсмени', archive: 'Архів', attendance: 'Відвідування',
-    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
+    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', gym: 'Зал', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
   };
 
   // Стан фільтрів (зберігається між екранами)
@@ -3889,10 +3976,13 @@ notify pgrst, 'reload schema';`;
   async function memberTrainView() {
     setActions(''); drawTabbar('mtrain');
     const h = memberHubs().train, t = today();
-    const [kids, sch, pl] = await Promise.all([
+    const [kids, sch, pl, gym] = await Promise.all([
       q(db.from('athletes').select('id, full_name, group_name, section, active')),
       h.includes('schedule') ? q(db.from('schedule').select('*').order('start_time')) : [],
       h.includes('plans') ? db.from('training_plans').select('group_name, date, title').gte('date', t).order('date').limit(20).then(r => r.data || [], () => []) : [],
+      // Зал: гайд бачать лише спортсмени груп, яким його відкрив сенсей (RLS)
+      isAthleteM() ? Promise.all([db.from('gym_guide').select('data').eq('key', 'main').maybeSingle(), db.from('gym_log').select('workout').order('date', { ascending: false }).order('created_at', { ascending: false }).limit(1)])
+        .then(([g, l]) => g.data && g.data.data && (g.data.data.workouts || []).length ? { G: g.data.data, last: (l.data || [])[0] } : null, () => null) : null,
     ]);
     const act = kids.filter(isActive).length ? kids.filter(isActive) : kids;
     const forKid = (s, a) => s.group_name === a.group_name && (!s.section || !a.section || s.section === a.section);
@@ -3902,8 +3992,10 @@ notify pgrst, 'reload schema';`;
     const wdNow = weekdayOf(t);
     const schHtml = mine.length ? `<h3>${act.length > 1 ? 'Розклад груп' : 'Мій розклад'}</h3><div class="list">${mine.map(s => `<div class="row${Number(s.weekday) === wdNow ? ' today' : ''}"><div class="grow"><strong>${WEEKDAYS[Number(s.weekday)]}${Number(s.weekday) === wdNow ? ' · сьогодні' : ''}</strong>
         <span>${hhmm(s.start_time)}${s.end_time ? '–' + hhmm(s.end_time) : ''}${act.length > 1 ? ' · ' + esc(s.group_name) : ''}${s.place ? ' · ' + esc(s.place) : ''}</span></div></div>`).join('')}</div>` : '';
+    const gymNext = gym ? gym.G.workouts[gym.last ? Number(gym.last.workout) % gym.G.workouts.length : 0] : null;
     $('#view').innerHTML = `${schHtml}
-      ${h.length > (h.includes('schedule') ? 1 : 0) ? '<h3>Усе для тренувань</h3>' : ''}
+      ${gym || h.length > (h.includes('schedule') ? 1 : 0) ? '<h3>Усе для тренувань</h3>' : ''}
+      ${gym ? hubCard('gym', 'dumbbell', 'Зал', `Сьогодні за чергою: ${esc(gymNext ? gymNext.name : '')}`) : ''}
       ${h.includes('plans') ? hubCard('plans', 'plans', 'Завдання від сенсея', nextPlan ? `Найближче: ${fmtDate(nextPlan.date, { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Що робити на тренуванні і вдома') : ''}
       ${h.includes('timer') ? hubCard('timer', 'timer', 'Таймер', 'Інтервали, Табата, EMOM, секундомір') : ''}
       ${h.includes('links') ? hubCard('links', 'film', 'Відео', 'Ката, техніка й інші матеріали') : ''}
@@ -6556,6 +6648,7 @@ notify pgrst, 'reload schema';`;
       card('plans', icon('note') + 'Завдання на тренування', 'План і завдання перед кожним тренуванням') +
       card('tests', icon('chart') + 'Тестування', 'Контрольні нормативи спортсменів') +
       card('timer', icon('timer') + 'Таймер', 'Інтервали, табата, EMOM, секундомір, відлік') +
+      card('gym', icon('dumbbell') + 'Зал', 'Гайд по тренуваннях у тренажерному залі, хто виконує, редагування') +
       card('warmup', icon('play') + 'Розминка', 'Бібліотека вправ з відео і готові розминки · бачиш тільки ти');
   }
 
@@ -6613,6 +6706,350 @@ notify pgrst, 'reload schema';`;
         y.classList.add('on');
         y.insertAdjacentHTML('afterend', `<div class="wu-play rv-thumb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(y.dataset.wuyt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Відео"></iframe></div>`); }
     };
+  }
+
+  // =====================================================================
+  //  ЗАЛ: гайд по тренуваннях у тренажерному залі (два тренування по черзі)
+  //  Дані — таблиця gym_guide (редагує сенсей), відмітки — gym_log, особистий максимум — gym_max.
+  //  Бачать спортсмени груп із guide.groups (за замовчуванням — Старша) і сенсей.
+  // =====================================================================
+  const GY_LV = { 1: '#9aa0a8', 2: '#5B9BC4', 3: '#EE8A2A', 4: '#E2432F', 5: '#C8102E' };
+  const GY_LVN = { 1: 'Відпочинок', 2: 'Легка', 3: 'Середня', 4: 'Висока', 5: 'Макс' };
+  const GY_RPE = { 1: 'RPE 1–2', 2: 'RPE 3–4', 3: 'RPE 5–6', 4: 'RPE 7–8', 5: 'RPE 9–10' };
+  let GY = null; // { data, at }
+  async function gyLoad(force) {
+    if (GY && !force && Date.now() - GY.at < 60000) return GY.data;
+    const { data, error } = await db.from('gym_guide').select('data').eq('key', 'main').maybeSingle();
+    if (error) throw error;
+    GY = { data: data ? data.data : null, at: Date.now() };
+    return GY.data;
+  }
+  // «15 хв», «2,5 хв» → хвилини; час пункту — з поля min або з першого «… хв» у підсумку
+  function gyMin(it) {
+    if (it.min) return Number(it.min);
+    const s = it.interval && it.interval.summary || [];
+    for (const x of s) { const m = /^(\d+(?:[.,]\d+)?)\s*хв/.exec(String(x)); if (m) return Number(m[1].replace(',', '.')); }
+    return 0;
+  }
+  const gyMinTxt = m => String(Math.round(m * 10) / 10).replace('.', ',') + ' хв';
+  // «**жирний**» у тексті сенсея
+  const gyRich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const gyYt = u => /^[\w-]{11}$/.test(u || '') ? u : (u ? ytId(u) : null);
+  function gyMeter(l) {
+    l = Math.min(5, Math.max(1, Number(l) || 3));
+    return `<div class="gy-m">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}<span>${l}/5 ${GY_LVN[l].toUpperCase()}</span><em>${GY_RPE[l]}</em></div>`;
+  }
+  // Таймер пункту: [mode, cfg, назва]
+  function gyTimerBtn(t, name, label = 'Старт') {
+    if (!t || !t.mode) return '';
+    return `<button type="button" class="gy-go" data-gytm="${esc(JSON.stringify({ m: t.mode, c: t.cfg, n: name }))}">${icon('play')}${label}</button>`;
+  }
+  function gyTable(tb, it, wi, ii, pi, ctx) {
+    const head = (tb.summary || []).filter(x => !(it.interval && /^\d+(?:[.,]\d+)?\s*хв/.test(String(x))));
+    const name = (it.short || it.title) + (it.parts ? ' · ' + (tb.summary || [])[0] : '');
+    return `<div class="gy-blk"><div class="gy-bh"><span>${head.map(esc).join(' <em>·</em> ')}</span>${gyTimerBtn(tb.timer, name)}</div>
+      ${(tb.rows || []).map(r => {
+        const l = Math.min(5, Math.max(1, Number(r.lvl) || 3)), id = gyYt(r.u);
+        let me = '';
+        if (r.max && ctx.athlete) {
+          const w = ctx.max[r.max];
+          me = `<button type="button" class="gy-me ${w ? '' : 'none'}" data-gymax="${esc(r.max)}">${w ? `Твій максимум: ${w} W · змінити` : '+ Вкажи свій максимум з тесту'}</button>`;
+        }
+        return `<div class="gy-r" style="--lv:${GY_LV[l]}"><span class="gy-t">${esc(r.t)}</span><span class="gy-p">${esc(r.p)}</span>
+          ${r.i ? `<span class="gy-i">${esc(r.i)}</span>` : ''}${me}${gyMeter(l)}
+          ${id ? `<div class="gy-i" style="margin-top:4px"><button type="button" class="gy-go" style="background:var(--primary);color:var(--on-primary)" data-gyvid="${esc(id)}">${icon('play')}Відео</button></div>` : ''}</div>`;
+      }).join('')}</div>`;
+  }
+  function gyItem(it, wi, ii, ctx) {
+    const m = gyMin(it);
+    let body = '';
+    if (it.callout && it.callout.length) body += `<div class="gy-co">${it.callout.map(p => `<p>${gyRich(p)}</p>`).join('')}</div>`;
+    const tabs = it.parts || (it.interval ? [it.interval] : []);
+    tabs.forEach((tb, pi) => {
+      if (tb.rest) { body += `<div class="gy-rest" style="--lv:${GY_LV[1]}"><b>${esc(tb.rest)}</b><span>${esc(tb.text || '')}</span>${gyTimerBtn(tb.timer, 'Пасивне відновлення')}</div>`; return; }
+      body += gyTable(tb, it, wi, ii, pi, ctx);
+    });
+    (it.blocks || []).forEach(b => {
+      body += `<div class="gy-blk"><div class="gy-bh"><span>${esc(b.name)}${b.sets ? ` <em>·</em> ${esc(b.sets)}` : ''}</span></div>
+        ${(b.rows || []).map(r => { const id = gyYt(r.u);
+          return `<div class="gy-x"><button type="button" class="wu-row" ${id ? `data-wuyt="${esc(id)}"` : 'disabled'}>
+            ${id ? `<span class="wu-th"><img src="https://i.ytimg.com/vi/${esc(id)}/default.jpg" alt="" loading="lazy"><i>${icon('play')}</i></span>` : ''}
+            <span class="wu-n">${esc(r.n)}${r.v ? `<small>${esc(r.v)}</small>` : ''}</span></button></div>`; }).join('')}</div>`;
+    });
+    return `<section class="gy-item" id="gy-${wi}-${ii}"><div class="gy-ih"><span class="gy-n">${ii + 1}</span><h4>${esc(it.title)}</h4>${m ? `<span class="gy-min">${gyMinTxt(m)}</span>` : ''}</div>
+      ${it.note ? `<p class="gy-note">${gyRich(it.note)}</p>` : ''}${body}</section>`;
+  }
+  function gyScale(G) {
+    const sc = G.scale || [];
+    if (!sc.length) return '';
+    return `<details class="gy-sc"${state.gyScOpen ? ' open' : ''}><summary><span class="gy-bars">${sc.map(x => `<i style="background:${GY_LV[x.l]}"></i>`).join('')}</span>Шкала інтенсивності (RPE)<span class="chev">›</span></summary>
+      <div class="gy-scl">${sc.map(x => `<div style="--lv:${GY_LV[x.l]}"><b>${x.l}</b><strong>${esc(x.name)}<em>${esc(x.rpe)}</em></strong><span>${esc(x.d)}</span></div>`).join('')}
+        <p>RPE — відчуття навантаження від 1 до 10. Біля кожного відрізка роботи стоїть рівень: орієнтуйся на нього, навіть якщо тренажер показує інші цифри. ${esc(G.watts_note || '')}</p></div></details>`;
+  }
+  // Яке тренування наступне: після останньої відмітки — інше, по колу
+  const gyNext = (logs, n) => logs.length ? (Number(logs[0].workout) % n) + 1 : 1;
+
+  async function gymView() {
+    const coach = isCoach();
+    setActions('');
+    if (!coach && !isAthleteM()) { location.hash = '#home'; return; }
+    const G = await gyLoad(true);
+    if (!G || !(G.workouts || []).length) {
+      $('#view').innerHTML = `<div class="empty">${coach ? 'Гайд ще не створено.' : 'Розділ поки недоступний для твоєї групи.'}</div>`; return;
+    }
+    const n = G.workouts.length;
+    const ctx = { athlete: false, max: {} };
+    let logs = [], me = null;
+    if (!coach) {
+      const kid = (state.kidIds || [])[0];
+      const [ks, lg, mx] = await Promise.all([
+        q(db.from('athletes').select('id, full_name, group_name')),
+        db.from('gym_log').select('workout, date, created_at').order('date', { ascending: false }).order('created_at', { ascending: false }).limit(200).then(r => r.data || [], () => []),
+        db.from('gym_max').select('k, w').then(r => r.data || [], () => []),
+      ]);
+      me = ks.find(a => String(a.id) === String(kid)) || ks[0] || null;
+      logs = lg; ctx.athlete = !!me; mx.forEach(x => { ctx.max[x.k] = x.w; });
+    }
+    const tab = coach ? (state.gyTab || 'guide') : 'guide';
+    const next = gyNext(logs, n);
+    if (state.gyW == null || state.gyW >= n) state.gyW = coach ? 0 : next - 1;
+    const wi = state.gyW, W = G.workouts[wi];
+    const t = today(), month = t.slice(0, 7);
+    const doneToday = logs.find(l => l.date === t && Number(l.workout) === wi + 1);
+    const total = W.items.reduce((s, it) => s + gyMin(it), 0), str = W.items.some(it => it.strength);
+    const seg = `<div class="chips seg gy-seg">${G.workouts.map((w, i) => `<button type="button" class="chip ${i === wi ? 'on' : ''}" data-gyw="${i}">${esc(w.name)}${!coach && i === next - 1 ? ' · наступне' : ''}</button>`).join('')}</div>`;
+    let hero;
+    if (coach) {
+      hero = `<div class="gy-hero"><div class="gy-kick">Ferents Team · Зал</div><h2>${esc(G.title || 'Гайд по тренуваннях у залі')}</h2>
+        <p>${esc(G.subtitle || '')}</p><div class="gy-hstat"><span>Бачать: ${esc((G.groups || []).join(', ') || 'ніхто')}</span><span>${n} тренування</span></div></div>
+        <div class="chips seg">${[['guide', 'Гайд'], ['stats', 'Хто виконує'], ['edit', 'Редагувати']].map(([k, l]) => `<button type="button" class="chip ${tab === k ? 'on' : ''}" data-gytab="${k}">${l}</button>`).join('')}</div>`;
+    } else {
+      const last = logs[0], mCnt = logs.filter(l => String(l.date).startsWith(month)).length;
+      hero = `<div class="gy-hero"><div class="gy-kick">Сьогодні за чергою</div><h2>${esc(G.workouts[next - 1].name)}</h2>
+        <p>${last ? `Минулого разу: ${esc((G.workouts[Number(last.workout) - 1] || {}).name || '')}, ${fmtDate(last.date, { day: 'numeric', month: 'long' })}` : esc(G.subtitle || 'Два тренування по черзі')}</p>
+        <div class="gy-hstat"><span>${total ? '≈ ' + gyMinTxt(total) + (str ? ' + силова' : '') : ''}</span><span>У цьому місяці: ${mCnt}</span><span>Усього: ${logs.length}</span></div></div>`;
+    }
+    if (tab === 'stats') return gyStats(G, hero);
+    if (tab === 'edit') return gyEditor(G, hero);
+    const ov = `<div class="gy-ov">${W.items.map((it, ii) => { const m = gyMin(it);
+      return `<a href="#" data-gyjump="gy-${wi}-${ii}"><b>${String(ii + 1).padStart(2, '0')}</b><span>${esc(it.short || it.title)}</span><i>${m ? gyMinTxt(m) : esc(it.meta || '')}</i></a>`; }).join('')}</div>`;
+    const done = !ctx.athlete ? '' : doneToday
+      ? `<div class="gy-done"><div class="gy-ok">${icon('check')}<span>${esc(W.name)} виконано сьогодні</span><button type="button" data-gyundo="1">Скасувати</button></div></div>`
+      : `<div class="gy-done"><button type="button" class="btn" data-gydone="1">${icon('check')}Виконано: ${esc(W.name)}</button></div>`;
+    $('#view').innerHTML = `${hero}${seg}${ov}${gyScale(G)}${W.items.map((it, ii) => gyItem(it, wi, ii, ctx)).join('')}${done}`;
+    const sc = $('#view').querySelector('.gy-sc'); if (sc) sc.addEventListener('toggle', () => { state.gyScOpen = sc.open; });
+    $('#view').onclick = async e => {
+      const tb = e.target.closest('[data-gytab]'); if (tb) { state.gyTab = tb.dataset.gytab; render(); return; }
+      const w = e.target.closest('[data-gyw]'); if (w) { state.gyW = Number(w.dataset.gyw); gymView(); return; }
+      const j = e.target.closest('[data-gyjump]'); if (j) { e.preventDefault(); const el = document.getElementById(j.dataset.gyjump); if (el) el.scrollIntoView({ behavior: 'smooth' }); return; }
+      const tm = e.target.closest('[data-gytm]');
+      if (tm) { try { const x = JSON.parse(tm.dataset.gytm); tmAudio(); tmOpen(x.m, null, { cfg: x.c, name: x.n }); } catch (err) {} return; }
+      const mx = e.target.closest('[data-gymax]'); if (mx && me) return gyMaxForm(G, me, mx.dataset.gymax, ctx.max[mx.dataset.gymax]);
+      const v = e.target.closest('[data-gyvid]');
+      if (v) { const box = v.closest('.gy-r'), open = box.querySelector('.wu-play');
+        if (open) { open.remove(); return; }
+        v.parentElement.insertAdjacentHTML('afterend', `<div class="wu-play rv-thumb" style="grid-column:1/-1;margin:8px 0 0"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.gyvid)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Відео"></iframe></div>`); return; }
+      const y = e.target.closest('[data-wuyt]');
+      if (y) { const box = y.parentElement, open = box.querySelector('.wu-play');
+        if (open) { open.remove(); y.classList.remove('on'); return; }
+        $('#view').querySelectorAll('.gy-x .wu-play').forEach(p => { p.previousElementSibling.classList.remove('on'); p.remove(); });
+        y.classList.add('on');
+        y.insertAdjacentHTML('afterend', `<div class="wu-play rv-thumb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(y.dataset.wuyt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Відео"></iframe></div>`); return; }
+      const d = e.target.closest('[data-gydone]');
+      if (d && me) { moBusy(d);
+        try { await q(db.from('gym_log').insert({ athlete_id: me.id, workout: wi + 1 })); await moDone(d); if (typeof fxConfetti === 'function') fxConfetti(); toast('Записано! Наступного разу — ' + G.workouts[(wi + 1) % n].name); state.gyW = null; gymView(); }
+        catch (err) { moFail(d); } return; }
+      const u = e.target.closest('[data-gyundo]');
+      if (u && me) { await q(db.from('gym_log').delete().eq('athlete_id', me.id).eq('workout', wi + 1).eq('date', t)); state.gyW = wi; gymView(); }
+    };
+  }
+  function gyMaxForm(G, me, k, w) {
+    openForm({
+      title: 'Мій максимум з тесту',
+      top: `<p class="muted" style="margin:-4px 0 4px">${esc((G.maxNames || {})[k] || 'Тест')}. Найбільше значення, яке ти показав на табло за 10–15 с.</p>`,
+      values: { w: w || '' },
+      fields: [{ name: 'w', label: 'Ват (W)', type: 'number', required: true, attrs: 'inputmode="numeric" min="20" max="3000" placeholder="напр. 280"' }],
+      onSave: async o => { await q(db.from('gym_max').upsert({ athlete_id: me.id, k, w: Math.round(o.w), updated_at: new Date().toISOString() })); },
+    });
+  }
+
+  // ----- Сенсей: хто виконує тренування в залі -----
+  async function gyStats(G, hero) {
+    const groups = G.groups || [];
+    const [ath, lg, mx] = await Promise.all([
+      q(db.from('athletes').select('id, full_name, group_name, section, active')),
+      q(db.from('gym_log').select('athlete_id, workout, date').order('date', { ascending: false })),
+      db.from('gym_max').select('athlete_id, k, w').then(r => r.data || [], () => []),
+    ]);
+    const list = ath.filter(a => isActive(a) && groups.includes(a.group_name));
+    const t = today(), d30 = new Date(Date.now() - 29 * 864e5).toLocaleDateString('sv-SE');
+    const rows = list.map(a => {
+      const l = lg.filter(x => String(x.athlete_id) === String(a.id));
+      return { a, n30: l.filter(x => x.date >= d30).length, all: l.length, last: l[0], max: mx.filter(x => String(x.athlete_id) === String(a.id)) };
+    }).sort((x, y) => y.n30 - x.n30 || y.all - x.all || String(x.a.full_name).localeCompare(String(y.a.full_name), 'uk'));
+    const active = rows.filter(r => r.n30).length;
+    $('#view').innerHTML = `${hero}
+      <div class="stats"><div class="stat"><b>${active}</b><span>тренувались за 30 днів</span></div><div class="stat"><b>${rows.reduce((s, r) => s + r.n30, 0)}</b><span>тренувань за 30 днів</span></div><div class="stat"><b>${rows.length}</b><span>у групі</span></div></div>
+      <div class="list gy-tbl">${rows.map(r => `<div class="row" style="cursor:default"><div class="grow"><strong>${esc(r.a.full_name)}<small>${esc(r.a.section || '')}</small></strong>
+          <span>${r.last ? `Останнє: ${esc((G.workouts[Number(r.last.workout) - 1] || {}).name || '')}, ${fmtDate(r.last.date, { day: 'numeric', month: 'short' })}${r.last.date === t ? ' · сьогодні' : ''}` : 'Ще не відмічав'}${r.max.length ? ' · ' + r.max.map(m => `${esc(((G.maxNames || {})[m.k] || m.k).split(',')[0])}: ${m.w} W`).join(', ') : ''}</span></div>
+          <div class="gy-cnt">${r.n30}<small>за 30 дн.</small></div><div class="gy-cnt">${r.all}<small>усього</small></div></div>`).join('') || '<div class="empty">У вибраних групах немає спортсменів.</div>'}</div>`;
+    $('#view').onclick = e => { const tb = e.target.closest('[data-gytab]'); if (tb) { state.gyTab = tb.dataset.gytab; render(); } };
+  }
+
+  // ----- Сенсей: редагування гайду -----
+  async function gySave(G) {
+    await q(db.from('gym_guide').upsert({ key: 'main', data: G, updated_at: new Date().toISOString() }));
+    GY = { data: G, at: Date.now() };
+  }
+  function gyEditor(G, hero) {
+    const wi = Math.min(state.gyW || 0, G.workouts.length - 1), W = G.workouts[wi];
+    $('#view').innerHTML = `${hero}
+      <div class="panel"><strong>Хто бачить розділ</strong>
+        ${GROUPS.map(g => `<label class="check"><input type="checkbox" data-gygrp="${esc(g)}" ${(G.groups || []).includes(g) ? 'checked' : ''}>${esc(g)} група</label>`).join('')}
+        <p class="muted small" style="margin:8px 0 0">Спортсмени цих груп бачать «Зал» у вкладці «Тренування». Батьки — ні.</p></div>
+      <div class="chips seg gy-seg" style="margin-top:12px">${G.workouts.map((w, i) => `<button type="button" class="chip ${i === wi ? 'on' : ''}" data-gyw="${i}">${esc(w.name)}</button>`).join('')}</div>
+      <div class="list">${W.items.map((it, ii) => `<div class="row gy-ed-it" style="cursor:default"><span class="gy-n">${ii + 1}</span>
+          <div class="grow"><strong>${esc(it.title)}</strong><span>${gyMin(it) ? gyMinTxt(gyMin(it)) : esc(it.meta || '')}</span></div>
+          <div class="gy-mv"><button type="button" data-gyup="${ii}" aria-label="Вище" ${ii ? '' : 'disabled'}>↑</button><button type="button" data-gydn="${ii}" aria-label="Нижче" ${ii < W.items.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-gyed="${ii}" aria-label="Редагувати">${icon('pen')}</button></div></div>`).join('')}</div>
+      <div class="bar" style="margin-top:12px"><button type="button" class="btn light" style="flex:1" data-gynew="int">+ Інтервали (з таймером)</button><button type="button" class="btn light" style="flex:1" data-gynew="ex">+ Список вправ</button></div>
+      <button type="button" class="btn light wide" data-gyhead="1">${icon('pen')}Назва і опис гайду</button>`;
+    $('#view').onclick = async e => {
+      const tb = e.target.closest('[data-gytab]'); if (tb) { state.gyTab = tb.dataset.gytab; render(); return; }
+      const w = e.target.closest('[data-gyw]'); if (w) { state.gyW = Number(w.dataset.gyw); gyEditor(G, hero); return; }
+      const up = e.target.closest('[data-gyup],[data-gydn]');
+      if (up) { const i = Number(up.dataset.gyup ?? up.dataset.gydn), j = up.dataset.gyup != null ? i - 1 : i + 1;
+        [W.items[i], W.items[j]] = [W.items[j], W.items[i]]; await gySave(G); gyEditor(G, hero); return; }
+      const ed = e.target.closest('[data-gyed]'); if (ed) { gyItemForm(G, W, Number(ed.dataset.gyed)); return; }
+      const nw = e.target.closest('[data-gynew]');
+      if (nw) { const it = nw.dataset.gynew === 'int'
+          ? { title: 'Новий пункт', interval: { summary: ['10 хв', '10 раундів'], rows: [{ t: '30 с', p: 'Робота', i: '', lvl: 4, ph: 'work' }, { t: '30 с', p: 'Відпочинок', i: '', lvl: 2, ph: 'rest' }], timer: null } }
+          : { title: 'Новий пункт', blocks: [{ name: 'Вправи', rows: [{ n: 'Вправа', v: '3 × 10' }] }] };
+        gyItemForm(G, W, W.items.length, it); return; }
+      if (e.target.closest('[data-gyhead]')) {
+        openForm({ title: 'Назва і опис гайду', values: G,
+          fields: [{ name: 'title', label: 'Назва', required: true }, { name: 'subtitle', label: 'Опис', type: 'textarea', rows: 3 }, { name: 'watts_note', label: 'Примітка про ватти (під шкалою RPE)', type: 'textarea', rows: 2 }],
+          onSave: async o => { Object.assign(G, o); await gySave(G); } });
+      }
+    };
+    $('#view').querySelectorAll('[data-gygrp]').forEach(c => c.onchange = async () => {
+      G.groups = [...$('#view').querySelectorAll('[data-gygrp]:checked')].map(x => x.dataset.gygrp);
+      await gySave(G); toast('Збережено');
+    });
+  }
+  // «15 с», «1 хв», «2,5 хв», «1:30» → секунди
+  function gySec(s) {
+    s = String(s || '').trim().replace(',', '.');
+    let m = /^(\d+):(\d{1,2})$/.exec(s); if (m) return Number(m[1]) * 60 + Number(m[2]);
+    m = /^(\d+(?:\.\d+)?)\s*(хв|мин|m)/i.exec(s); if (m) return Math.round(Number(m[1]) * 60);
+    m = /^(\d+(?:\.\d+)?)/.exec(s); return m ? Math.round(Number(m[1])) : 0;
+  }
+  // Фаза рядка для таймера: як записано, або з таймера пункту, або з рівня
+  function gyRowPh(tb, r, ri) {
+    if (r.ph) return r.ph;
+    const st = tb.timer && tb.timer.mode === 'interval' && tb.timer.cfg && tb.timer.cfg.steps;
+    if (st && st[ri]) return st[ri].k;
+    if (tb.timer && tb.timer.mode === 'emom') return 'emom';
+    return Number(r.lvl) >= 3 ? 'work' : 'rest';
+  }
+  // Таймер з рядків: фаза кожного рядка + кількість раундів
+  function gyBuildTimer(tb, mode, rounds) {
+    if (mode === 'none') return null;
+    if (mode === 'emom') { const every = gySec((tb.rows[0] || {}).t) || 60; return { mode: 'emom', cfg: { every, rounds: rounds * Math.max(1, tb.rows.length), sets: 1, setRest: 0 } }; }
+    const steps = tb.rows.map(r => ({ k: r.ph === 'rest' ? 'rest' : 'work', d: gySec(r.t) })).filter(x => x.d > 0 && x.k);
+    if (!steps.length) return null;
+    return { mode: 'interval', cfg: { steps, rounds, sets: 1, setRest: 0, roundRest: 0 } };
+  }
+  function gyItemForm(G, W, ii, fresh) {
+    const isNew = !!fresh, it = fresh || W.items[ii];
+    const tabs = it.parts || (it.interval ? [it.interval] : []);
+    let partsMode = !!it.parts;
+    const lvSel = (v, nm) => `<select name="${nm}">${[1, 2, 3, 4, 5].map(l => `<option value="${l}" ${Number(v) === l ? 'selected' : ''}>${l} — ${GY_LVN[l]}</option>`).join('')}</select>`;
+    const rowInt = (tb, r, ri) => `<div class="gy-ed-row" data-r="int"><div class="gy-g2">
+        <label>Час<input name="t" value="${esc(r.t || '')}" placeholder="15 с"></label><label>Що робити<input name="p" value="${esc(r.p || '')}" placeholder="Максимальний вибух"></label></div>
+        <label>Пояснення<input name="i" value="${esc(r.i || '')}"></label>
+        <div class="gy-g2"><label>Рівень${lvSel(r.lvl || 3, 'lvl')}</label>
+          <label>У таймері<select name="ph"><option value="work" ${gyRowPh(tb, r, ri) !== 'rest' ? 'selected' : ''}>Робота</option><option value="rest" ${gyRowPh(tb, r, ri) === 'rest' ? 'selected' : ''}>Відпочинок</option></select></label></div>
+        <label>Відео (посилання YouTube)<input name="u" value="${esc(r.u ? (/^[\w-]{11}$/.test(r.u) ? 'https://youtu.be/' + r.u : r.u) : '')}" placeholder="необовʼязково"></label>
+        <label class="check"><input type="checkbox" name="max" ${r.max ? 'checked' : ''}>Показати спортсмену його максимум з тесту</label>
+        <button type="button" class="gy-ed-del" data-del>Видалити рядок</button></div>`;
+    const rowEx = r => `<div class="gy-ed-row" data-r="ex"><label>Вправа<input name="n" value="${esc(r.n || '')}"></label>
+        <label>Підходи / повторення<input name="v" value="${esc(r.v || '')}"></label>
+        <label>Відео (посилання YouTube)<input name="u" value="${esc(r.u ? (/^[\w-]{11}$/.test(r.u) ? 'https://youtu.be/' + r.u : r.u) : '')}" placeholder="необовʼязково"></label>
+        <button type="button" class="gy-ed-del" data-del>Видалити рядок</button></div>`;
+    const tmMode = tb => !tb.timer ? 'none' : tb.timer.mode === 'emom' ? 'emom' : 'interval';
+    const tmRounds = tb => !tb.timer ? 1 : tb.timer.mode === 'emom' ? Math.max(1, Math.round(tb.timer.cfg.rounds / Math.max(1, (tb.rows || []).length))) : tb.timer.cfg.rounds || 1;
+    const tabInt = (tb, ti) => tb.rest
+      ? `<div class="gy-ed-tb" data-tb="rest"><h5>Пасивне відновлення</h5><div class="gy-g2"><label>Час<input name="rest" value="${esc(tb.rest)}"></label><label>Опис<input name="text" value="${esc(tb.text || '')}"></label></div>
+          <button type="button" class="gy-ed-del" data-deltb>Видалити блок</button></div>`
+      : `<div class="gy-ed-tb" data-tb="int"><h5>${partsMode ? 'Частина' : 'Інтервали'}</h5>
+          <label>Підпис блоку (частини через «·»)<input name="summary" value="${esc((tb.summary || []).join(' · '))}" placeholder="15 хв · 15 раундів"></label>
+          <div class="gy-g2"><label>Таймер<select name="tm"><option value="interval" ${tmMode(tb) === 'interval' ? 'selected' : ''}>Інтервали</option><option value="emom" ${tmMode(tb) === 'emom' ? 'selected' : ''}>EMOM</option><option value="none" ${tmMode(tb) === 'none' ? 'selected' : ''}>Без таймера</option></select></label>
+            <label>Раунди<input name="rounds" type="number" min="1" max="99" value="${tmRounds(tb)}"></label></div>
+          <div data-rows>${(tb.rows || []).map((r, ri) => rowInt(tb, r, ri)).join('')}</div>
+          <button type="button" class="btn light gy-ed-add" data-addrow="int">+ Рядок</button>
+          ${partsMode ? '<button type="button" class="gy-ed-del" data-deltb>Видалити блок</button>' : ''}</div>`;
+    const tabEx = b => `<div class="gy-ed-tb" data-tb="ex"><h5>Блок вправ</h5>
+        <div class="gy-g2"><label>Назва блоку<input name="name" value="${esc(b.name || '')}"></label><label>Сети<input name="sets" value="${esc(b.sets || '')}" placeholder="напр. 3 сети"></label></div>
+        <div data-rows>${(b.rows || []).map(rowEx).join('')}</div>
+        <button type="button" class="btn light gy-ed-add" data-addrow="ex">+ Вправа</button>
+        <button type="button" class="gy-ed-del" data-deltb>Видалити блок</button></div>`;
+    const extra = `<div id="gyTabs">${tabs.map(tabInt).join('')}${(it.blocks || []).map(tabEx).join('')}</div>
+      <div class="bar" style="margin-top:10px">${it.parts || it.interval ? `<button type="button" class="btn light" style="flex:1" data-addtb="int">+ Частина</button><button type="button" class="btn light" style="flex:1" data-addtb="rest">+ Пасивне відновлення</button>` : `<button type="button" class="btn light" style="flex:1" data-addtb="ex">+ Блок вправ</button>`}</div>`;
+    openForm({
+      title: isNew ? 'Новий пункт' : `Пункт ${ii + 1}`,
+      values: { title: it.title, short: it.short || '', note: it.note || '', callout: (it.callout || []).join('\n\n'), min: it.min || '', meta: it.meta || '', strength: !!it.strength },
+      fields: [
+        { name: 'title', label: 'Назва', required: true },
+        { name: 'short', label: 'Коротка назва для смуги зверху', attrs: 'placeholder="напр. Спринти"' },
+        { name: 'note', label: 'Примітка під назвою', type: 'textarea', rows: 2 },
+        { name: 'callout', label: 'Виділений блок «Мета / Як працювати» (абзаци — через порожній рядок, **жирний**)', type: 'textarea', rows: 4 },
+        { name: 'min', label: 'Тривалість, хв (якщо не вказано в підписі блоку)', attrs: 'inputmode="decimal"' },
+        { name: 'meta', label: 'Підпис у смузі, якщо немає хвилин', attrs: 'placeholder="напр. 4 × 5"' },
+        { name: 'strength', label: 'Це силова робота', type: 'checkbox' },
+      ],
+      extra,
+      onSave: async o => {
+        const dlg = $('#dlg');
+        const val = (el, n) => { const x = el.querySelector(`[name="${n}"]`); return x ? (x.type === 'checkbox' ? x.checked : x.value.trim()) : ''; };
+        const vid = s => { if (!s) return undefined; const id = gyYt(s); return id || s; };
+        const nt = { title: o.title, short: o.short || undefined, note: o.note || undefined, meta: o.meta || undefined, strength: o.strength || undefined,
+          min: o.min ? Number(String(o.min).replace(',', '.')) || undefined : undefined,
+          callout: o.callout ? String(o.callout).split(/\n\s*\n/).map(s => s.trim()).filter(Boolean) : undefined };
+        const ints = [], blocks = [];
+        dlg.querySelectorAll('#gyTabs > [data-tb]').forEach(el => {
+          const k = el.dataset.tb;
+          if (k === 'rest') { const r = val(el, 'rest'); ints.push({ rest: r, text: val(el, 'text'), timer: gySec(r) ? { mode: 'countdown', cfg: { time: gySec(r) } } : null }); return; }
+          if (k === 'ex') { blocks.push({ name: val(el, 'name'), sets: val(el, 'sets') || undefined,
+            rows: [...el.querySelectorAll('[data-r="ex"]')].map(r => ({ n: val(r, 'n'), v: val(r, 'v') || undefined, u: vid(val(r, 'u')) })).filter(r => r.n) }); return; }
+          const tb = { summary: val(el, 'summary').split(/\s*[·•|]\s*/).map(s => s.trim()).filter(Boolean),
+            rows: [...el.querySelectorAll('[data-r="int"]')].map(r => ({ t: val(r, 't'), p: val(r, 'p'), i: val(r, 'i') || undefined, lvl: Number(val(r, 'lvl')) || 3,
+              ph: val(r, 'ph'), u: vid(val(r, 'u')), max: val(r, 'max') ? (partsMode ? 'bike' : (Object.keys(G.maxNames || {})[0] || 'bike')) : undefined })).filter(r => r.t || r.p) };
+          const old = tabs.find(x => x.rows && x.rows.some(r => r.max));
+          tb.rows.forEach(r => { if (r.max && old) r.max = old.rows.find(x => x.max).max; });
+          tb.timer = gyBuildTimer(tb, val(el, 'tm'), Math.max(1, Number(val(el, 'rounds')) || 1));
+          ints.push(tb);
+        });
+        if (ints.length) { if (ints.length > 1 || partsMode) nt.parts = ints; else nt.interval = ints[0]; }
+        if (blocks.length) nt.blocks = blocks;
+        Object.keys(nt).forEach(k => nt[k] === undefined && delete nt[k]);
+        if (isNew) W.items.push(nt); else W.items[ii] = nt;
+        await gySave(G);
+      },
+      onDelete: isNew ? null : async () => { W.items.splice(ii, 1); await gySave(G); },
+      deleteText: 'Пункт зникне з гайду для всіх спортсменів.',
+    });
+    const dlg = $('#dlg');
+    dlg.querySelector('#gyTabs').parentElement.addEventListener('click', e => {
+      const del = e.target.closest('[data-del]'); if (del) { del.closest('.gy-ed-row').remove(); return; }
+      const dt = e.target.closest('[data-deltb]'); if (dt) { dt.closest('.gy-ed-tb').remove(); return; }
+      const ar = e.target.closest('[data-addrow]');
+      if (ar) { const box = ar.closest('.gy-ed-tb').querySelector('[data-rows]');
+        box.insertAdjacentHTML('beforeend', ar.dataset.addrow === 'int' ? rowInt({}, { lvl: 3 }, 99) : rowEx({})); return; }
+      const at = e.target.closest('[data-addtb]');
+      if (at) { const k = at.dataset.addtb, box = dlg.querySelector('#gyTabs');
+        box.insertAdjacentHTML('beforeend', k === 'ex' ? tabEx({ name: 'Вправи', rows: [{}] }) : k === 'rest' ? tabInt({ rest: '2 хв', text: 'Пасивне відновлення' }) : tabInt({ summary: ['Частина'], rows: [{ t: '15 с', p: '', lvl: 5, ph: 'work' }, { t: '45 с', p: '', lvl: 2, ph: 'rest' }], timer: { mode: 'interval', cfg: { rounds: 5 } } }));
+        if (k !== 'ex' && box.querySelectorAll('[data-tb]').length > 1) partsMode = true; }
+    });
   }
 
   // ----- Завдання на тренування -----
@@ -9905,13 +10342,14 @@ end $$;\n` });
   // ----- Повноекранний таймер -----
   let tmRun = null;
   const TM_C = 2 * Math.PI * 92;
-  function tmOpen(mode, saved) {
+  function tmOpen(mode, saved, custom) {
     tmClose(true);
     const sw = mode === 'stopwatch';
     let ph, acc = 0;
     if (saved) { ph = saved.ph || []; acc = saved.total || 0; }
-    else { ph = sw ? [] : tmPhases(mode, tmS[mode], tmS.prep); ph.forEach(p => { p.a = acc; acc += p.d * 1000; p.b = acc; }); }
-    const name = saved ? saved.name : (!sw && tmCurPreset(mode) || {}).name || TM_MODES.find(([k]) => k === mode)[1];
+    else { ph = sw ? [] : tmPhases(mode, custom ? custom.cfg : tmS[mode], tmS.prep); ph.forEach(p => { p.a = acc; acc += p.d * 1000; p.b = acc; }); }
+    // custom — готовий таймер з розділу «Зал»: свої налаштування, без зміни збережених у таймері
+    const name = saved ? saved.name : custom ? custom.name : (!sw && tmCurPreset(mode) || {}).name || TM_MODES.find(([k]) => k === mode)[1];
     const R = tmRun = { mode, sw, ph, total: acc, base: 0, t0: 0, running: false, laps: [], last: { i: -1, s: null }, done: false, name, srcs: [] };
     if (saved) { R.base = saved.base || 0; R.t0 = saved.t0 || 0; R.running = !!saved.running; R.laps = saved.laps || []; }
     const el = document.createElement('div');
@@ -10060,10 +10498,11 @@ end $$;\n` });
       el.classList.toggle('hot', R.mode === 'countdown' && sec <= 10 && p.k === 'work');
       phEl.textContent = R.mode === 'countdown' && p.k === 'work' ? 'Відлік' : R.mode === 'emom' && p.k === 'work' ? 'Хвилина ' + p.r : p.nw > 1 ? `Робота ${p.wn}/${p.nw}` : TM_PH[p.k];
       tm.textContent = tmFmt(sec);
-      const works = R.ph.filter(x => x.k === 'work'), rounds = (tmS[R.mode] || {}).rounds;
+      // Раунди й сети — з самих етапів (так правильно і для готових таймерів із розділу «Зал»)
+      const works = R.ph.filter(x => x.k === 'work'), rounds = works.reduce((m, x) => Math.max(m, x.r || 0), 0), sets = works.reduce((m, x) => Math.max(m, x.s || 0), 0);
       const cur = p.r ? p : R.ph.find(x => x.k === 'work');
       if (R.mode === 'countdown') sub.textContent = '';
-      else if (cur) sub.innerHTML = `Раунд ${cur.r}/${rounds}${cur.s && tmS[R.mode].sets > 1 ? `<i>·</i>${R.mode === 'tabata' ? 'Табата' : 'Сет'} ${cur.s}/${tmS[R.mode].sets}` : ''}`;
+      else if (cur) sub.innerHTML = `Раунд ${cur.r}/${rounds}${cur.s && sets > 1 ? `<i>·</i>${R.mode === 'tabata' ? 'Табата' : 'Сет'} ${cur.s}/${sets}` : ''}`;
       const nx = R.ph[i + 1];
       el.querySelector('.tm-next').innerHTML = nx ? `Далі: <b>${nx.k === 'work' && R.mode === 'emom' ? 'Хвилина ' + nx.r : nx.nw > 1 ? `Робота ${nx.wn}/${nx.nw}` : TM_PH[nx.k]}</b> ${tmFmt(nx.d)}` : R.mode === 'countdown' ? '' : 'Останній етап';
       el.querySelector('.tm-left').textContent = R.mode === 'countdown' ? '' : 'Залишилось ' + tmFmt(Math.ceil((R.total - t) / 1000));
@@ -10085,12 +10524,12 @@ end $$;\n` });
     training: trainingView, plans: plansView, tests: testsView,
     schedule: scheduleView, events: eventsView, materials: materialsView,
     links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, program: programView, results: resultsView, messages: messagesView,
-    mtrain: memberTrainView, mteam: memberTeamView, warmup: warmupView,
+    mtrain: memberTrainView, mteam: memberTeamView, warmup: warmupView, gym: gymView,
   };
   // Що бачать батьки і спортсмени
   // Завжди доступні; решта — за перемикачами в «Керування командою»
-  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip', 'program'] : []), 'results']; }
-  const PARENT_ROUTE = { warmup: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
+  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery', 'gym'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip', 'program'] : []), 'results']; }
+  const PARENT_ROUTE = { warmup: 'training', gym: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
   // Нижня панель для тренера: вкладка → які екрани до неї належать
   const TABS = [['home', 'Головна'], ['attendance', 'Відмітки'], ['payments', 'Оплати'], ['athletes', 'Спортсмени'], ['chat', 'Чат']];
   const TAB_OF = { athlete: 'athletes', archive: 'athletes', rating: 'athletes' };
@@ -10114,7 +10553,7 @@ end $$;\n` });
       h.team.length && ['mteam', 'Команда', 'users'],
       kid && [kid, isAthleteM() ? 'Я' : ids.length > 1 ? 'Діти' : 'Дитина', 'kid']].filter(Boolean);
   }
-  const MEMBER_TAB_OF = { schedule: 'mtrain', plans: 'mtrain', timer: 'mtrain', links: 'mtrain',
+  const MEMBER_TAB_OF = { schedule: 'mtrain', plans: 'mtrain', timer: 'mtrain', links: 'mtrain', gym: 'mtrain',
     events: 'mteam', trip: 'mteam', program: 'mteam', rating: 'mteam', news: 'mteam', chat: 'mteam',
     messages: 'athlete', nutrition: 'athlete', sleep: 'athlete', recovery: 'athlete', recipes: 'athlete', join: 'home', settings: 'home' };
   // Куди веде «Назад» у батьків і спортсменів: у свій розділ
