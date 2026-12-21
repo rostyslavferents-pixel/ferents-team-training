@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferents Team · Підсумки 2026</title>
+<meta name="description" content="Рік Ferents Team: турніри, медалі, призери, табори й атестації 2026 року.">
+<meta property="og:title" content="Ferents Team · Підсумки 2026">
+<meta property="og:description" content="132 медалі, 14 турнірів, 5 країн. Рік, який ми пройшли разом.">
+<meta property="og:image" content="media/home-17.jpg">
+<meta name="theme-color" content="#07080b">
+<link rel="icon" href="../icons/karate-192.png">
+<link rel="preload" href="fonts/montserrat.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face { font-family:Mont; src:url(fonts/montserrat.woff) format('woff'); font-weight:100 900; font-display:swap; }
+@font-face { font-family:Manrope; src:url(../fonts/manrope.woff) format('woff'); font-weight:200 800; font-display:swap; }
+:root { --bg:#07080b; --bg2:#0e1016; --line:#ffffff14; --ink:#f4f4f5; --mut:#9ca3af; --red:#e0102f; --red2:#ff3b54; --gold:#e3b75a; --silver:#cfd5dd; --bronze:#d08a52; --r:22px; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%; }
+body { font-family:Manrope, system-ui, sans-serif; font-size:16px; line-height:1.55; overflow-x:hidden; }
+img, video { display:block; max-width:100%; }
+a { color:inherit; }
+.wrap { width:min(1180px, 100% - 40px); margin:0 auto; }
+.disp { font-family:Mont, sans-serif; letter-spacing:-.02em; }
+.kick { font-size:12px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--red2); }
+section { position:relative; }
+.sec { padding:120px 0; }
+.h2 { font-family:Mont, sans-serif; font-weight:800; font-size:clamp(34px, 6.4vw, 76px); line-height:1.02; letter-spacing:-.03em; margin:14px 0 20px; }
+.lead { color:var(--mut); font-size:clamp(16px, 2vw, 19px); max-width:620px; }
+/* grain */
+body::after { content:''; position:fixed; inset:-50%; pointer-events:none; z-index:100; opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-1%)} }
+/* top bar */
+.bar { position:fixed; top:0; left:0; right:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:16px 20px;
+  transition:background .4s, backdrop-filter .4s; }
+.bar.on { background:#07080bcc; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+.logo { display:flex; align-items:center; gap:10px; font-family:Mont; font-weight:800; font-size:13px; letter-spacing:.14em; text-decoration:none; }
+.logo i { width:12px; height:12px; background:var(--red); display:block; }
+.prog { position:fixed; top:0; left:0; height:2px; background:linear-gradient(90deg, var(--red), var(--gold)); z-index:60; width:0; }
+.nav { display:flex; gap:6px; }
+.nav a { font-size:13px; font-weight:700; text-decoration:none; padding:7px 12px; border-radius:99px; color:#d4d4d8; }
+.nav a:hover { background:#ffffff12; }
+@media (max-width:760px){ .nav { display:none; } }
+/* hero */
+.hero { height:100svh; min-height:600px; position:relative; overflow:hidden; display:flex; align-items:flex-end; }
+.hero video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.15); filter:saturate(.9) contrast(1.05); }
+.hero::before { content:''; position:absolute; inset:0; z-index:1; background:
+  radial-gradient(120% 80% at 50% 0%, transparent 30%, #07080b 92%), linear-gradient(180deg, #07080b99 0%, transparent 30%, transparent 55%, #07080b 100%); }
+.hero .in { position:relative; z-index:2; padding-bottom:9vh; width:min(1180px, 100% - 40px); margin:0 auto; }
+.year { font-family:Mont; font-weight:900; font-size:clamp(96px, 26vw, 340px); line-height:.82; letter-spacing:-.06em;
+  color:transparent; -webkit-text-stroke:2px #ffffffd9; display:flex; overflow:hidden; }
+.year span { display:inline-block; }
+.year .f { color:var(--red); -webkit-text-stroke:0; }
+.hero h1 { font-family:Mont; font-weight:600; font-size:clamp(22px, 3.4vw, 40px); line-height:1.15; margin-top:22px; max-width:760px; }
+.hero p { color:#d4d4d8; margin-top:14px; max-width:520px; }
+.scroll { position:absolute; right:24px; bottom:9vh; z-index:2; writing-mode:vertical-rl; font-size:11px; font-weight:800; letter-spacing:.3em; color:#ffffffaa; display:flex; align-items:center; gap:14px; }
+.scroll::after { content:''; width:1px; height:70px; background:linear-gradient(#fff, transparent); animation:sc 2s ease-in-out infinite; transform-origin:top; }
+@keyframes sc { 0%{transform:scaleY(0)} 50%{transform:scaleY(1)} 100%{transform:scaleY(1);opacity:0} }
+/* marquee */
+.mq { border-block:1px solid var(--line); overflow:hidden; padding:22px 0; background:var(--bg); }
+.mq .t { display:flex; gap:44px; width:max-content; animation:mq 38s linear infinite; font-family:Mont; font-weight:800; font-size:clamp(26px, 4vw, 44px); white-space:nowrap; }
+.mq .t span { color:transparent; -webkit-text-stroke:1px #ffffff55; }
+.mq .t b { color:var(--red); font-weight:800; }
+@keyframes mq { to { transform:translateX(-50%); } }
+/* stats */
+.stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; margin-top:50px; }
+.st { background:var(--bg); padding:34px 26px 28px; position:relative; overflow:hidden; }
+.st b { display:block; font-family:Mont; font-weight:800; font-size:clamp(46px, 7vw, 86px); line-height:1; letter-spacing:-.04em; }
+.st span { display:block; color:var(--mut); font-weight:600; margin-top:10px; }
+.st.big { grid-column:span 2; background:radial-gradient(120% 140% at 0% 0%, #e0102f33, transparent 60%), var(--bg); }
+.st.g b { color:var(--gold); } .st.s b { color:var(--silver); } .st.br b { color:var(--bronze); }
+@media (max-width:760px){ .stats { grid-template-columns:1fr 1fr; } .st { padding:24px 18px; } }
+.medbar { display:flex; height:14px; border-radius:99px; overflow:hidden; margin-top:26px; background:#ffffff10; }
+.medbar i { display:block; height:100%; width:0; transition:width 1.6s cubic-bezier(.2,.8,.2,1); }
+.medbar .g { background:linear-gradient(90deg, #f6d58a, var(--gold)); } .medbar .s { background:linear-gradient(90deg, #eef1f5, var(--silver)); } .medbar .b { background:linear-gradient(90deg, #eaa877, var(--bronze)); }
+.mlegend { display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; color:var(--mut); font-size:14px; font-weight:600; }
+.mlegend span::before { content:''; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; background:var(--c); }
+/* countries */
+.cn { display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; margin-top:44px; }
+.cn div { border:1px solid var(--line); border-radius:18px; padding:20px 18px; background:linear-gradient(180deg, #ffffff08, transparent); }
+.cn em { font-style:normal; font-size:34px; line-height:1; }
+.cn b { display:block; font-family:Mont; font-weight:600; font-size:17px; margin-top:12px; }
+.cn span { color:var(--mut); font-size:14px; }
+@media (max-width:760px){ .cn { grid-template-columns:1fr 1fr; } }
+/* timeline */
+.tl { position:relative; margin-top:60px; padding-left:46px; }
+.tl::before { content:''; position:absolute; left:15px; top:0; bottom:0; width:2px; background:var(--line); }
+.tl .fill { position:absolute; left:15px; top:0; width:2px; height:0; background:linear-gradient(var(--red), var(--gold)); box-shadow:0 0 18px var(--red); }
+.mo { font-family:Mont; font-weight:800; font-size:13px; letter-spacing:.2em; color:var(--mut); text-transform:uppercase; margin:46px 0 16px; position:relative; }
+.mo::before { content:''; position:absolute; left:-37px; top:3px; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--red); }
+.tc { position:relative; border:1px solid var(--line); border-radius:var(--r); background:var(--bg2); overflow:hidden; margin-bottom:16px; }
+.tc .row { display:flex; gap:18px; align-items:flex-start; padding:22px 22px 20px; cursor:pointer; }
+.tc .d { flex:none; width:64px; text-align:center; border-right:1px solid var(--line); padding-right:16px; }
+.tc .d b { display:block; font-family:Mont; font-weight:800; font-size:30px; line-height:1; }
+.tc .d span { font-size:12px; font-weight:700; color:var(--mut); text-transform:uppercase; letter-spacing:.08em; }
+.tc .m { flex:1; min-width:0; }
+.tc .lv { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--red2); margin-bottom:6px; }
+.tc h3 { font-family:Mont; font-weight:600; font-size:clamp(17px, 2.2vw, 22px); line-height:1.25; }
+.tc .pl { color:var(--mut); font-size:14px; margin-top:4px; }
+.md { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.md span { display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:14px; padding:5px 11px 5px 8px; border-radius:99px; background:#ffffff0d; }
+.md span::before { content:''; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff8, transparent 55%), var(--c); box-shadow:0 0 10px var(--c); }
+.tc .plus { flex:none; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; transition:transform .4s, background .3s; font-size:20px; line-height:1; color:var(--mut); }
+.tc.open .plus { transform:rotate(45deg); background:var(--red); color:#fff; border-color:var(--red); }
+.tc .who { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1); }
+.tc.open .who { grid-template-rows:1fr; }
+.tc .who > div { overflow:hidden; }
+.tc ul { list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:6px 18px; padding:4px 22px 22px 104px; }
+.tc li { display:flex; align-items:center; gap:9px; font-size:14.5px; font-weight:600; }
+.tc li i { width:10px; height:10px; border-radius:50%; background:var(--c); flex:none; }
+@media (max-width:640px){ .tc ul { padding-left:22px; } .tc .row { gap:14px; padding:18px 16px; } .tc .d { width:52px; padding-right:12px; } .tl { padding-left:34px; } .tl::before, .tl .fill { left:9px; } .mo::before { left:-31px; } }
+.tc.vid { min-height:330px; display:flex; flex-direction:column; justify-content:flex-end; border-color:#e0102f55; }
+.tc.vid video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; }
+.tc.vid::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 10%, #07080bee 75%); z-index:1; }
+.tc.vid .row, .tc.vid .who { position:relative; z-index:2; }
+.tc.vid .d { border-color:#ffffff30; }
+.star { display:inline-block; margin-bottom:8px; font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; background:var(--red); padding:5px 10px; border-radius:99px; }
+@media (max-width:700px){ .scroll { display:none; } }
+/* highlight */
+.hl { display:grid; grid-template-columns:1.1fr 1fr; gap:20px; margin-top:50px; }
+.hc { position:relative; border-radius:28px; overflow:hidden; min-height:560px; display:flex; flex-direction:column; justify-content:flex-end; padding:30px; isolation:isolate; }
+.hc video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.hc::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, transparent 25%, #07080bf2 88%); }
+.hc .n { font-family:Mont; font-weight:900; font-size:clamp(64px, 9vw, 120px); line-height:.9; letter-spacing:-.05em; }
+.hc h3 { font-family:Mont; font-weight:600; font-size:clamp(20px, 2.6vw, 28px); margin-top:12px; line-height:1.2; }
+.hc p { color:#d4d4d8; margin-top:8px; }
+@media (max-width:860px){ .hl { grid-template-columns:1fr; } .hc { min-height:480px; } }
+/* podium */
+.pod { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-top:50px; align-items:end; }
+.pc { border-radius:26px; padding:28px 22px; text-align:center; background:linear-gradient(180deg, #ffffff10, #ffffff03); border:1px solid var(--line); position:relative; overflow:hidden; }
+.pc .rk { font-family:Mont; font-weight:900; font-size:64px; line-height:1; color:transparent; -webkit-text-stroke:1.5px var(--c); }
+.pc b { display:block; font-family:Mont; font-weight:600; font-size:19px; margin-top:14px; line-height:1.25; }
+.pc span { color:var(--mut); font-size:13px; }
+.pc .md { justify-content:center; }
+.pc.p1 { order:2; padding-top:46px; border-color:#e3b75a66; background:radial-gradient(100% 80% at 50% 0%, #e3b75a2e, transparent 70%), #ffffff06; }
+.pc.p2 { order:1; } .pc.p3 { order:3; }
+@media (max-width:700px){ .pod { grid-template-columns:1fr; } .pc.p1, .pc.p2, .pc.p3 { order:0; } }
+.tools { display:flex; gap:10px; flex-wrap:wrap; margin:44px 0 18px; }
+.tools input { flex:1; min-width:200px; background:#ffffff0a; border:1px solid var(--line); color:var(--ink); font:inherit; font-size:15px; padding:13px 18px; border-radius:99px; outline:none; }
+.tools input:focus { border-color:#ffffff40; }
+.tools button { background:#ffffff0a; border:1px solid var(--line); color:var(--ink); font:inherit; font-weight:700; font-size:14px; padding:12px 18px; border-radius:99px; cursor:pointer; }
+.tools button.on { background:var(--ink); color:var(--bg); }
+.ppl { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; }
+.pp { display:flex; align-items:center; gap:14px; padding:14px 16px; border:1px solid var(--line); border-radius:16px; background:var(--bg2); }
+.pp .av { flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-family:Mont; font-weight:800; font-size:15px; background:linear-gradient(135deg, #e0102f, #7a0a1c); }
+.pp div { flex:1; min-width:0; }
+.pp b { display:block; font-weight:700; font-size:15px; line-height:1.25; }
+.pp span { font-size:12.5px; color:var(--mut); }
+.pp .dots { display:flex; gap:4px; flex:none; flex-wrap:wrap; max-width:76px; justify-content:flex-end; }
+.pp .dots i { width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff9, transparent 55%), var(--c); }
+.more { display:block; margin:24px auto 0; background:transparent; border:1px solid #ffffff30; color:var(--ink); font:inherit; font-weight:700; padding:14px 26px; border-radius:99px; cursor:pointer; }
+/* camps / gradings */
+.cg { display:grid; grid-template-columns:repeat(2, 1fr); gap:20px; margin-top:50px; }
+.ph { border:1.5px dashed #ffffff26; border-radius:26px; min-height:300px; padding:28px; display:flex; flex-direction:column; justify-content:flex-end; background:repeating-linear-gradient(135deg, #ffffff05 0 12px, transparent 12px 24px); }
+.ph b { font-family:Mont; font-weight:600; font-size:22px; }
+.ph span { color:var(--mut); margin-top:8px; }
+@media (max-width:760px){ .cg { grid-template-columns:1fr; } }
+/* video wall */
+.vw { columns:4 220px; column-gap:12px; margin-top:50px; }
+.vw figure { break-inside:avoid; margin-bottom:12px; border-radius:18px; overflow:hidden; position:relative; cursor:pointer; background:#111; }
+.vw video { width:100%; aspect-ratio:9/16; object-fit:cover; transition:transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.vw figure:hover video { transform:scale(1.05); }
+.vw figure::after { content:'▶'; position:absolute; right:12px; bottom:12px; width:36px; height:36px; border-radius:50%; background:#07080bb3; display:grid; place-items:center; font-size:12px; backdrop-filter:blur(6px); }
+.lb { position:fixed; inset:0; z-index:200; background:#000e; display:none; align-items:center; justify-content:center; }
+.lb.on { display:flex; }
+.lb video { max-height:92vh; max-width:94vw; border-radius:14px; }
+.lb button { position:absolute; top:18px; right:18px; width:48px; height:48px; border-radius:50%; border:0; background:#ffffff1f; color:#fff; font-size:22px; cursor:pointer; }
+/* thanks */
+.th { text-align:center; padding:160px 0 120px; overflow:hidden; }
+.th .big { font-family:Mont; font-weight:900; font-size:clamp(44px, 9vw, 130px); line-height:.95; letter-spacing:-.04em; }
+.th .big em { font-style:normal; color:var(--red); }
+.th p { color:#d4d4d8; font-size:clamp(17px, 2.2vw, 21px); max-width:680px; margin:28px auto 0; }
+.th .sig { margin-top:40px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; font-size:13px; color:var(--mut); }
+.osu { font-family:Mont; font-weight:900; font-size:clamp(70px, 18vw, 260px); line-height:.8; letter-spacing:-.06em; color:transparent; -webkit-text-stroke:1.5px #ffffff22; margin-top:60px; white-space:nowrap; }
+footer { border-top:1px solid var(--line); padding:30px 0 44px; color:var(--mut); font-size:13px; }
+footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+/* reveal */
+.rv { opacity:0; transform:translateY(40px); }
+.no-js .rv { opacity:1; transform:none; }
+@media (prefers-reduced-motion:reduce){ .rv { opacity:1!important; transform:none!important; } .mq .t, body::after { animation:none; } }
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="bar" id="bar"><a class="logo" href="#top"><i></i>FERENTS TEAM</a>
+  <nav class="nav"><a href="#year">Цифри</a><a href="#path">Турніри</a><a href="#stars">Призери</a><a href="#camps">Табори</a><a href="#video">Відео</a></nav></header>
+
+<section class="hero" id="top">
+  <video src="../video/home-17.mp4" poster="media/home-17.jpg" autoplay muted loop playsinline preload="auto"></video>
+  <div class="in">
+    <div class="kick" data-h>Ferents Team · Кіокушинкай карате</div>
+    <div class="year" aria-label="2026"><span>2</span><span>0</span><span>2</span><span class="f">6</span></div>
+    <h1 data-h>Рік, який ми пройшли разом</h1>
+    <p data-h>Турніри в п’яти країнах, Кубок світу у Вільнюсі, понад сотня медалей і ще більше перемог над собою. Ось як це було.</p>
+  </div>
+  <div class="scroll">ГОРТАЙ</div>
+</section>
+
+<div class="mq"><div class="t" id="mq"></div></div>
+
+<section class="sec" id="year"><div class="wrap">
+  <div class="kick rv">Рік у цифрах</div>
+  <h2 class="h2 rv">Рекордний сезон</h2>
+  <p class="lead rv">Від першого обласного старту у квітні до Різдвяного кубка в грудні. Кожна цифра тут — чиясь перемога.</p>
+  <div class="stats rv" id="stats"></div>
+  <div class="medbar rv" id="medbar"><i class="g"></i><i class="s"></i><i class="b"></i></div>
+  <div class="mlegend rv" id="mleg"></div>
+  <div class="cn" id="cn"></div>
+</div></section>
+
+<section class="sec" id="highlights" style="padding-top:20px"><div class="wrap">
+  <div class="kick rv">Головні моменти</div>
+  <h2 class="h2 rv">Сцени, які ми не забудемо</h2>
+  <div class="hl" id="hl"></div>
+</div></section>
+
+<section class="sec" id="path"><div class="wrap">
+  <div class="kick rv">Шлях року</div>
+  <h2 class="h2 rv">14 турнірів.<br>Місяць за місяцем</h2>
+  <p class="lead rv">Натисни на турнір, щоб побачити всіх призерів.</p>
+  <div class="tl" id="tl"><div class="fill" id="tlfill"></div></div>
+</div></section>
+
+<section class="sec" id="stars"><div class="wrap">
+  <div class="kick rv">Зала слави</div>
+  <h2 class="h2 rv">Наші призери</h2>
+  <p class="lead rv" id="starsLead"></p>
+  <div class="pod" id="pod"></div>
+  <div class="tools rv"><input id="q" type="search" placeholder="Знайди свого спортсмена…" autocomplete="off"><button data-s="" class="on">Усі</button><button data-s="Наварія">Наварія</button><button data-s="Сихів">Сихів</button></div>
+  <div class="ppl" id="ppl"></div>
+  <button class="more" id="more">Показати всіх</button>
+</div></section>
+
+<section class="sec" id="camps"><div class="wrap">
+  <div class="kick rv">Поза татамі</div>
+  <h2 class="h2 rv">Табори та атестації</h2>
+  <p class="lead rv">Літні й зимові табори, нові пояси та перші кю. Фото й історії додамо найближчим часом.</p>
+  <div class="cg">
+    <div class="ph rv"><b>Табори 2026</b><span>Тут будуть фото, дати й місця таборів</span></div>
+    <div class="ph rv"><b>Атестації 2026</b><span>Тут будуть атестації та нові пояси</span></div>
+  </div>
+</div></section>
+
+<section class="sec" id="video"><div class="wrap">
+  <div class="kick rv">Відео</div>
+  <h2 class="h2 rv">Рік у кадрах</h2>
+  <p class="lead rv">Натисни на відео, щоб подивитися зі звуком.</p>
+  <div class="vw" id="vw"></div>
+</div></section>
+
+<section class="th"><div class="wrap">
+  <div class="big rv">Дякуємо,<br><em>батьки</em></div>
+  <p class="rv">За ранні виїзди, довгі дороги, підтримку на трибунах і віру в кожного спортсмена. Без вас цього року не було б. До зустрічі у 2027 — попереду ще більше.</p>
+  <div class="sig rv">Сенсей Ростислав Ференц · Ferents Team</div>
+  <div class="osu" id="osu">OSU! · 2027 · OSU! · 2027</div>
+</div></section>
+
+<footer><div class="wrap"><span>© Ferents Team, 2026</span><span>Наварія · Сихів · Львів</span></div></footer>
+
+<div class="lb" id="lb"><button aria-label="Закрити">✕</button><video controls playsinline></video></div>
+
+<script>
+const D = {"tours": [{"date": "2026-04-02", "name": "Чемпіонат Львівської області", "city": "Львів", "country": "Україна", "level": "Обласний", "g": 0, "s": 1, "b": 0, "n": 1, "people": [{"n": "Новицький Тадей", "p": "2"}]}, {"date": "2026-04-25", "name": "Перший крок", "city": "Львів", "country": "Україна", "level": "Для початківців", "g": 0, "s": 1, "b": 0, "n": 1, "people": [{"n": "Козарик Тарас", "p": "2"}]}, {"date": "2026-04-26", "name": "Кубок Львівської області", "city": "Львів", "country": "Україна", "level": "Обласний", "g": 1, "s": 1, "b": 0, "n": 2, "people": [{"n": "Вороновська Вікторія", "p": "1"}, {"n": "Кушнір Лукʼян", "p": "2"}]}, {"date": "2026-04-26", "name": "Чемпіонат Львівської області", "city": "Львів", "country": "Україна", "level": "Обласний", "g": 2, "s": 2, "b": 1, "n": 5, "people": [{"n": "Голумєєв Василь", "p": "1"}, {"n": "Голумєєв Михайло", "p": "1"}, {"n": "Дорофей Остап", "p": "2"}, {"n": "Кравчишин Марк", "p": "2"}, {"n": "Брезмен Юлія", "p": "3"}]}, {"date": "2026-05-17", "name": "Бійці Нації 2", "city": "Київ", "country": "Україна", "level": "Чемпіонат України", "g": 0, "s": 0, "b": 1, "n": 1, "people": [{"n": "Ільчишин Олександра", "p": "3"}]}, {"date": "2026-05-30", "name": "Чемпіонат України", "city": "Кропивницький", "country": "Україна", "level": "Чемпіонат України", "g": 3, "s": 1, "b": 1, "n": 5, "people": [{"n": "Вороновська Вікторія", "p": "1"}, {"n": "Голумєєв Михайло", "p": "1"}, {"n": "Скрипка Максим", "p": "1"}, {"n": "Кочера Назарій", "p": "2"}, {"n": "Продиус Роксолана", "p": "3"}]}, {"date": "2026-09-19", "name": "European Fullcontact Karate Cup for Clubs", "city": "Кельце", "country": "Польща", "level": "Кубок Європи", "g": 3, "s": 1, "b": 2, "n": 6, "people": [{"n": "Вороновська Вікторія", "p": "1"}, {"n": "Продиус Роксолана", "p": "1"}, {"n": "Скрипка Максим", "p": "1"}, {"n": "Голумєєв Михайло", "p": "2"}, {"n": "Голумєєв Василь", "p": "3"}, {"n": "Кравчишин Марк", "p": "3"}]}, {"date": "2026-10-03", "name": "Чемпіонат Європи", "city": "Рига", "country": "Латвія", "level": "Чемпіонат Європи", "g": 0, "s": 0, "b": 1, "n": 1, "people": [{"n": "Скрипка Максим", "p": "3"}]}, {"date": "2026-10-18", "name": "Кубок Львівської області", "city": "Львів", "country": "Україна", "level": "Обласний", "g": 6, "s": 4, "b": 1, "n": 11, "people": [{"n": "Вороновська Вікторія", "p": "1"}, {"n": "Голумєєв Василь", "p": "1"}, {"n": "Голумєєв Михайло", "p": "1"}, {"n": "Дорофей Остап", "p": "1"}, {"n": "Продиус Роксолана", "p": "1"}, {"n": "Яремчук Богдан", "p": "1"}, {"n": "Ільчишин Олександра", "p": "2"}, {"n": "Козарик Тарас", "p": "2"}, {"n": "Кравчишин Марк", "p": "2"}, {"n": "Кушнір Лукʼян", "p": "2"}, {"n": "Кочера Назарій", "p": "3"}]}, {"date": "2026-11-01", "name": "Відкритий Кубок Лева «Kanku»", "city": "Львів", "country": "Україна", "level": "Відкритий турнір", "g": 0, "s": 1, "b": 1, "n": 2, "people": [{"n": "Дорофей Остап", "p": "2"}, {"n": "Новицький Тадей", "p": "3"}]}, {"date": "2026-11-07", "name": "Batumi Open", "city": "Батумі", "country": "Грузія", "level": "Міжнародний", "g": 1, "s": 1, "b": 0, "n": 2, "people": [{"n": "Продиус Роксолана", "p": "1"}, {"n": "Вороновська Вікторія", "p": "2"}]}, {"date": "2026-12-06", "name": "IPPON CUP 2026", "city": "Вільнюс", "country": "Литва", "level": "Кубок світу", "g": 5, "s": 3, "b": 6, "n": 17, "people": [{"n": "Боярчук Максим", "p": "1"}, {"n": "Венгжин Маркіян", "p": "1"}, {"n": "Михальський Ярослав", "p": "1"}, {"n": "Одноріг Марко", "p": "1"}, {"n": "Полуситок Вероніка", "p": "1"}, {"n": "Боярчук Ольга", "p": "2"}, {"n": "Кушнір Лукʼян", "p": "2"}, {"n": "Мельник Юстина", "p": "2"}, {"n": "Голумєєв Михайло", "p": "3"}, {"n": "Козарик Тарас", "p": "3"}, {"n": "Кочера Назарій", "p": "3"}, {"n": "Приймак Роман", "p": "3"}, {"n": "Свідзінська Наталія", "p": "3"}, {"n": "Собко Остап", "p": "3"}]}, {"date": "2026-12-13", "name": "Кубок України", "city": "Винники", "country": "Україна", "level": "Кубок України", "g": 2, "s": 0, "b": 5, "n": 14, "people": [{"n": "Вороновська Вікторія", "p": "1"}, {"n": "Петрович Анастасія", "p": "1"}, {"n": "Іванюк Юрій", "p": "3"}, {"n": "Дорофей Остап", "p": "3"}, {"n": "Подвірний Владислав", "p": "3"}, {"n": "Скрипка Максим", "p": "3"}, {"n": "Яремчук Богдан", "p": "3"}]}, {"date": "2026-12-19", "name": "Різдвяний кубок – 2026", "city": "Львів", "country": "Україна", "level": "Обласний", "g": 28, "s": 20, "b": 26, "n": 74, "people": [{"n": "Бабин Михайло", "p": "1"}, {"n": "Брезмен Юлія", "p": "1"}, {"n": "Венгжин Маркіян", "p": "1"}, {"n": "Глинянський Максим", "p": "1"}, {"n": "Голумєєв Михайло", "p": "1"}, {"n": "Долинський Матвій", "p": "1"}, {"n": "Дорофей Матвій", "p": "1"}, {"n": "Дудка Максим", "p": "1"}, {"n": "Думальський Гордій", "p": "1"}, {"n": "Залєвський Адам", "p": "1"}, {"n": "Костюк Данило", "p": "1"}, {"n": "Кочера Назарій", "p": "1"}, {"n": "Кравчишин Марк", "p": "1"}, {"n": "Курилець Данило", "p": "1"}, {"n": "Лазарчук Яків", "p": "1"}, {"n": "Мазур Єва", "p": "1"}, {"n": "Мельник Божена", "p": "1"}, {"n": "Микитин Емілія", "p": "1"}, {"n": "Мокусій Роман", "p": "1"}, {"n": "Ничкало Анастасія", "p": "1"}, {"n": "Паленик Марко", "p": "1"}, {"n": "Подоляк Марк", "p": "1"}, {"n": "Полуситок Вероніка", "p": "1"}, {"n": "Рипська Ангеліна", "p": "1"}, {"n": "Романів Максим", "p": "1"}, {"n": "Сербан Марія", "p": "1"}, {"n": "Сушинський Владислав", "p": "1"}, {"n": "Шостак Ірена", "p": "1"}, {"n": "Добуш Максим", "p": "2"}, {"n": "Думальський Данило", "p": "2"}, {"n": "Карпяк Святослав", "p": "2"}, {"n": "Мельник Юстина", "p": "2"}, {"n": "Михальський Ярослав", "p": "2"}, {"n": "Новицький Тадей", "p": "2"}, {"n": "Оверко Марко", "p": "2"}, {"n": "Пилипець Кирило", "p": "2"}, {"n": "Савчин Олег", "p": "2"}, {"n": "Свідзінська Наталія", "p": "2"}, {"n": "Трощілов Северин", "p": "2"}, {"n": "Федак Антон", "p": "2"}, {"n": "Федак Матвій", "p": "2"}, {"n": "Федак Олег", "p": "2"}, {"n": "Чабан Данило", "p": "2"}, {"n": "Чабанюк Ілай", "p": "2"}, {"n": "Шевчук Святослав", "p": "2"}, {"n": "Щекун Максим", "p": "2"}, {"n": "Юзва Дамір", "p": "2"}, {"n": "Юроца Елеонора", "p": "2"}, {"n": "Альфавіцький Захар", "p": "3"}, {"n": "Андрущакевич Максим", "p": "3"}, {"n": "Бабин Соломія", "p": "3"}, {"n": "Близник Марко", "p": "3"}, {"n": "Боярчук Ольга", "p": "3"}, {"n": "Герус Святослав", "p": "3"}, {"n": "Грималюк Олександр", "p": "3"}, {"n": "Джерук Еміліан", "p": "3"}, {"n": "Ковлига Максим", "p": "3"}, {"n": "Кушнір Демʼян", "p": "3"}, {"n": "Лосик Софія", "p": "3"}, {"n": "Масник Назар", "p": "3"}, {"n": "Одноріг Марко", "p": "3"}, {"n": "Полуситок Роман", "p": "3"}, {"n": "Проць Маркіян", "p": "3"}, {"n": "Рак Андрій", "p": "3"}, {"n": "Сербан Володимир", "p": "3"}, {"n": "Собко Остап", "p": "3"}, {"n": "Стеценко Демʼян", "p": "3"}, {"n": "Тучапська Вікторія", "p": "3"}, {"n": "Фаєвський Данило", "p": "3"}, {"n": "Хавка Макарій", "p": "3"}, {"n": "Хомин Матвій", "p": "3"}, {"n": "Чорненький Тимофій", "p": "3"}, {"n": "Шпаргала Марія", "p": "3"}, {"n": "Ярчук Андрій", "p": "3"}]}], "people": [{"n": "Вороновська Вікторія", "sec": "Сихів", "grp": "Старша", "g": 5, "s": 1, "b": 0}, {"n": "Голумєєв Михайло", "sec": "Наварія", "grp": "Старша", "g": 4, "s": 1, "b": 1}, {"n": "Продиус Роксолана", "sec": "Наварія", "grp": "Старша", "g": 3, "s": 0, "b": 1}, {"n": "Скрипка Максим", "sec": "Наварія", "grp": "Старша", "g": 2, "s": 0, "b": 2}, {"n": "Голумєєв Василь", "sec": "Наварія", "grp": "Старша", "g": 2, "s": 0, "b": 1}, {"n": "Венгжин Маркіян", "sec": "Сихів", "grp": "Середня", "g": 2, "s": 0, "b": 0}, {"n": "Полуситок Вероніка", "sec": "Наварія", "grp": "Середня", "g": 2, "s": 0, "b": 0}, {"n": "Дорофей Остап", "sec": "Сихів", "grp": "Старша", "g": 1, "s": 2, "b": 1}, {"n": "Кравчишин Марк", "sec": "Сихів", "grp": "Старша", "g": 1, "s": 2, "b": 1}, {"n": "Кочера Назарій", "sec": "Сихів", "grp": "Старша", "g": 1, "s": 1, "b": 2}, {"n": "Михальський Ярослав", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 1, "b": 0}, {"n": "Брезмен Юлія", "sec": "Наварія", "grp": "Старша", "g": 1, "s": 0, "b": 1}, {"n": "Одноріг Марко", "sec": "Наварія", "grp": "Молодша", "g": 1, "s": 0, "b": 1}, {"n": "Яремчук Богдан", "sec": "Наварія", "grp": "Старша", "g": 1, "s": 0, "b": 1}, {"n": "Бабин Михайло", "sec": "Наварія", "grp": "Молодша", "g": 1, "s": 0, "b": 0}, {"n": "Боярчук Максим", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Глинянський Максим", "sec": "Сихів", "grp": "Молодша", "g": 1, "s": 0, "b": 0}, {"n": "Долинський Матвій", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Дорофей Матвій", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Дудка Максим", "sec": "Наварія", "grp": "Молодша", "g": 1, "s": 0, "b": 0}, {"n": "Думальський Гордій", "sec": "Наварія", "grp": "Молодша", "g": 1, "s": 0, "b": 0}, {"n": "Залєвський Адам", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Костюк Данило", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Курилець Данило", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Лазарчук Яків", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Мазур Єва", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Мельник Божена", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Микитин Емілія", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Мокусій Роман", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Ничкало Анастасія", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Паленик Марко", "sec": "Наварія", "grp": "Молодша", "g": 1, "s": 0, "b": 0}, {"n": "Петрович Анастасія", "sec": "Наварія", "grp": "Старша", "g": 1, "s": 0, "b": 0}, {"n": "Подоляк Марк", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Рипська Ангеліна", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Романів Максим", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Сербан Марія", "sec": "Сихів", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Сушинський Владислав", "sec": "Сихів", "grp": "Молодша", "g": 1, "s": 0, "b": 0}, {"n": "Шостак Ірена", "sec": "Наварія", "grp": "Середня", "g": 1, "s": 0, "b": 0}, {"n": "Кушнір Лукʼян", "sec": "Сихів", "grp": "Старша", "g": 0, "s": 3, "b": 0}, {"n": "Козарик Тарас", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 2, "b": 1}, {"n": "Новицький Тадей", "sec": "Наварія", "grp": "Старша", "g": 0, "s": 2, "b": 1}, {"n": "Мельник Юстина", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 2, "b": 0}, {"n": "Ільчишин Олександра", "sec": "Наварія", "grp": "Старша", "g": 0, "s": 1, "b": 1}, {"n": "Боярчук Ольга", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 1, "b": 1}, {"n": "Свідзінська Наталія", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 1, "b": 1}, {"n": "Добуш Максим", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Думальський Данило", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Карпяк Святослав", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Оверко Марко", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Пилипець Кирило", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Савчин Олег", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Трощілов Северин", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Федак Антон", "sec": "Сихів", "grp": "Старша", "g": 0, "s": 1, "b": 0}, {"n": "Федак Матвій", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 1, "b": 0}, {"n": "Федак Олег", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Чабан Данило", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 1, "b": 0}, {"n": "Чабанюк Ілай", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Шевчук Святослав", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Щекун Максим", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 1, "b": 0}, {"n": "Юзва Дамір", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 1, "b": 0}, {"n": "Юроца Елеонора", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 1, "b": 0}, {"n": "Собко Остап", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 2}, {"n": "Іванюк Юрій", "sec": "Наварія", "grp": "Старша", "g": 0, "s": 0, "b": 1}, {"n": "Альфавіцький Захар", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Андрущакевич Максим", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Бабин Соломія", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Близник Марко", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Герус Святослав", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Грималюк Олександр", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Джерук Еміліан", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Ковлига Максим", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Кушнір Демʼян", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Лосик Софія", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Масник Назар", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Подвірний Владислав", "sec": "Сихів", "grp": "Старша", "g": 0, "s": 0, "b": 1}, {"n": "Полуситок Роман", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Приймак Роман", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Проць Маркіян", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Рак Андрій", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Сербан Володимир", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Стеценко Демʼян", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Тучапська Вікторія", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Фаєвський Данило", "sec": "Наварія", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Хавка Макарій", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Хомин Матвій", "sec": "Сихів", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Чорненький Тимофій", "sec": "Наварія", "grp": "Молодша", "g": 0, "s": 0, "b": 1}, {"n": "Шпаргала Марія", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 0, "b": 1}, {"n": "Ярчук Андрій", "sec": "Сихів", "grp": "Середня", "g": 0, "s": 0, "b": 1}], "tot": {"g": 51, "s": 36, "b": 45}, "athletes": 91};
+const MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const MN = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const FLAG = { 'Україна':'🇺🇦', 'Польща':'🇵🇱', 'Латвія':'🇱🇻', 'Грузія':'🇬🇪', 'Литва':'🇱🇹' };
+const C = { '1':'var(--gold)', '2':'var(--silver)', '3':'var(--bronze)' };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const VID = { 'IPPON CUP 2026':'home-17', 'Batumi Open':'home-5' };
+const $ = s => document.querySelector(s);
+const tot = D.tot, medals = tot.g + tot.s + tot.b;
+const countries = [...new Set(D.tours.map(t => t.country))];
+
+// marquee
+const cities = [...new Set(D.tours.map(t => t.city.split(',')[0]))];
+const mqHtml = cities.map(c => `<span>${esc(c)}</span><b>●</b>`).join('');
+$('#mq').innerHTML = mqHtml + mqHtml + mqHtml + mqHtml;
+
+// stats
+$('#stats').innerHTML = [
+  ['big', medals, 'медалей за рік'], ['', D.tours.length, 'турнірів'], ['', countries.length, 'країн'],
+  ['g', tot.g, 'золотих'], ['s', tot.s, 'срібних'], ['br', tot.b, 'бронзових'], ['', D.people.length, 'спортсменів-призерів'],
+].map(([c, n, l]) => `<div class="st ${c}"><b data-n="${n}">0</b><span>${l}</span></div>`).join('');
+$('#mleg').innerHTML = `<span style="--c:var(--gold)">Золото ${tot.g}</span><span style="--c:var(--silver)">Срібло ${tot.s}</span><span style="--c:var(--bronze)">Бронза ${tot.b}</span>`;
+$('#cn').innerHTML = countries.map(c => { const cs = [...new Set(D.tours.filter(t => t.country === c).map(t => t.city.split(',')[0]))];
+  return `<div class="rv"><em>${FLAG[c] || ''}</em><b>${esc(c)}</b><span>${cs.map(esc).join(', ')}</span></div>`; }).join('');
+
+// highlights
+const T = n => D.tours.find(t => t.name === n) || { g:0, s:0, b:0, n:0 };
+const ip = T('IPPON CUP 2026'), xm = T('Різдвяний кубок – 2026'), bt = T('Batumi Open');
+$('#hl').innerHTML = `
+  <div class="hc rv"><video src="../video/home-17.mp4" poster="media/home-17.jpg" muted loop playsinline preload="none" data-auto></video>
+    <div class="kick">Вільнюс · 6 грудня</div><div class="n">${ip.g + ip.s + ip.b}</div><h3>медалей на Кубку світу IPPON CUP 2026</h3><p>${ip.n} наших спортсменів на «Arena Vilnius» — ${ip.g} золотих, ${ip.s} срібних і ${ip.b} бронзових нагород.</p></div>
+  <div style="display:grid;gap:20px">
+    <div class="hc rv" style="min-height:270px"><video src="../video/home-5.mp4" poster="media/home-5.jpg" muted loop playsinline preload="none" data-auto></video>
+      <div class="kick">Батумі · 7 листопада</div><h3>Batumi Open: ${bt.g} золото і ${bt.s} срібло під прапором України</h3></div>
+    <div class="hc rv" style="min-height:270px"><video src="../video/home-15.mp4" poster="media/home-15.jpg" muted loop playsinline preload="none" data-auto></video>
+      <div class="kick">Львів · 19–20 грудня</div><h3>Різдвяний кубок: ${xm.g + xm.s + xm.b} медалі за два дні</h3></div>
+  </div>`;
+
+// timeline
+let html = '', lastM = -1;
+D.tours.forEach((t, i) => {
+  const d = new Date(t.date + 'T12:00'), m = d.getMonth();
+  if (m !== lastM) { html += `<div class="mo rv">${MN[m]}</div>`; lastM = m; }
+  const v = VID[t.name], dd = t.name.startsWith('Різдвяний') ? '19–20' : d.getDate();
+  html += `<article class="tc rv ${v ? 'vid' : ''}">${v ? `<video src="../video/${v}.mp4" poster="media/${v}.jpg" muted loop playsinline preload="none" data-auto></video>` : ''}
+    <div class="row"><div class="d"><b>${dd}</b><span>${MONTHS[m].slice(0, 3)}</span></div>
+      <div class="m">${v ? `<span class="star">${esc(t.level)}</span>` : `<span class="lv">${esc(t.level)}</span>`}<h3>${esc(t.name)}</h3><div class="pl">${FLAG[t.country] || ''} ${esc(t.city)}, ${esc(t.country)}</div>
+        <div class="md">${t.g ? `<span style="--c:var(--gold)">${t.g}</span>` : ''}${t.s ? `<span style="--c:var(--silver)">${t.s}</span>` : ''}${t.b ? `<span style="--c:var(--bronze)">${t.b}</span>` : ''}</div></div>
+      <span class="plus">+</span></div>
+    <div class="who"><div><ul>${t.people.map(p => `<li style="--c:${C[p.p]}"><i></i>${esc(p.n)}</li>`).join('')}</ul></div></div></article>`;
+});
+$('#tl').insertAdjacentHTML('beforeend', html);
+$('#tl').addEventListener('click', e => { const c = e.target.closest('.tc'); if (c) c.classList.toggle('open'); });
+
+// people
+const P = D.people;
+$('#starsLead').textContent = `${P.length} спортсменів піднімалися на п’єдестал у 2026 році. Знайди свого — і привітай ще раз.`;
+const dots = p => [...Array(p.g).fill(1), ...Array(p.s).fill(2), ...Array(p.b).fill(3)].map(k => `<i style="--c:${C[k]}"></i>`).join('');
+const ini = n => n.split(' ').slice(0, 2).map(x => x[0]).join('');
+$('#pod').innerHTML = P.slice(0, 3).map((p, i) => `<div class="pc p${i + 1} rv" style="--c:${['var(--gold)','var(--silver)','var(--bronze)'][i]}"><div class="rk">${i + 1}</div><b>${esc(p.n)}</b><span>${esc(p.sec)}</span>
+  <div class="md">${p.g ? `<span style="--c:var(--gold)">${p.g}</span>` : ''}${p.s ? `<span style="--c:var(--silver)">${p.s}</span>` : ''}${p.b ? `<span style="--c:var(--bronze)">${p.b}</span>` : ''}</div></div>`).join('');
+let sec = '', all = false;
+function drawP() {
+  const q = $('#q').value.trim().toLowerCase();
+  let L = P.filter(p => (!sec || p.sec === sec) && (!q || p.n.toLowerCase().includes(q)));
+  const cut = !all && !q && L.length > 24;
+  $('#ppl').innerHTML = (cut ? L.slice(0, 24) : L).map(p => `<div class="pp"><span class="av">${esc(ini(p.n))}</span><div><b>${esc(p.n)}</b><span>${esc(p.sec)}${p.grp ? ' · ' + esc(p.grp) : ''}</span></div><span class="dots">${dots(p)}</span></div>`).join('') || '<p class="lead">Нікого не знайдено.</p>';
+  $('#more').style.display = cut ? '' : 'none';
+}
+drawP();
+$('#q').addEventListener('input', drawP);
+document.querySelectorAll('.tools button').forEach(b => b.onclick = () => { document.querySelectorAll('.tools button').forEach(x => x.classList.toggle('on', x === b)); sec = b.dataset.s; drawP(); });
+$('#more').onclick = () => { all = true; drawP(); };
+
+// video wall
+const VW = ['home','home-2','home-3','home-4','home-6','home-7','home-8','home-9','home-10','home-11','home-12','home-13','home-14','home-16','home-18','home-19'];
+$('#vw').innerHTML = VW.map(v => `<figure class="rv" data-v="${v}"><video src="../video/${v}.mp4" poster="media/${v}.jpg" muted loop playsinline preload="none" data-auto></video></figure>`).join('');
+const lb = $('#lb'), lbv = lb.querySelector('video');
+$('#vw').addEventListener('click', e => { const f = e.target.closest('figure'); if (!f) return; lbv.src = `../video/${f.dataset.v}.mp4`; lbv.muted = false; lb.classList.add('on'); lbv.play().catch(() => {}); });
+lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'BUTTON') { lbv.pause(); lb.classList.remove('on'); } });
+
+// autoplay visible videos only
+const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { v.play().catch(() => {}); } else v.pause(); }), { rootMargin:'120px' });
+document.querySelectorAll('video[data-auto]').forEach(v => vio.observe(v));
+
+// top bar + progress
+addEventListener('scroll', () => {
+  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  $('#bar').classList.toggle('on', y > 60); $('#prog').style.width = (y / h * 100) + '%';
+}, { passive:true });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!window.gsap || reduce) { document.documentElement.classList.add('no-js'); countAll(); bar(); return; }
+  gsap.registerPlugin(ScrollTrigger);
+  // hero
+  gsap.from('.year span', { yPercent:110, duration:1.3, ease:'expo.out', stagger:.08, delay:.15 });
+  gsap.from('[data-h]', { y:30, opacity:0, duration:1, ease:'power3.out', stagger:.12, delay:.5 });
+  gsap.to('.hero video', { scale:1, ease:'none', scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:true } });
+  gsap.to('.hero .in', { y:-120, opacity:0, ease:'none', scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:true } });
+  // reveals
+  ScrollTrigger.batch('.rv', { start:'top 88%', once:true, onEnter: b => gsap.to(b, { opacity:1, y:0, duration:1.1, ease:'expo.out', stagger:.08 }) });
+  // counters + medal bar
+  ScrollTrigger.create({ trigger:'#stats', start:'top 80%', once:true, onEnter: () => { countAll(); } });
+  ScrollTrigger.create({ trigger:'#medbar', start:'top 90%', once:true, onEnter: bar });
+  // timeline fill
+  gsap.to('#tlfill', { height:'100%', ease:'none', scrollTrigger:{ trigger:'#tl', start:'top 60%', end:'bottom 60%', scrub:.4 } });
+  // highlight parallax
+  gsap.utils.toArray('.hc video').forEach(v => gsap.fromTo(v, { yPercent:-8, scale:1.15 }, { yPercent:8, ease:'none', scrollTrigger:{ trigger:v.parentElement, start:'top bottom', end:'bottom top', scrub:true } }));
+  // thanks
+  gsap.fromTo('#osu', { xPercent:10 }, { xPercent:-30, ease:'none', scrollTrigger:{ trigger:'.th', start:'top bottom', end:'bottom top', scrub:true } });
+})();
+function countAll() {
+  document.querySelectorAll('[data-n]').forEach(el => {
+    const n = +el.dataset.n, t0 = performance.now(), dur = 1800;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(n * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function bar() {
+  const m = D.tot.g + D.tot.s + D.tot.b, i = document.querySelectorAll('#medbar i');
+  [D.tot.g, D.tot.s, D.tot.b].forEach((v, k) => i[k].style.width = (v / m * 100) + '%');
+}
+</script>
+</body>
+</html>
