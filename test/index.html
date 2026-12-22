@@ -363,6 +363,67 @@
     .now .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); animation: pulse 1.8s infinite; }
     .now.soon { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--gold); }
     .now.soon .dot { animation: none; }
+    /* Гра «Додзьо» */
+    .gm { position: relative; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    .gm-svg { display: block; width: 100%; height: auto; }
+    .gm-svg .gmo { stroke: #1f2937; stroke-width: 13; stroke-linecap: round; }
+    .gm-svg .gmg { stroke-width: 9.5; stroke-linecap: round; }
+    .gm-svg .gml { stroke: #1f2937; stroke-width: 2; }
+    .gm-mat { fill: color-mix(in srgb, #2563eb 22%, var(--card)); }
+    .gm-line { fill: color-mix(in srgb, #dc2626 55%, var(--card)); }
+    .gm-hero { position: relative; background: var(--card); border-radius: var(--r, 16px); box-shadow: var(--hair, none), var(--sh-1, none); overflow: hidden; margin-bottom: 14px; padding-top: 6px; }
+    .gm-hero-t { padding: 10px 16px 0; }
+    .gm-hero-t b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+    .gm-hero-t span { font-size: 13px; color: var(--muted); }
+    .gm-menu .gm-rec { color: var(--gold-ink) !important; font-weight: 600; margin-top: 4px !important; }
+    .gm-board { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; background: var(--card); border-radius: 16px; padding: 10px 14px; box-shadow: var(--hair, none), var(--sh-1, none); }
+    .gm-board.one { grid-template-columns: 1fr; text-align: center; }
+    .gm-s small, .gm-mid small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+    .gm-s b { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .gm-s.ao { border-left: 5px solid #2563eb; padding-left: 10px; }
+    .gm-s.aka { border-right: 5px solid #dc2626; padding-right: 10px; text-align: right; }
+    .gm-mid { text-align: center; }
+    .gm-mid b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .gm-stage { position: relative; background: var(--card); border-radius: 16px; margin: 10px 0; overflow: hidden; box-shadow: var(--hair, none), var(--sh-1, none); }
+    .gm-call { position: absolute; left: 50%; top: 8px; transform: translate(-50%, 6px) scale(.9); font-size: 20px; font-weight: 800; padding: 4px 12px; border-radius: 10px;
+      background: var(--ink); color: var(--card); opacity: 0; transition: opacity .15s, transform .2s; white-space: nowrap; pointer-events: none; }
+    .gm-call.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .gm-call.ao { background: #2563eb; color: #fff; } .gm-call.aka { background: #dc2626; color: #fff; } .gm-call.ok { background: #16a34a; color: #fff; }
+    .gm-warn { position: absolute; right: 8px; top: 8px; background: #dc2626; color: #fff; border-radius: 12px; padding: 6px 12px 8px; opacity: 0; transform: scale(.85); transition: opacity .08s, transform .12s; overflow: hidden; pointer-events: none; min-width: 120px; }
+    .gm-warn.show { opacity: 1; transform: scale(1); }
+    .gm-warn b { display: block; font-size: 20px; font-weight: 800; }
+    .gm-warn small { font-size: 12px; opacity: .9; }
+    .gm-warn i { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #fff; transform-origin: left; }
+    .gm-warn.show i { animation: gm-shrink var(--d) linear forwards; }
+    @keyframes gm-shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    .gm-turn { text-align: center; font-weight: 700; font-size: 16px; color: var(--muted); min-height: 22px; margin: 0 0 10px; }
+    .gm-lbl { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin: 6px 2px 6px; }
+    .gm-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .gm-btn { border: 0; border-radius: 14px; padding: 12px 6px; min-height: 64px; font: inherit; color: var(--ink); background: var(--card); box-shadow: var(--hair, inset 0 0 0 1px var(--line)), var(--sh-1, none); transition: transform .08s, background .15s; }
+    .gm-btn b { display: block; font-size: 15px; font-weight: 700; }
+    .gm-btn small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .gm-btn.def { border-bottom: 3px solid #64748b; }
+    .gm-btn.att { border-bottom: 3px solid #2563eb; }
+    .gm-btn.tech { min-height: 84px; border-bottom: 3px solid var(--gold); }
+    .gm-btn.tap, .gm-btn:active { transform: scale(.95); }
+    .gm-btn.lit { background: var(--gold-soft); }
+    .gm-open .gm-btn.att { background: color-mix(in srgb, #16a34a 18%, var(--card)); animation: gm-pulse .5s ease-in-out infinite alternate; }
+    @keyframes gm-pulse { to { transform: scale(1.04); } }
+    .gm-wait .gm-grid { opacity: .55; pointer-events: none; }
+    .gm-ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(3px); z-index: 2; border-radius: 16px; padding: 12px; }
+    .gm-ov.show { display: flex; }
+    .gm-ov-b { background: var(--card); border-radius: 18px; padding: 20px 18px; text-align: center; box-shadow: var(--sh-2, 0 10px 30px #0003); max-width: 360px; }
+    .gm-ov-b p { margin: 8px 0; line-height: 1.45; }
+    .gm-ov-b .btn { margin-top: 10px; }
+    .gm-big { font-size: 28px; font-weight: 800; }
+    .gm-bar { height: 6px; border-radius: 3px; background: var(--line); margin: 14px 0; overflow: hidden; }
+    .gm-bar i { display: block; height: 100%; background: var(--gold); transform-origin: left; animation: gm-shrink var(--d) linear forwards; }
+    .gm-q { font-size: 22px; font-weight: 700; line-height: 1.3; margin: 18px 2px; min-height: 58px; }
+    .gm-opts { display: grid; gap: 10px; }
+    .gm-opt { border: 0; text-align: left; font: inherit; font-size: 16px; font-weight: 600; padding: 15px 16px; border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: var(--hair, inset 0 0 0 1px var(--line)), var(--sh-1, none); }
+    .gm-opt.ok { background: #16a34a; color: #fff; }
+    .gm-opt.bad { background: #dc2626; color: #fff; }
     /* Канікулярний розклад */
     .hol { background: var(--card); border-radius: var(--r, 16px); box-shadow: var(--hair, none), var(--sh-1, none); padding: 14px 16px; margin: 0 0 12px; }
     .hol.draft { box-shadow: inset 0 0 0 2px var(--gold); }
@@ -1852,7 +1913,7 @@
   const WEEKDAYS = ['', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
   const TITLES = {
     home: 'Особистий кабінет', athletes: 'Мої спортсмени', archive: 'Архів', attendance: 'Відвідування',
-    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', gym: 'Зал', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
+    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', gym: 'Зал', game: 'Гра «Додзьо»', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
   };
 
   // Стан фільтрів (зберігається між екранами)
@@ -4079,6 +4140,7 @@ notify pgrst, 'reload schema';`;
       ${gym ? hubCard('gym', 'dumbbell', 'Зал', `${esc(gym.G.workouts.map(w => w.name).join(' або '))} — у зручний для тебе час`) : ''}
       ${h.includes('plans') ? hubCard('plans', 'plans', 'Завдання від сенсея', nextPlan ? `Найближче: ${fmtDate(nextPlan.date, { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Що робити на тренуванні і вдома') : ''}
       ${h.includes('timer') ? hubCard('timer', 'timer', 'Таймер', 'Інтервали, Табата, EMOM, секундомір') : ''}
+      ${isAthleteM() ? hubCard('game', 'trophy', 'Гра «Додзьо»', 'Куміте, комбінації, терміни — побий свій рекорд') : ''}
       ${h.includes('links') ? hubCard('links', 'film', 'Відео', 'Ката, техніка й інші матеріали') : ''}
       ${h.includes('schedule') ? hubCard('schedule', 'clock', 'Розклад усієї команди', 'Дні, час і зал усіх груп') : ''}`;
   }
@@ -6849,6 +6911,397 @@ notify pgrst, 'reload schema';`;
     } catch (err) { btn.disabled = false; }
   });
 
+  // =====================================================================
+  //  ГРА «ДОДЗЬО»: куміте-бій, комбінація, знавець термінів (спортсмени й сенсей)
+  // =====================================================================
+  const GM_MODES = [
+    ['kumite', 'Куміте', 'Бій із суперником: блокуй атаку і контратакуй. Кожна перемога — суперник сильніший', 'перемог поспіль', 'shield'],
+    ['combo', 'Комбінація', 'Сенсей показує серію технік — повтори її. Щоразу на одну техніку довше', 'технік у серії', 'play'],
+    ['terms', 'Знавець термінів', '10 питань на час: команди, стійки, удари, блоки, оцінки', 'балів', 'note'],
+  ];
+  // Терміни: [термін, значення, категорія]
+  const GM_TERMS = [
+    ['Рей', 'поклон', 'cmd'], ['Ос', 'вітання, «зрозумів»', 'cmd'], ['Хаджіме', 'почати', 'cmd'], ['Яме', 'стоп', 'cmd'],
+    ['Мокусо', 'закрити очі, зосередитись', 'cmd'], ['Сейдза', 'сісти на коліна', 'cmd'], ['Йой', 'приготуватись', 'cmd'],
+    ['Мавате', 'поворот кругом', 'cmd'], ['Цузукете', 'продовжувати', 'cmd'], ['Кіай', 'бойовий вигук', 'cmd'],
+    ['Сенсей', 'вчитель', 'dojo'], ['Семпай', 'старший учень', 'dojo'], ['Кохай', 'молодший учень', 'dojo'], ['Додзьо', 'зал для тренувань', 'dojo'],
+    ['Карате-гі', 'кімоно для карате', 'dojo'], ['Обі', 'пояс', 'dojo'], ['Ката', 'формальний комплекс рухів', 'dojo'],
+    ['Куміте', 'поєдинок, спаринг', 'dojo'], ['Кіхон', 'базова техніка', 'dojo'],
+    ['Джодан', 'верхній рівень (голова)', 'lvl'], ['Чудан', 'середній рівень (корпус)', 'lvl'], ['Гедан', 'нижній рівень', 'lvl'],
+    ['Дзенкуцу-дачі', 'передня стійка', 'stance'], ['Кокуцу-дачі', 'задня стійка', 'stance'], ['Кіба-дачі', 'стійка вершника', 'stance'],
+    ['Некоаші-дачі', 'стійка кота', 'stance'], ['Хейко-дачі', 'природна стійка, ноги на ширині плечей', 'stance'], ['Камае', 'бойова позиція', 'stance'],
+    ['Цукі', 'прямий удар рукою', 'hand'], ['Гяку-цукі', 'зворотний удар дальньою рукою', 'hand'], ['Кізамі-цукі', 'удар ближньою рукою', 'hand'],
+    ['Ой-цукі', 'удар рукою з кроком', 'hand'], ['Уракен', 'удар тильною стороною кулака', 'hand'], ['Шуто', 'удар ребром долоні', 'hand'],
+    ['Мае-гері', 'прямий удар ногою вперед', 'leg'], ['Маваші-гері', 'круговий удар ногою', 'leg'], ['Йоко-гері', 'бічний удар ногою', 'leg'],
+    ['Уширо-гері', 'удар ногою назад', 'leg'], ['Ура-маваші-гері', 'зворотний круговий удар ногою', 'leg'],
+    ['Аге-уке', 'верхній блок', 'block'], ['Учі-уке', 'середній блок зсередини назовні', 'block'], ['Сото-уке', 'середній блок ззовні всередину', 'block'],
+    ['Гедан-барай', 'нижній відбив', 'block'], ['Уке', 'блок', 'block'],
+    ['Юко', '1 бал', 'score'], ['Вадза-арі', '2 бали', 'score'], ['Іппон', '3 бали', 'score'], ['Сеншу', 'перевага за першу оцінку', 'score'],
+    ['Чуй', 'попередження', 'score'], ['Хансоку', 'дискваліфікація', 'score'], ['Ака', 'червоний спортсмен', 'score'], ['Ао', 'синій спортсмен', 'score'],
+    ['Іч', 'один', 'num'], ['Ні', 'два', 'num'], ['Сан', 'три', 'num'], ['Ші', 'чотири', 'num'], ['Го', 'пʼять', 'num'],
+    ['Року', 'шість', 'num'], ['Шічі', 'сім', 'num'], ['Хачі', 'вісім', 'num'], ['Ку', 'девʼять', 'num'], ['Джу', 'десять', 'num'],
+  ];
+  const gmRand = (a, b) => a + Math.random() * (b - a);
+  const gmShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ----- Рекорди: спортсмен — у базі (і локально), сенсей — лише на телефоні -----
+  async function gmRecords() {
+    let rec = {};
+    try { rec = JSON.parse(localStorage.getItem('ft_game') || '{}') || {}; } catch (e) {}
+    if (isAthleteM()) {
+      const { data } = await db.from('game_records').select('mode, best').then(r => r, () => ({ data: [] }));
+      (data || []).forEach(r => { rec[r.mode] = Math.max(rec[r.mode] || 0, r.best); });
+    }
+    return rec;
+  }
+  async function gmSave(mode, val) {
+    const rec = await gmRecords().catch(() => ({}));
+    if (!(val > (rec[mode] || 0))) return false;
+    rec[mode] = val;
+    try { localStorage.setItem('ft_game', JSON.stringify(rec)); } catch (e) {}
+    const id = (state.kidIds || [])[0];
+    if (isAthleteM() && id) db.from('game_records').upsert({ athlete_id: id, mode, best: val, updated_at: new Date().toISOString() }).then(() => {}, () => {});
+    return true;
+  }
+
+  // ----- Звук і вібрація -----
+  let gmAC = null;
+  function gmTone(f = 440, d = 0.09, type = 'triangle', vol = 0.18) {
+    try {
+      gmAC = gmAC || new (window.AudioContext || window.webkitAudioContext)();
+      const o = gmAC.createOscillator(), g = gmAC.createGain(), t = gmAC.currentTime;
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g).connect(gmAC.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const gmSfx = {
+    hit: () => { gmTone(140, 0.12, 'square', 0.22); try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} },
+    block: () => gmTone(620, 0.06, 'square', 0.12),
+    score: () => { gmTone(660, 0.08); setTimeout(() => gmTone(990, 0.12), 80); },
+    lose: () => { gmTone(300, 0.15, 'sawtooth', 0.12); setTimeout(() => gmTone(200, 0.25, 'sawtooth', 0.12), 140); },
+    step: n => gmTone([523, 587, 659, 784][n % 4], 0.12),
+    warn: () => gmTone(880, 0.05, 'square', 0.08),
+  };
+
+  // ----- Фігура бійця: пози через кути суглобів (0° — вниз, 90° — вперед, 180° — вгору) -----
+  const GM_STANCE = { t: 8, fu: 38, ff: 100, ru: 12, rf: 135, ft: 26, fs: -6, rt: -24, rs: 6, dx: 0 };
+  const GM_POSES = {
+    stance: {},
+    kizami: { t: 14, fu: 88, ff: 2, dx: 16 },
+    gyaku: { t: 16, ru: 88, rf: 2, fu: -18, ff: 135, ft: 34, rt: -36, dx: 14 },
+    mae: { t: -8, ft: 92, fs: 0, rt: -12, dx: 6 },
+    mawc: { t: -26, rt: 98, rs: 2, ft: 10, fs: 0, fu: 30, ff: 110, dx: 10 },
+    mawj: { t: -40, rt: 132, rs: 2, ft: 14, fs: 0, fu: 25, ff: 115, dx: 8 },
+    wind: { t: 2, fu: 20, ff: 120, dx: -6 },
+    windk: { t: 0, ft: 60, fs: -85, dx: -4 },
+    age: { fu: 150, ff: -50, t: 4 },
+    uchi: { fu: 52, ff: 128, t: 6 },
+    gedan: { fu: 30, ff: 6, t: 12 },
+    hit: { t: -20, fu: 18, ff: 70, ru: -12, rf: 90, dx: -16 },
+    rei: { t: 38, fu: 4, ff: 0, ru: -4, rf: 0, ft: 4, fs: 0, rt: -4, rs: 0 },
+    win: { t: 2, ru: 172, rf: 6, fu: 30, ff: 100 },
+  };
+  const gmPose = k => ({ ...GM_STANCE, ...(GM_POSES[k] || {}) });
+  function gmFighterSvg(id, gi, belt, glove) {
+    const seg = n => `<line data-s="${n}" class="gmo"/><line data-s="${n}" class="gmg" stroke="${gi}"/>`;
+    return `<g id="${id}">${seg('rt')}${seg('rs')}${seg('ru')}${seg('rf')}<circle data-s="rg" r="6" fill="${glove}" class="gml"/>
+      ${seg('tor')}<line data-s="belt" stroke="${belt}" stroke-width="5" stroke-linecap="round"/>
+      <circle data-s="head" r="10.5" fill="#f1c7a1" class="gml"/>${seg('ft')}${seg('fs')}${seg('fu')}${seg('ff')}<circle data-s="fg" r="6" fill="${glove}" class="gml"/></g>`;
+  }
+  function gmFighter(svg, id, x, dir) {
+    const g = svg.querySelector('#' + id), el = {};
+    g.querySelectorAll('[data-s]').forEach(n => { (el[n.dataset.s] = el[n.dataset.s] || []).push(n); });
+    return { el, x, dir, cur: gmPose('stance'), from: null, to: null, t0: 0, dur: 1, queue: [] };
+  }
+  // Поставити послідовність поз: [[поза, мс], …]
+  function gmPlay(f, steps) { f.queue = steps.slice(); f.to = null; }
+  function gmStep(f, now) {
+    if (!f.to && f.queue.length) { const [k, d] = f.queue.shift(); f.from = { ...f.cur }; f.to = typeof k === 'string' ? gmPose(k) : k; f.t0 = now; f.dur = d; }
+    if (f.to) {
+      const p = Math.min(1, (now - f.t0) / f.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      for (const k in f.to) f.cur[k] = f.from[k] + (f.to[k] - f.from[k]) * e;
+      if (p >= 1) f.to = null;
+    }
+    const p = f.cur, R = a => a * Math.PI / 180, G = 212;
+    const P = (o, a, L) => [o[0] + Math.sin(R(a)) * L, o[1] + Math.cos(R(a)) * L];
+    const fk = P([0, 0], p.ft, 34), ff = P(fk, p.ft + p.fs, 34), rk = P([0, 0], p.rt, 34), rf = P(rk, p.rt + p.rs, 34);
+    const hy = G - Math.max(ff[1], rf[1]), hip = [0, 0];
+    const sh = P(hip, 180 - p.t, 44), hd = P(sh, 180 - p.t, 15), bl = P(hip, 180 - p.t, 4);
+    const fe = P(sh, p.fu, 24), fh = P(fe, p.fu + p.ff, 22), re = P(sh, p.ru, 24), rh = P(re, p.ru + p.rf, 22);
+    const X = q => (f.x + f.dir * (q[0] + p.dx)).toFixed(1), Y = q => (hy + q[1]).toFixed(1);
+    const line = (n, a, b) => (f.el[n] || []).forEach(l => { l.setAttribute('x1', X(a)); l.setAttribute('y1', Y(a)); l.setAttribute('x2', X(b)); l.setAttribute('y2', Y(b)); });
+    const dot = (n, a) => (f.el[n] || []).forEach(c => { c.setAttribute('cx', X(a)); c.setAttribute('cy', Y(a)); });
+    line('rt', hip, rk); line('rs', rk, rf); line('ru', sh, re); line('rf', re, rh); dot('rg', rh);
+    line('tor', hip, sh); line('belt', P(bl, 90 - p.t, -7), P(bl, 90 - p.t, 7)); dot('head', hd);
+    line('ft', hip, fk); line('fs', fk, ff); line('fu', sh, fe); line('ff', fe, fh); dot('fg', fh);
+  }
+  // Цикл анімації: працює, поки сцена на екрані
+  function gmLoop(svg, fighters, onFrame) {
+    const sid = gmSid;
+    const tick = now => {
+      if (sid !== gmSid) return;
+      if (!document.body.contains(svg)) { gmSid++; return; }
+      fighters.forEach(f => gmStep(f, now)); if (onFrame) onFrame(now);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  // Кожен екран гри — свій «сеанс»: таймери й анімація старого екрана зупиняються самі
+  let gmSid = 0;
+  const gmLater = (fn, ms) => { const s = gmSid; return setTimeout(() => { if (s === gmSid) fn(); }, ms); };
+  function gmStopAll() { gmSid++; }
+  const gmStageSvg = inner => `<svg class="gm-svg" viewBox="10 34 340 196" aria-hidden="true">
+    <rect x="0" y="212" width="360" height="18" class="gm-mat"/><rect x="40" y="212" width="280" height="4" class="gm-line"/>${inner}</svg>`;
+
+  // ----- Меню -----
+  async function gameView() {
+    setActions(''); gmStopAll();
+    if (!isCoach() && !isAthleteM()) { location.hash = '#home'; return; }
+    const mode = state.param;
+    if (mode) $('#backLink').href = '#game';
+    if (mode === 'kumite') return gmKumite();
+    if (mode === 'combo') return gmCombo();
+    if (mode === 'terms') return gmTerms();
+    const rec = await gmRecords();
+    $('#view').innerHTML = `<div class="gm-hero"><div class="gm-hero-t"><b>Додзьо</b><span>Міні-гра Ferents Team</span></div>
+        ${gmStageSvg(gmFighterSvg('mA', '#f8fafc', '#2563eb', '#2563eb') + gmFighterSvg('mK', '#f8fafc', '#dc2626', '#dc2626'))}</div>
+      <div class="list gm-menu">${GM_MODES.map(([k, t, sub, unit, ic]) => `<a class="row" href="#game/${k}"><span class="ic-box">${icon(ic)}</span>
+        <div class="grow"><strong>${t}</strong><span>${sub}</span><span class="gm-rec">${rec[k] ? `🏆 Рекорд: ${rec[k]} ${unit}` : 'Рекорду ще немає'}</span></div><span class="chev">›</span></a>`).join('')}</div>`;
+    const svg = $('#view .gm-svg'), A = gmFighter(svg, 'mA', 125, 1), K = gmFighter(svg, 'mK', 235, -1);
+    gmLoop(svg, [A, K]);
+    const demo = () => { if (!document.body.contains(svg)) return;
+      const atk = ['gyaku', 'mawc', 'kizami', 'mae'][Math.floor(Math.random() * 4)], blk = { gyaku: 'uchi', mawc: 'gedan', kizami: 'age', mae: 'gedan' }[atk];
+      const [a, b] = Math.random() < .5 ? [A, K] : [K, A];
+      gmPlay(a, [[atk, 160], [atk, 220], ['stance', 260]]); gmPlay(b, [[blk, 150], [blk, 230], ['stance', 260]]);
+      gmLater(demo, gmRand(1300, 2200)); };
+    gmLater(demo, 700);
+  }
+
+  // ----- Куміте -----
+  const GM_OPP = [
+    { k: 'jodan', label: 'Джодан!', sub: 'цукі в голову', block: 'age', pts: 1, pose: 'kizami', wind: 'wind' },
+    { k: 'chudan', label: 'Чудан!', sub: 'цукі в корпус', block: 'uchi', pts: 1, pose: 'gyaku', wind: 'wind' },
+    { k: 'mae', label: 'Мае-гері!', sub: 'удар ногою в корпус', block: 'gedan', pts: 2, pose: 'mae', wind: 'windk' },
+  ];
+  const GM_BLOCKS = [['age', 'Аге-уке', 'верхній блок'], ['uchi', 'Учі-уке', 'середній блок'], ['gedan', 'Гедан-барай', 'нижній відбив']];
+  const GM_ATT = [['gyaku', 'Гяку-цукі', 1, 'Юко'], ['mawc', 'Маваші чудан', 2, 'Вадза-арі'], ['mawj', 'Маваші джодан', 3, 'Іппон']];
+  function gmKumite() {
+    const v = $('#view');
+    v.innerHTML = `<div class="gm">
+      <div class="gm-board"><div class="gm-s ao"><small>АО · ти</small><b id="gA">0</b></div>
+        <div class="gm-mid"><b id="gT">1:00</b><small id="gL">Суперник 1</small></div>
+        <div class="gm-s aka"><small>АКА</small><b id="gK">0</b></div></div>
+      <div class="gm-stage">${gmStageSvg(gmFighterSvg('fA', '#f8fafc', '#2563eb', '#2563eb') + gmFighterSvg('fK', '#f8fafc', '#dc2626', '#dc2626'))}
+        <div class="gm-warn" id="gW"></div><div class="gm-call" id="gC"></div></div>
+      <div class="gm-lbl">Блоки</div>
+      <div class="gm-row">${GM_BLOCKS.map(([k, t, s]) => `<button type="button" class="gm-btn def" data-b="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+      <div class="gm-lbl">Атаки</div>
+      <div class="gm-row">${GM_ATT.map(([k, t, p, n]) => `<button type="button" class="gm-btn att" data-a="${k}"><b>${t}</b><small>${n} · ${p}</small></button>`).join('')}</div>
+      <div class="gm-ov" id="gO"></div></div>`;
+    const svg = v.querySelector('.gm-svg'), A = gmFighter(svg, 'fA', 130, 1), K = gmFighter(svg, 'fK', 230, -1);
+    const $g = id => v.querySelector('#' + id);
+    const S = { lvl: 1, wins: 0, a: 0, k: 0, first: null, phase: 'off', end: 0, att: null, wT: 0, wDur: 1, lock: 0, timer: null };
+    const call = (t, cls = '') => { const c = $g('gC'); c.className = 'gm-call show ' + cls; c.textContent = t; clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove('show'), 900); };
+    const upd = () => { $g('gA').textContent = S.a; $g('gK').textContent = S.k; $g('gL').textContent = 'Суперник ' + S.lvl; };
+    const lv = () => S.lvl - 1;
+    const warnMs = () => Math.max(430, 1000 - lv() * 70);
+    const idleMs = () => gmRand(900, 1900) * Math.max(.5, 1 - lv() * .07);
+    const score = (who, pts, name) => {
+      if (S.phase === 'done' || S.phase === 'off') return;
+      if (who === 'a') S.a += pts; else S.k += pts;
+      if (!S.first) S.first = who;
+      upd(); (who === 'a' ? gmSfx.score : gmSfx.hit)();
+      call(`${name}${who === 'a' ? '' : ' · Ака'}`, who === 'a' ? 'ao' : 'aka');
+      if (Math.abs(S.a - S.k) >= 8) gmLater(() => finish(), 700);
+    };
+    const nextAttack = () => { if (S.phase !== 'idle') return; clearTimeout(S.timer); S.timer = gmLater(telegraph, idleMs()); };
+    const telegraph = (fast) => {
+      if (S.phase !== 'idle') return;
+      const o = GM_OPP[Math.floor(Math.random() * (S.lvl < 2 ? 2 : 3))];
+      S.phase = 'warn'; S.att = o; S.wT = performance.now(); S.wDur = fast ? Math.max(380, warnMs() - 120) : warnMs();
+      gmPlay(K, [[o.wind, Math.min(260, S.wDur * .5)]]); gmSfx.warn();
+      const w = $g('gW'); w.innerHTML = `<b>${o.label}</b><small>${o.sub}</small><i style="--d:${S.wDur}ms"></i>`; w.className = 'gm-warn show';
+      S.timer = gmLater(() => { if (S.phase === 'warn') land(false); }, S.wDur);
+    };
+    const hideWarn = () => { $g('gW').className = 'gm-warn'; };
+    const land = blocked => {
+      const o = S.att; hideWarn(); S.phase = 'busy';
+      gmPlay(K, [[o.pose, 130], [o.pose, 160], ['stance', 260]]);
+      if (blocked) {
+        gmPlay(A, [[o.block, 110], [o.block, 180]]); gmLater(gmSfx.block, 110);
+        gmLater(() => { S.phase = 'counter'; call('Блок! Контратакуй!', 'ok'); v.classList.add('gm-open');
+          S.timer = gmLater(() => { if (S.phase === 'counter') { v.classList.remove('gm-open'); gmPlay(A, [['stance', 200]]); S.phase = 'idle'; nextAttack(); } }, Math.max(650, 1100 - lv() * 50)); }, 200);
+      } else {
+        gmPlay(A, [['stance', 100], ['hit', 120], ['hit', 180], ['stance', 300]]);
+        gmLater(() => score('k', o.pts, o.pts === 2 ? 'Вадза-арі' : 'Юко'), 140);
+        gmLater(() => { if (S.phase === 'busy') { S.phase = 'idle'; nextAttack(); } }, 760);
+      }
+    };
+    const attack = k => {
+      const [, , pts, name] = GM_ATT.find(x => x[0] === k);
+      if (S.phase === 'warn') { // атакував замість блоку — суперник встиг першим
+        clearTimeout(S.timer); gmPlay(A, [[k, 140]]); land(false); return;
+      }
+      if (S.phase !== 'idle' && S.phase !== 'counter') return;
+      const counter = S.phase === 'counter'; v.classList.remove('gm-open'); clearTimeout(S.timer);
+      S.phase = 'busy';
+      const i = GM_ATT.findIndex(x => x[0] === k);
+      const ok = Math.random() < (counter ? [1, .85, .65][i] - lv() * .02 : Math.max(.12, [.55, .4, .25][i] - lv() * .04));
+      gmPlay(A, [[k, 140], [k, 200], ['stance', 280]]);
+      if (ok) {
+        gmPlay(K, [['stance', 100], ['hit', 120], ['hit', 200], ['stance', 300]]);
+        gmLater(() => score('a', pts, name), 140);
+        gmLater(() => { if (S.phase === 'busy') { S.phase = 'idle'; nextAttack(); } }, 800);
+      } else {
+        const blk = k === 'gyaku' ? 'uchi' : k === 'mawj' ? 'age' : 'gedan';
+        gmPlay(K, [[blk, 120], [blk, 220], ['stance', 240]]); gmLater(gmSfx.block, 120);
+        gmLater(() => call('Блок суперника'), 120);
+        gmLater(() => { if (S.phase === 'busy') { S.phase = 'idle'; clearTimeout(S.timer); telegraph(true); } }, 560);
+      }
+    };
+    v.querySelector('.gm').addEventListener('pointerdown', e => {
+      const b = e.target.closest('[data-b]'), a = e.target.closest('[data-a]');
+      if (!b && !a) return; e.preventDefault();
+      (b || a).classList.add('tap'); setTimeout(() => (b || a).classList.remove('tap'), 140);
+      if (b) {
+        if (S.phase === 'warn') { clearTimeout(S.timer); if (b.dataset.b === S.att.block) land(true); else { gmPlay(A, [[b.dataset.b, 100]]); land(false); } }
+        else if (S.phase === 'idle' || S.phase === 'counter') gmPlay(A, [[b.dataset.b, 100], [b.dataset.b, 150], ['stance', 220]]);
+      } else attack(a.dataset.a);
+    });
+    const clock = () => {
+      if (S.phase === 'off' || S.phase === 'done') return;
+      const left = Math.max(0, S.end - Date.now());
+      const sec = Math.ceil(left / 1000);
+      $g('gT').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+      if (left <= 0) return finish();
+      gmLater(clock, 250);
+    };
+    const overlay = html => { const o = $g('gO'); o.innerHTML = `<div class="gm-ov-b">${html}</div>`; o.classList.add('show'); };
+    const start = () => {
+      $g('gO').classList.remove('show');
+      Object.assign(S, { a: 0, k: 0, first: null }); upd();
+      gmPlay(A, [['rei', 350], ['rei', 300], ['stance', 350]]); gmPlay(K, [['rei', 350], ['rei', 300], ['stance', 350]]);
+      gmLater(() => { call('Хаджіме!', 'ok'); S.phase = 'idle'; S.end = Date.now() + 60000; clock(); nextAttack(); }, 1100);
+    };
+    const finish = async () => {
+      if (S.phase === 'done' || S.phase === 'off') return;
+      S.phase = 'done'; clearTimeout(S.timer); hideWarn(); v.classList.remove('gm-open'); $g('gT').textContent = '0:00';
+      let res = S.a > S.k ? 'win' : S.a < S.k ? 'lose' : S.first === 'a' ? 'win' : S.first === 'k' ? 'lose' : 'draw';
+      const how = S.a === S.k && S.first ? ' (сеншу)' : Math.abs(S.a - S.k) >= 8 ? ' (перевага 8 балів)' : '';
+      if (res === 'win') {
+        S.wins++; gmPlay(A, [['win', 400]]); gmPlay(K, [['rei', 500]]); gmSfx.score();
+        const isRec = await gmSave('kumite', S.wins);
+        overlay(`<div class="gm-big">Перемога${how}!</div><p>${S.a} : ${S.k} · перемог поспіль: <b>${S.wins}</b>${isRec ? ' · 🏆 новий рекорд!' : ''}</p>
+          <p class="muted">Наступний суперник сильніший і швидший.</p><button type="button" class="btn" data-go="next">Наступний бій</button>`);
+      } else if (res === 'draw') {
+        overlay(`<div class="gm-big">Нічия 0 : 0</div><p>Ніхто не набрав балів — бій ще раз.</p><button type="button" class="btn" data-go="again">Ще раз</button>`);
+      } else {
+        gmPlay(K, [['win', 400]]); gmPlay(A, [['rei', 500]]); gmSfx.lose();
+        const rec = (await gmRecords().catch(() => ({}))).kumite || 0;
+        overlay(`<div class="gm-big">Поразка${how}</div><p>${S.a} : ${S.k} · серія: <b>${S.wins}</b> ${S.wins === 1 ? 'перемога' : S.wins >= 2 && S.wins <= 4 ? 'перемоги' : 'перемог'}</p>
+          <p class="muted">Рекорд: ${rec}</p><button type="button" class="btn" data-go="reset">Почати спочатку</button> <a class="btn light" href="#game">Меню</a>`);
+      }
+    };
+    $g('gO').addEventListener('click', e => {
+      const g = e.target.closest('[data-go]'); if (!g) return;
+      if (g.dataset.go === 'next') S.lvl++;
+      if (g.dataset.go === 'reset') { S.lvl = 1; S.wins = 0; }
+      S.phase = 'off'; start();
+    });
+    gmLoop(svg, [A, K]);
+    upd();
+    overlay(`<div class="gm-big">Куміте</div><p>Суперник показує атаку — <b>встигни поставити правильний блок</b>, а після блоку одразу <b>контратакуй</b>.</p>
+      <p class="muted">Джодан → Аге-уке · Чудан → Учі-уке · Мае-гері → Гедан-барай.<br>Бій 1 хвилина або до переваги 8 балів.</p>
+      <button type="button" class="btn" data-go="start">Хаджіме!</button>`);
+  }
+
+  // ----- Комбінація -----
+  const GM_TECH = [['kizami', 'Кізамі-цукі'], ['gyaku', 'Гяку-цукі'], ['mae', 'Мае-гері'], ['mawc', 'Маваші-гері']];
+  function gmCombo() {
+    const v = $('#view');
+    v.innerHTML = `<div class="gm">
+      <div class="gm-board one"><div class="gm-mid"><b id="gN">0</b><small>технік у серії</small></div></div>
+      <div class="gm-stage">${gmStageSvg(gmFighterSvg('fS', '#f8fafc', '#111827', '#f8fafc'))}<div class="gm-call" id="gC"></div></div><div class="gm-turn" id="gU"></div>
+      <div class="gm-grid">${GM_TECH.map(([k, t], i) => `<button type="button" class="gm-btn tech" data-t="${i}"><b>${t}</b></button>`).join('')}</div>
+      <div class="gm-ov" id="gO"></div></div>`;
+    const svg = v.querySelector('.gm-svg'), F = gmFighter(svg, 'fS', 180, 1), $g = id => v.querySelector('#' + id);
+    const S = { seq: [], pos: 0, turn: false, done: 0 };
+    const call = t => { const c = $g('gC'); c.className = 'gm-call show'; c.textContent = t; clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove('show'), 600); };
+    const turn = t => { $g('gU').textContent = t; };
+    const lit = i => { const b = v.querySelector(`[data-t="${i}"]`); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 320); };
+    const doTech = i => { const k = GM_TECH[i][0]; gmPlay(F, [[k, 140], [k, 160], ['stance', 220]]); gmSfx.step(i); lit(i); call(GM_TECH[i][1]); };
+    const show = () => {
+      S.turn = false; S.pos = 0; v.classList.add('gm-wait'); turn('Дивись і запамʼятовуй…');
+      const step = Math.max(420, 800 - S.seq.length * 30);
+      S.seq.forEach((i, n) => gmLater(() => doTech(i), 500 + n * step));
+      gmLater(() => { S.turn = true; v.classList.remove('gm-wait'); turn('Твоя черга!'); }, 500 + S.seq.length * step + 150);
+    };
+    const add = () => { S.seq.push(Math.floor(Math.random() * GM_TECH.length)); show(); };
+    v.querySelector('.gm-grid').addEventListener('pointerdown', async e => {
+      const b = e.target.closest('[data-t]'); if (!b || !S.turn) return; e.preventDefault();
+      const i = Number(b.dataset.t); doTech(i);
+      if (i !== S.seq[S.pos]) {
+        S.turn = false; gmSfx.lose(); turn('');
+        const isRec = await gmSave('combo', S.done), rec = (await gmRecords().catch(() => ({}))).combo || 0;
+        const o = $g('gO'); o.innerHTML = `<div class="gm-ov-b"><div class="gm-big">Помилка!</div>
+          <p>Правильно було: <b>${GM_TECH[S.seq[S.pos]][1]}</b></p><p>Повторено технік у серії: <b>${S.done}</b>${isRec ? ' · 🏆 новий рекорд!' : ` · рекорд: ${rec}`}</p>
+          <button type="button" class="btn" data-go="start">Ще раз</button> <a class="btn light" href="#game">Меню</a></div>`; o.classList.add('show');
+        return;
+      }
+      S.pos++;
+      if (S.pos === S.seq.length) { S.turn = false; S.done = S.seq.length; $g('gN').textContent = S.done; turn('Правильно! 💪'); gmLater(add, 750); }
+    });
+    $g('gO').addEventListener('click', e => { if (!e.target.closest('[data-go]')) return; $g('gO').classList.remove('show'); S.seq = []; S.done = 0; $g('gN').textContent = 0; S.seq.push(Math.floor(Math.random() * 4)); add(); });
+    gmLoop(svg, [F]);
+    const o = $g('gO'); o.innerHTML = `<div class="gm-ov-b"><div class="gm-big">Комбінація</div><p>Сенсей показує серію технік. Повтори її <b>в тому самому порядку</b>. Кожного разу серія довшає на одну техніку.</p>
+      <button type="button" class="btn" data-go="start">Почати</button></div>`; o.classList.add('show');
+  }
+
+  // ----- Знавець термінів -----
+  function gmQuestions(n = 10) {
+    return gmShuf(GM_TERMS).slice(0, n).map(([term, mean, cat]) => {
+      const same = GM_TERMS.filter(x => x[2] === cat && x[0] !== term), pool = same.length >= 3 ? same : GM_TERMS.filter(x => x[0] !== term);
+      const wrong = gmShuf(pool).slice(0, 3);
+      const rev = Math.random() < .5;
+      return rev
+        ? { q: cat === 'num' ? `Як японською: «${mean}»?` : `Як називається: ${mean}?`, a: term, opts: gmShuf([term, ...wrong.map(x => x[0])]) }
+        : { q: `Що означає «${term}»?`, a: mean, opts: gmShuf([mean, ...wrong.map(x => x[1])]) };
+    });
+  }
+  function gmTerms() {
+    const v = $('#view'), QS = gmQuestions(10), LIM = 10000;
+    let i = 0, total = 0, t0 = 0, timer = null, answered = false;
+    const intro = `<div class="gm"><div class="gm-ov show" id="gO" style="position:relative"><div class="gm-ov-b"><div class="gm-big">Знавець термінів</div>
+      <p>10 питань, на кожне — 10 секунд. За правильну відповідь <b>100 балів</b> і ще до <b>100</b> за швидкість.</p>
+      <button type="button" class="btn" data-go="start">Почати</button></div></div></div>`;
+    v.innerHTML = intro;
+    const ask = () => {
+      const Q = QS[i]; answered = false;
+      v.innerHTML = `<div class="gm gm-quiz"><div class="gm-board one"><div class="gm-mid"><b>${total}</b><small>Питання ${i + 1} з ${QS.length}</small></div></div>
+        <div class="gm-bar"><i style="--d:${LIM}ms"></i></div><div class="gm-q">${esc(Q.q)}</div>
+        <div class="gm-opts">${Q.opts.map(o => `<button type="button" class="gm-opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+      t0 = performance.now(); timer = gmLater(() => pick(null), LIM);
+    };
+    const pick = btn => {
+      if (answered) return; answered = true; clearTimeout(timer);
+      const Q = QS[i], got = btn ? btn.dataset.o : null, ok = got === Q.a;
+      v.querySelectorAll('.gm-opt').forEach(b => { if (b.dataset.o === Q.a) b.classList.add('ok'); else if (b === btn) b.classList.add('bad'); b.disabled = true; });
+      v.querySelector('.gm-bar i').style.animationPlayState = 'paused';
+      if (ok) { total += 100 + Math.round(Math.max(0, LIM - (performance.now() - t0)) / LIM * 100); gmSfx.score(); } else gmSfx.lose();
+      gmLater(() => { i++; if (i < QS.length) ask(); else end(); }, ok ? 800 : 1500);
+    };
+    const end = async () => {
+      const isRec = await gmSave('terms', total), rec = (await gmRecords().catch(() => ({}))).terms || 0;
+      v.innerHTML = `<div class="gm"><div class="gm-ov show" style="position:relative"><div class="gm-ov-b"><div class="gm-big">${total} балів</div>
+        <p>${isRec ? '🏆 Новий рекорд!' : `Рекорд: ${rec}`}</p><button type="button" class="btn" data-go="start">Ще раз</button> <a class="btn light" href="#game">Меню</a></div></div></div>`;
+    };
+    v.onclick = e => {
+      const o = e.target.closest('.gm-opt'); if (o) return pick(o);
+      if (e.target.closest('[data-go]')) { if (i >= QS.length) { location.hash = '#game/terms'; render(); return; } ask(); }
+    };
+  }
+
   // ----- Тренування (розділ) -----
   async function trainingView() {
     setActions('');
@@ -6860,6 +7313,7 @@ notify pgrst, 'reload schema';`;
       card('tests', icon('chart') + 'Тестування', 'Контрольні нормативи спортсменів') +
       card('timer', icon('timer') + 'Таймер', 'Інтервали, табата, EMOM, секундомір, відлік') +
       card('gym', icon('dumbbell') + 'Зал', 'Гайд по тренуваннях у тренажерному залі, хто виконує, редагування') +
+      card('game', icon('trophy') + 'Гра «Додзьо»', 'Міні-гра для спортсменів: куміте, комбінації, терміни') +
       card('warmup', icon('play') + 'Розминка', 'Бібліотека вправ з відео і готові розминки · бачиш тільки ти');
   }
 
@@ -10735,12 +11189,12 @@ end $$;\n` });
     training: trainingView, plans: plansView, tests: testsView,
     schedule: scheduleView, events: eventsView, materials: materialsView,
     links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, program: programView, results: resultsView, messages: messagesView,
-    mtrain: memberTrainView, mteam: memberTeamView, warmup: warmupView, gym: gymView,
+    mtrain: memberTrainView, mteam: memberTeamView, warmup: warmupView, gym: gymView, game: gameView,
   };
   // Що бачать батьки і спортсмени
   // Завжди доступні; решта — за перемикачами в «Керування командою»
-  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery', 'gym'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip', 'program'] : []), 'results']; }
-  const PARENT_ROUTE = { warmup: 'training', gym: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
+  function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery', 'gym', 'game'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip', 'program'] : []), 'results']; }
+  const PARENT_ROUTE = { warmup: 'training', gym: 'training', game: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
   // Нижня панель для тренера: вкладка → які екрани до неї належать
   const TABS = [['home', 'Головна'], ['attendance', 'Відмітки'], ['payments', 'Оплати'], ['athletes', 'Спортсмени'], ['chat', 'Чат']];
   const TAB_OF = { athlete: 'athletes', archive: 'athletes', rating: 'athletes' };
@@ -10764,7 +11218,7 @@ end $$;\n` });
       h.team.length && ['mteam', 'Команда', 'users'],
       kid && [kid, isAthleteM() ? 'Я' : ids.length > 1 ? 'Діти' : 'Дитина', 'kid']].filter(Boolean);
   }
-  const MEMBER_TAB_OF = { schedule: 'mtrain', plans: 'mtrain', timer: 'mtrain', links: 'mtrain', gym: 'mtrain',
+  const MEMBER_TAB_OF = { schedule: 'mtrain', plans: 'mtrain', timer: 'mtrain', links: 'mtrain', gym: 'mtrain', game: 'mtrain',
     events: 'mteam', trip: 'mteam', program: 'mteam', rating: 'mteam', news: 'mteam', chat: 'mteam',
     messages: 'athlete', nutrition: 'athlete', sleep: 'athlete', recovery: 'athlete', recipes: 'athlete', join: 'home', settings: 'home' };
   // Куди веде «Назад» у батьків і спортсменів: у свій розділ
