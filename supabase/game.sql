@@ -1,8 +1,8 @@
 -- =====================================================================
--- Гра «Додзьо»: особисті рекорди спортсменів (куміте, комбінація, терміни)
+-- Гра «Додзьо»: особисті рекорди спортсменів (fight — перемог поспіль, combo — технік у серії, belt — найвищий складений тест на пояс, індекс у BELTS)
 create table if not exists public.game_records (
   athlete_id  uuid not null references public.athletes(id) on delete cascade,
-  mode        text not null check (mode in ('kumite', 'combo', 'terms')),
+  mode        text not null check (mode in ('fight', 'combo', 'belt')),
   best        integer not null check (best >= 0),
   updated_at  timestamptz not null default now(),
   primary key (athlete_id, mode)
