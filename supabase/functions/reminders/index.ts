@@ -98,7 +98,16 @@ Deno.serve(async (req) => {
   const { data: targets, error } = await db.rpc("reminder_targets", { p_day: now.day });
   if (error) return json({ error: error.message }, 500);
   const { data: sched } = await db.from("schedule").select("weekday, group_name, section, start_time, end_time").eq("group_name", "Старша");
-  const today = (sched ?? []).filter((s: any) => Number(s.weekday) === now.wd);
+  // Канікулярний розклад: у дні періоду замінює звичайний розклад секції
+  const { data: periods } = await db.from("schedule_periods").select("section, date_from, date_to, days, slots, off_dates")
+    .not("published_at", "is", null).lte("date_from", now.day).gte("date_to", now.day);
+  const holSecs = new Set((periods ?? []).map((p: any) => p.section));
+  const today = (sched ?? []).filter((s: any) => Number(s.weekday) === now.wd && !(s.section && holSecs.has(s.section)));
+  for (const p of (periods ?? []) as any[]) {
+    if ((p.off_dates ?? []).includes(now.day) || !(p.days ?? []).map(Number).includes(now.wd)) continue;
+    for (const x of (p.slots ?? []) as any[]) if (x.group_name === "Старша")
+      today.push({ weekday: now.wd, group_name: x.group_name, section: p.section, start_time: x.start_time, end_time: x.end_time ?? null });
+  }
 
   let sent = 0;
   const send = async (chat: number, kind: string, text: string) => {
