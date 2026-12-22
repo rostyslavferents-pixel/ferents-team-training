@@ -306,7 +306,7 @@
       background: linear-gradient(180deg, rgb(0 0 0 / .3) 0%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .6) 100%); }
     body.homevid { background: #000; }
     body.homevid #view { --card: rgb(12 14 20 / .42); --ink: #f9fafb; --muted: #e5e7eb; --line: rgb(255 255 255 / .14); color: var(--ink); }
-    body.homevid #view :is(.card, .list, .stat, .bday, .hero, .panel, .tile, .install, .today, .now.soon) {
+    body.homevid #view :is(.card, .list, .stat, .bday, .hero, .panel, .tile, .install, .today, .now.soon, .hol) {
       -webkit-backdrop-filter: blur(5px) saturate(1.1); backdrop-filter: blur(5px) saturate(1.1);
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
     body.homevid #view :is(h2, h3, strong, b, small, p), body.homevid .topbar h2, body.homevid footer { text-shadow: 0 1px 4px rgb(0 0 0 / .7); }
@@ -363,6 +363,36 @@
     .now .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); animation: pulse 1.8s infinite; }
     .now.soon { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--gold); }
     .now.soon .dot { animation: none; }
+    /* Канікулярний розклад */
+    .hol { background: var(--card); border-radius: var(--r, 16px); box-shadow: var(--hair, none), var(--sh-1, none); padding: 14px 16px; margin: 0 0 12px; }
+    .hol.draft { box-shadow: inset 0 0 0 2px var(--gold); }
+    .hol-h { display: flex; gap: 12px; align-items: center; }
+    .hol-h .ic-box { font-size: 20px; background: color-mix(in srgb, #38bdf8 18%, var(--card)); }
+    .hol-h b { display: block; font-size: 16px; }
+    .hol-h span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .hol-note { margin: 10px 0 0; font-size: 13px; color: var(--gold-ink); background: var(--gold-soft); border-radius: 10px; padding: 8px 10px; }
+    .hol-days { margin-top: 10px; display: grid; gap: 1px; background: var(--line, color-mix(in srgb, var(--ink) 8%, transparent)); border-radius: 12px; overflow: hidden; }
+    .hol-day { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; background: var(--card); font-size: 14px; }
+    .hol-day b { font-weight: 600; white-space: nowrap; }
+    .hol-day span { text-align: right; font-variant-numeric: tabular-nums; }
+    .hol-day.off span { color: var(--muted); }
+    .hol-day.off b { color: var(--muted); font-weight: 500; }
+    .hol-day.now { background: color-mix(in srgb, #38bdf8 12%, var(--card)); }
+    .hol-foot { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .hol-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .hol-form { display: grid; gap: 8px; }
+    .hol-form > b { margin-top: 6px; font-size: 14px; }
+    .hol-wd { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hol-wd label { margin: 0; }
+    .hol-wd input { position: absolute; opacity: 0; pointer-events: none; }
+    .hol-wd span { display: grid; place-items: center; width: 40px; height: 36px; border-radius: 10px; background: var(--bg); font-weight: 600; font-size: 14px; cursor: pointer; }
+    .hol-wd input:checked + span { background: var(--ink); color: var(--card); }
+    .hol-g { display: flex; align-items: center; gap: 8px; }
+    .hol-g span { width: 76px; font-weight: 600; font-size: 14px; }
+    .hol-g input { flex: 1; min-width: 0; margin: 0; }
+    .hol-off { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .hol-off input { flex: 1; margin: 0; }
+    .hol-off .x { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 6px; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 70%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
 
     /* Кольоровий пояс */
@@ -1876,6 +1906,50 @@
   function fmtMoney(n) { return Number(n || 0).toLocaleString('uk-UA') + ' грн'; }
   function hhmm(t) { return t ? String(t).slice(0, 5) : ''; }
   function weekdayOf(iso) { return ((new Date(iso + 'T12:00').getDay() + 6) % 7) + 1; }
+  // ===== Канікулярний розклад: на період дат замінює тижневий розклад секції =====
+  let PERIODS = [];
+  async function loadPeriods() {
+    const { data, error } = await db.from('schedule_periods').select('*').order('date_from');
+    PERIODS = error ? [] : (data || []);
+    return PERIODS;
+  }
+  // Тижневий розклад + канікули (одним запитом для всіх екранів)
+  function loadSched(sel = '*') {
+    return Promise.all([q(db.from('schedule').select(sel).order('start_time')), loadPeriods().catch(() => [])]).then(([a]) => a);
+  }
+  function periodOn(section, date) {
+    return PERIODS.find(p => (!section || p.section === section) && p.date_from <= date && p.date_to >= date) || null;
+  }
+  // Тренування на конкретну дату (у форматі рядків schedule; канікулярні мають поле holiday)
+  function schedOn(schAll, date) {
+    const wd = weekdayOf(date);
+    const out = schAll.filter(s => Number(s.weekday) === wd && !(s.section && periodOn(s.section, date)));
+    PERIODS.forEach(p => {
+      if (p.date_from > date || p.date_to < date) return;
+      if ((p.off_dates || []).includes(date) || !(p.days || []).map(Number).includes(wd)) return;
+      (p.slots || []).forEach(x => out.push({ id: 'p' + p.id + x.group_name, group_name: x.group_name, section: p.section, weekday: wd,
+        start_time: x.start_time, end_time: x.end_time || null, place: x.place || p.place || null, holiday: p.title, period_id: p.id }));
+    });
+    return out.sort((a, b) => String(a.start_time).localeCompare(String(b.start_time)));
+  }
+  // Чи є в цей день тренування групи спортсмена (з урахуванням канікул)
+  function isTrainDate(schAll, date, a) {
+    return schedOn(schAll, date).some(s => s.group_name === a.group_name && (!s.section || !a.section || s.section === a.section));
+  }
+  function plannedCount(schAll, a, from, to) {
+    let n = 0; for (let d = from; d <= to; d = shiftDate(d, 1)) if (isTrainDate(schAll, d, a)) n++;
+    return n;
+  }
+  // Усі дні періоду з тренуваннями й вихідними: [{ date, off, slots }]
+  function periodDays(p) {
+    const res = [];
+    for (let d = p.date_from; d <= p.date_to; d = shiftDate(d, 1)) {
+      const wd = weekdayOf(d), on = (p.days || []).map(Number).includes(wd);
+      if ((p.off_dates || []).includes(d)) { if (on) res.push({ date: d, off: true, slots: [] }); continue; }
+      if (on) res.push({ date: d, off: false, slots: (p.slots || []).slice().sort((a, b) => String(a.start_time).localeCompare(String(b.start_time))) });
+    }
+    return res;
+  }
   function inGroup(a) { return state.group === 'Усі' || a.group_name === state.group; }
   // Секція (Наварія / Сихів): фільтр для спортсменів, оплат, відміток, атестацій
   state.section = (() => { try { return localStorage.getItem('ft_section') || 'Усі'; } catch (e) { return 'Усі'; } })();
@@ -2809,7 +2883,7 @@ notify pgrst, 'reload schema';`;
     for (let k = 0; k < lead; k++) cells.push('<i class="e"></i>');
     for (let d = 1; d <= dim; d++) {
       const date = `${ym}-${String(d).padStart(2, '0')}`, wd = weekdayOf(date);
-      const was = present.has(date), plan = trainDays.has(wd);
+      const was = present.has(date), plan = typeof trainDays === 'function' ? trainDays(date) : trainDays.has(wd);
       const cls = was ? 'y' : plan && date < t ? 'n' : plan ? 'f' : '';
       cells.push(`<i class="${cls}${date === t ? ' t' : ''}">${d}</i>`);
     }
@@ -3282,14 +3356,14 @@ notify pgrst, 'reload schema';`;
       q(db.from('athletes').select('*')),
       q(db.from('attendance').select('athlete_id, date').eq('date', t).eq('present', true)),
       q(db.from('payments').select('athlete_id, month').eq('month', t.slice(0, 7) + '-01')),
-      q(db.from('schedule').select('*').order('start_time')),
+      loadSched(),
       q(db.from('events').select('title, date, dates, date_end').gte('date_end', t).order('date').limit(1)),
       db.from('training_plans').select('group_name, title').eq('date', t),
     ]).then(([a1, a2, a3, a4, a5, a6]) => [a1,
       withPending('attendance', a2, r => r.date === t).filter(r => r.present !== false),
       withPending('payments', a3, r => r.month === t.slice(0, 7) + '-01'), a4, a5, a6]);
     const schAll = sch;
-    sch = schAll.filter(s => Number(s.weekday) === weekdayOf(t));
+    sch = schedOn(schAll, t);
     const plansToday = (pl.data || []);
     const active = ath.filter(isActive);
     const paid = new Set(pay.map(p => p.athlete_id));
@@ -3314,7 +3388,7 @@ notify pgrst, 'reload schema';`;
     if (!current && !next) {
       for (let d = 1; d <= 7 && !next; d++) {
         const date = shiftDate(t, d);
-        const s = schAll.filter(x => Number(x.weekday) === weekdayOf(date))
+        const s = schedOn(schAll, date)
           .sort((a, b) => mins(a.start_time) - mins(b.start_time))[0];
         if (s) next = { s, st: mins(s.start_time), date, days: d };
       }
@@ -3395,6 +3469,13 @@ notify pgrst, 'reload schema';`;
       if (nApp < active.length || !ls.tgOk || nTg < active.length) linkBlock = `<a class="now soon" href="#connections"><i class="dot"></i>
         <div><b>Хто підключився</b><span>${icon('phone')}Застосунок: ${nApp} з ${active.length} · ${icon('send')}Telegram: ${ls.tgOk ? nTg + ' з ' + active.length : 'потрібен SQL'}</span></div><i class="go">›</i></a>`;
     }
+    // Канікулярний розклад: чернетка (нагадати опублікувати) або діє зараз
+    const holDraft = PERIODS.filter(p => !p.published_at && p.date_to >= t);
+    const holNow = PERIODS.filter(p => p.published_at && p.date_from <= shiftDate(t, 7) && p.date_to >= t);
+    const holBlock = holDraft.length ? `<a class="now soon" href="#schedule"><i class="dot"></i>
+        <div><b>❄️ Канікулярний розклад не опубліковано</b><span>${holDraft.map(p => esc(p.section) + ': ' + pRange(p)).join(' · ')} · перевірте й натисніть «Опублікувати»</span></div><i class="go">›</i></a>`
+      : holNow.length ? `<a class="now soon" href="#schedule"><i class="dot"></i>
+        <div><b>❄️ ${holNow.some(p => p.date_from <= t) ? 'Діє' : 'Скоро'} канікулярний розклад</b><span>${holNow.map(p => esc(p.section) + ': ' + pRange(p)).join(' · ')}</span></div><i class="go">›</i></a>` : '';
     const { count: reqN } = await reqP;
     const reqBlock = reqN ? `<a class="now soon" href="#members"><i class="dot"></i>
         <div><b>${icon('hand')}Запити на доступ: ${reqN}</b><span>Чекають вашого підтвердження</span></div><i class="go">›</i></a>` : '';
@@ -3455,6 +3536,7 @@ notify pgrst, 'reload schema';`;
       ${recBlock}
       ${payBlock}
       ${expBlock}
+      ${holBlock}
       ${nowBlock}
       ${fxCoachWin}
       ${fxCoachCh}
@@ -3814,7 +3896,7 @@ notify pgrst, 'reload schema';`;
     // База сама віддає лише «своїх» спортсменів (прив'язку робить тренер в «Учасниках»)
     const [kids0, schAll, ev, att, rating, news, pushC] = await Promise.all([
       q(db.from('athletes').select('*').order('full_name')),
-      q(db.from('schedule').select('*').order('start_time')),
+      loadSched(),
       q(db.from('events').select('*').gte('date_end', t).order('date')),
       q(db.from('attendance').select('athlete_id, date').eq('present', true).gte('date', monthStart)),
       db.rpc('team_rating').then(r => r.data || []),
@@ -3844,7 +3926,7 @@ notify pgrst, 'reload schema';`;
     let nextDay = null;
     for (let d = 0; d <= 7 && kids.length && !nextDay; d++) {
       const date = shiftDate(t, d);
-      const list = schAll.filter(s => Number(s.weekday) === weekdayOf(date) && mine(s))
+      const list = schedOn(schAll, date).filter(mine)
         .filter(s => d > 0 || (s.end_time ? mins(s.end_time) : mins(s.start_time) + 90) > nowM)
         .sort((a, b) => mins(a.start_time) - mins(b.start_time));
       if (list.length) nextDay = { date, d, list };
@@ -3863,12 +3945,11 @@ notify pgrst, 'reload schema';`;
         <div><b>${icon('training')}Наступне тренування: ${when}</b><span>${lines}${hasPlan ? `<br>${icon('note')}Завдання від сенсея готове` : ''}</span></div><i class="go">›</i></a>`;
     }
 
+    const holHtml = memberHolidayHtml(kids, t);
     // Картка кожного спортсмена: пояс, група, відвідування цього місяця, місце в рейтингу
     const kidCard = a => {
       const visits = att.filter(x => String(x.athlete_id) === String(a.id)).length;
-      const days = new Set(schAll.filter(s => forKid(s, a)).map(s => Number(s.weekday)));
-      let planned = 0;
-      for (let d = monthStart; d <= t; d = shiftDate(d, 1)) if (days.has(weekdayOf(d))) planned++;
+      const planned = plannedCount(schAll, a, monthStart, t);
       const place = placeOf.get(String(a.id));
       return `<a class="row" href="#athlete/${encodeURIComponent(a.id)}">
         ${avatarHtml(a, urlOf(a.photo), 'av av-lg')}
@@ -3916,8 +3997,7 @@ notify pgrst, 'reload schema';`;
     if (BETA && kids.length) {
       const k = kids[0];
       const visits = att.filter(x => String(x.athlete_id) === String(k.id)).length;
-      const days = new Set(schAll.filter(s => forKid(s, k)).map(s => Number(s.weekday)));
-      let planned = 0; for (let d = monthStart; d <= t; d = shiftDate(d, 1)) if (days.has(weekdayOf(d))) planned++;
+      const planned = plannedCount(schAll, k, monthStart, t);
       const pct = planned ? Math.min(100, Math.round(visits / planned * 100)) : null, place = placeOf.get(String(k.id));
       const main = beltMain(k.belt) || '#3a3d44', stripe = /смуж/i.test(k.belt || '') ? (/^\s*1\s*кю/i.test(k.belt) ? BELT_GOLD : BELT_SILVER) : main;
       monoTop = `<div class="m-hero"><span>Тренувань у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</span>
@@ -3951,12 +4031,13 @@ notify pgrst, 'reload schema';`;
       ${pmNew.length ? `<a class="now" href="#messages"><i class="dot"></i>
         <div><b>${icon('chat')}Особисто від сенсея${pmNew.length > 1 ? ' (' + pmNew.length + ')' : ''}</b><span>${esc(pmNew[0].body.length > 90 ? pmNew[0].body.slice(0, 90) + '…' : pmNew[0].body)}</span></div><i class="go">›</i></a>` : ''}
       ${nextBlock}
+      ${holHtml}
       ${monoFeed}
       ${kids.length ? '' : noKids}
       ${pollsNow.length ? `<a class="now soon" href="#news"><i class="dot"></i>
         <div><b>${icon('chart')}Нове опитування${pollsNow.length > 1 ? ' (' + pollsNow.length + ')' : ''}</b><span>${esc(pollsNow[0].question)} · відповісти ›</span></div><i class="go">›</i></a>` : ''}
       ${newsHtml}
-      ${kids.length && !(pmNew.length || myEvBlock || nextBlock || pollsNow.length || newsHtml) ? '<div class="empty">На сьогодні нічого нового. Гарного дня!</div>' : ''}
+      ${kids.length && !(pmNew.length || myEvBlock || nextBlock || holHtml || pollsNow.length || newsHtml) ? '<div class="empty">На сьогодні нічого нового. Гарного дня!</div>' : ''}
       ${chHtml}
       ${kids.length ? `<h3>Усе інше</h3>${memberTabs().slice(1).map(([href, label, ic]) => hubCard(href, ic, label,
           href === 'mtrain' ? 'Розклад, завдання' + (isAthleteM() ? ', таймер' : '') + ', відео' : href === 'mteam' ? 'Події, рейтинг, оголошення, чат' : isAthleteM() ? 'Моя картка, повідомлення від сенсея, здоровʼя' : 'Відвідування, пояс, рейтинг')).join('')}` : ''}
@@ -3972,7 +4053,7 @@ notify pgrst, 'reload schema';`;
     const h = memberHubs().train, t = today();
     const [kids, sch, pl, gym] = await Promise.all([
       q(db.from('athletes').select('id, full_name, group_name, section, active')),
-      h.includes('schedule') ? q(db.from('schedule').select('*').order('start_time')) : [],
+      h.includes('schedule') ? loadSched() : [],
       h.includes('plans') ? db.from('training_plans').select('group_name, date, title').gte('date', t).order('date').limit(20).then(r => r.data || [], () => []) : [],
       // Зал: гайд бачать лише спортсмени груп, яким його відкрив сенсей (RLS)
       isAthleteM() ? Promise.all([db.from('gym_guide').select('data').eq('key', 'main').maybeSingle(), db.from('gym_log').select('workout').order('date', { ascending: false }).order('created_at', { ascending: false }).limit(1)])
@@ -3987,7 +4068,7 @@ notify pgrst, 'reload schema';`;
     const schHtml = mine.length ? `<h3>${act.length > 1 ? 'Розклад груп' : 'Мій розклад'}</h3><div class="list">${mine.map(s => `<div class="row${Number(s.weekday) === wdNow ? ' today' : ''}"><div class="grow"><strong>${WEEKDAYS[Number(s.weekday)]}${Number(s.weekday) === wdNow ? ' · сьогодні' : ''}</strong>
         <span>${hhmm(s.start_time)}${s.end_time ? '–' + hhmm(s.end_time) : ''}${act.length > 1 ? ' · ' + esc(s.group_name) : ''}${s.place ? ' · ' + esc(s.place) : ''}</span></div></div>`).join('')}</div>` : '';
     const gymNext = gym ? gym.G.workouts[gym.last ? Number(gym.last.workout) % gym.G.workouts.length : 0] : null;
-    $('#view').innerHTML = `${schHtml}
+    $('#view').innerHTML = `${memberHolidayHtml(act, t, 60)}${schHtml}
       ${gym || h.length > (h.includes('schedule') ? 1 : 0) ? '<h3>Усе для тренувань</h3>' : ''}
       ${gym ? hubCard('gym', 'dumbbell', 'Зал', `${esc(gym.G.workouts.map(w => w.name).join(' або '))} — у зручний для тебе час`) : ''}
       ${h.includes('plans') ? hubCard('plans', 'plans', 'Завдання від сенсея', nextPlan ? `Найближче: ${fmtDate(nextPlan.date, { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Що робити на тренуванні і вдома') : ''}
@@ -4683,7 +4764,7 @@ notify pgrst, 'reload schema';`;
       coach ? q(db.from('payments').select('athlete_id, month, amount, paid_at').eq('athlete_id', a.id).gte('month', firstMonth + '-01')) : [],
       q(db.from('gradings').select('*').eq('athlete_id', a.id).order('date', { ascending: false })),
       q(db.from('weights').select('athlete_id, date, weight').eq('athlete_id', a.id).order('date', { ascending: false }).limit(20)),
-      q(db.from('schedule').select('weekday, group_name')),
+      loadSched('weekday, group_name, section, start_time'),
     ]);
     const pms = coach ? await db.from('coach_messages').select('*').eq('athlete_id', a.id).order('created_at', { ascending: false }).limit(5).then(r => r.data || [], () => []) : [];
     // Для батьків місце в рейтингу беремо із загального рейтингу
@@ -4705,9 +4786,8 @@ notify pgrst, 'reload schema';`;
 
     // Відвідування цього місяця і % від тренувань за розкладом його групи
     const visits = att.filter(x => x.date >= monthStart).length;
-    const days = new Set(sch.filter(s => s.group_name === a.group_name).map(s => s.weekday));
-    let planned = 0;
-    for (let d = monthStart; d <= t; d = shiftDate(d, 1)) if (days.has(weekdayOf(d))) planned++;
+    const days = new Set(sch.filter(s => s.group_name === a.group_name && (!s.section || !a.section || s.section === a.section)).map(s => s.weekday));
+    const planned = plannedCount(sch, a, monthStart, t);
     const pct = planned ? Math.min(100, Math.round(visits / planned * 100)) : null;
     const payOf = new Map(pays.map(p => [p.month.slice(0, 7), p]));
     const paidNow = payOf.has(ym);
@@ -4809,13 +4889,13 @@ notify pgrst, 'reload schema';`;
       </div>
       ${coach && pms.length ? `<div class="sec"><h3>Особисті повідомлення</h3><button type="button" class="linkbtn" id="pmMore">+ написати</button></div>
         <div class="list">${pms.map(m => pmItem(m, true)).join('')}</div>` : ''}
-      ${coach && days.size ? `<h3>Відвідування у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</h3><div class="panel">${attCalendar(ym, new Set(att.map(x => x.date)), new Set([...days].map(Number)), t)}</div>` : ''}
+      ${coach && days.size ? `<h3>Відвідування у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</h3><div class="panel">${attCalendar(ym, new Set(att.map(x => x.date)), d => isTrainDate(sch, d, a), t)}</div>` : ''}
       ${!coach ? `<a class="card ncard" href="#messages"><span class="ic-box">${icon('chat')}</span><span><strong>Особисто від сенсея</strong><span>Повідомлення і поради тільки ${isAthleteM() ? 'для тебе' : 'для вашої дитини'}</span></span><span class="chev">›</span></a>` : ''}
       ${!coach && (canNutri(a) || (canReady(a) && isAthleteM())) ? '<h3>Здоровʼя</h3>' : ''}
       ${canReady(a) && (coach || isAthleteM()) ? `<a class="card ncard" href="#sleep/${encodeURIComponent(a.id)}"><span class="ic-box">${icon('moon')}</span><span><strong>Сон і готовність</strong><span>Графіки сну й готовності за весь час, середні по місяцях, перед змаганнями</span></span><span class="chev">›</span></a>
         <a class="card ncard" href="#recovery"><span class="ic-box">${icon('play')}</span><span><strong>Відновлення мʼязів</strong><span>План і відео від сенсея, коли болить верх чи низ тіла</span></span><span class="chev">›</span></a>` : ''}
       ${canNutri(a) ? `<a class="card ncard" href="#nutrition/${encodeURIComponent(a.id)}"><span class="ic-box">${icon('drop')}</span><span><strong>Харчування і відновлення</strong><span>Білки, жири, вуглеводи на кожен день, рецепти, сон і поради з відновлення</span></span><span class="chev">›</span></a>` : ''}
-      ${!coach && days.size ? `<h3>Відвідування у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</h3><div class="panel">${attCalendar(ym, new Set(att.map(x => x.date)), new Set([...days].map(Number)), t)}</div>` : ''}
+      ${!coach && days.size ? `<h3>Відвідування у ${MONTHS_IN[Number(ym.slice(5)) - 1]}</h3><div class="panel">${attCalendar(ym, new Set(att.map(x => x.date)), d => isTrainDate(sch, d, a), t)}</div>` : ''}
       <h3>Відвідування за пів року</h3>
       <div class="panel">
         <div class="bars">${perMonth.map(n => `<div class="bcol ${n ? '' : 'zero'}"><span class="bval">${n}</span><div class="bbar" style="height:${n / maxV * 100}%"></div></div>`).join('')}</div>
@@ -6587,13 +6667,19 @@ notify pgrst, 'reload schema';`;
 
   // ----- Розклад -----
   async function scheduleView() {
-    setActions(isCoach() ? '<button class="btn" id="addBtn">+ Додати</button>' : '');
-    if (isCoach()) $('#addBtn').onclick = () => scheduleForm();
-    const all = await q(db.from('schedule').select('*').order('weekday').order('start_time'));
+    setActions(isCoach() ? '<button class="btn light" id="holBtn">❄️ Канікули</button><button class="btn" id="addBtn">+ Додати</button>' : '');
+    if (isCoach()) { $('#addBtn').onclick = () => scheduleForm(); $('#holBtn').onclick = () => holidayForm(); }
+    const t = today();
+    const [all, , kids] = await Promise.all([q(db.from('schedule').select('*').order('weekday').order('start_time')), loadPeriods().catch(() => []),
+      isCoach() ? [] : db.from('athletes').select('id, group_name, section, active').then(r => r.data || [], () => [])]);
     if (all.length) state.schedSection = 'section' in all[0];
     const rows = isCoach() ? all.filter(s => inGroup(s) && inSectionS(s)) : all;
 
     let html = isCoach() ? chips(state.schedSection) : '';
+    if (isCoach()) html += PERIODS.filter(p => p.date_to >= t && inSectionS(p)).map(p =>
+      periodCardHtml(p, t, { coach: true, groups: state.group !== 'Усі' ? new Set([state.group]) : null })).join('');
+    else { const act = kids.filter(isActive); html += memberHolidayHtml(act.length ? act : kids, t, 60); }
+    if (html.includes('class="hol')) html += '<h3>Звичайний розклад</h3>';
     for (let d = 1; d <= 7; d++) {
       const items = rows.filter(s => s.weekday === d);
       if (!items.length) continue;
@@ -6631,6 +6717,131 @@ notify pgrst, 'reload schema';`;
       onUndo: s ? () => { const { id, ...rest } = s; return q(db.from('schedule').insert(rest)); } : null,
     });
   }
+
+  // ----- Канікулярний розклад -----
+  const WD_SHORT2 = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+  const dayLabel = d => fmtDate(d, { weekday: 'short', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+  const tRange = x => `${hhmm(x.start_time)}${x.end_time ? '–' + hhmm(x.end_time) : ''}`;
+  const pRange = p => `${fmtDate(p.date_from)} – ${fmtDate(p.date_to)}`;
+  // Картка періоду. groups — Set груп, які показувати (null — усі, для сенсея)
+  function periodCardHtml(p, t, { groups = null, coach = false, showSection = true } = {}) {
+    const days = periodDays(p).filter(d => d.date >= t || coach && t < p.date_from);
+    const one = groups && groups.size === 1;
+    const rows = days.map(d => {
+      const sl = d.slots.filter(x => !groups || groups.has(x.group_name));
+      if (!d.off && !sl.length) return '';
+      const isT = d.date === t;
+      const body = d.off ? 'Вихідний' : sl.map(x => one ? tRange(x) : `${esc(x.group_name)} · ${tRange(x)}`).join('<br>');
+      return `<div class="hol-day${d.off ? ' off' : ''}${isT ? ' now' : ''}"><b>${dayLabel(d.date)}${isT ? ' · сьогодні' : ''}</b><span>${body}</span></div>`;
+    }).join('');
+    const draft = coach && !p.published_at;
+    return `<div class="hol${draft ? ' draft' : ''}" data-period="${p.id}">
+      <div class="hol-h"><span class="ic-box">❄️</span><div><b>${esc(p.title)}${showSection ? ' · ' + esc(p.section) : ''}</b>
+        <span>${pRange(p)} · замість звичайного розкладу${p.place ? ' · ' + esc(p.place) : ''}</span></div></div>
+      ${draft ? '<div class="hol-note">Чернетка — бачиш тільки ти. Після «Опублікувати» розклад побачать спортсмени й батьки, і їм прийде сповіщення.</div>' : ''}
+      <div class="hol-days">${rows || '<div class="muted small">Тренувань у цьому періоді вже не залишилось</div>'}</div>
+      <div class="hol-foot">Після ${fmtDate(p.date_to)} — звичайний розклад.</div>
+      ${coach ? `<div class="hol-acts"><button type="button" class="btn light sm" data-hol-edit="${p.id}">Редагувати</button>
+        ${p.published_at ? `<button type="button" class="btn light sm" data-hol-send="${p.id}">Надіслати ще раз</button><span class="muted small">Опубліковано ${fmtDate(String(p.published_at).slice(0, 10))}</span>`
+          : `<button type="button" class="btn sm" data-hol-pub="${p.id}">Опублікувати й надіслати</button>`}</div>` : ''}
+    </div>`;
+  }
+  // Для батьків і спортсменів: періоди своїх секцій (поточні та ті, що почнуться найближчим часом)
+  function memberHolidayHtml(kids, t, aheadDays = 21) {
+    const lim = shiftDate(t, aheadDays);
+    const per = PERIODS.filter(p => p.published_at && p.date_to >= t && p.date_from <= lim && kids.some(a => !a.section || a.section === p.section));
+    return per.map(p => {
+      const groups = new Set(kids.filter(a => !a.section || a.section === p.section).map(a => a.group_name));
+      return periodCardHtml(p, t, { groups, showSection: per.length > 1 || kids.some(a => a.section && a.section !== p.section) });
+    }).join('');
+  }
+  // Текст сповіщення для однієї групи
+  function periodMsg(p, group) {
+    const lines = periodDays(p).map(d => {
+      if (d.off) return `${dayLabel(d.date)} — вихідний`;
+      const x = d.slots.find(s => s.group_name === group);
+      return x ? `${dayLabel(d.date)} — ${tRange(x)}` : '';
+    }).filter(Boolean);
+    return `${p.section} · ${group} група${p.place ? ' · ' + p.place : ''}\n\n${lines.join('\n')}\n\nПісля ${fmtDate(p.date_to)} — звичайний розклад.`;
+  }
+  async function sendPeriod(p, again) {
+    const groups = [...new Set((p.slots || []).map(x => x.group_name))];
+    let tg = 0, push = 0, err = '';
+    for (const g of groups) {
+      const { data, error } = await notify('announcement', { audience: 'all', section: p.section, group: g,
+        title: (again ? '❄️ Оновлено: ' : '❄️ ') + p.title.toLowerCase().replace(/^./, c => c.toUpperCase()) + ' — розклад', body: periodMsg(p, g), url: './#home' });
+      if (error || !data || data.error) err = data?.error || error?.message || 'функція notify не відповіла';
+      else { tg += data.telegram || 0; push += data.sent || 0; if (data.telegram_error && !data.telegram) err = data.telegram_error; }
+    }
+    toast(err && !tg && !push ? 'Сповіщення не надіслались: ' + err : `Надіслано (${p.section}): Telegram — ${tg}, на телефон — ${push}`, !!err && !tg && !push);
+  }
+  function holidayForm(p) {
+    const v = p || { title: 'Зимові канікули', section: state.section !== 'Усі' ? state.section : '', days: [], slots: [], off_dates: [] };
+    const slotOf = g => (v.slots || []).find(x => x.group_name === g) || {};
+    const days = (v.days || []).map(Number);
+    const offs = (v.off_dates || []).length ? v.off_dates : [''];
+    const offInput = d => `<div class="hol-off"><input type="date" name="hol_off" value="${esc(d)}"><button type="button" class="x" data-off-rm aria-label="Прибрати">✕</button></div>`;
+    openForm({
+      title: p ? 'Канікулярний розклад' : 'Новий канікулярний розклад',
+      values: v,
+      fields: [
+        { name: 'title', label: 'Назва', required: true, attrs: 'maxlength="60" placeholder="Зимові канікули"' },
+        { name: 'section', label: 'Секція', type: 'select', options: SECTIONS, required: true },
+        { name: 'date_from', label: 'З якого числа', type: 'date', required: true },
+        { name: 'date_to', label: 'По яке число (включно)', type: 'date', required: true },
+        { name: 'place', label: 'Зал / адреса (необовʼязково)' },
+      ],
+      extra: `<div class="hol-form">
+        <b>Дні тренувань</b>
+        <div class="hol-wd">${[1, 2, 3, 4, 5, 6, 7].map(d => `<label><input type="checkbox" name="hol_wd" value="${d}" ${days.includes(d) ? 'checked' : ''}><span>${WD_SHORT2[d]}</span></label>`).join('')}</div>
+        <b>Час груп</b><div class="muted small">Порожньо — у цієї групи тренувань немає</div>
+        ${GROUPS.slice().reverse().map(g => `<div class="hol-g" data-g="${esc(g)}"><span>${esc(g)}</span>
+          <input type="time" name="st" value="${esc(hhmm(slotOf(g).start_time))}" aria-label="${esc(g)}: початок"> –
+          <input type="time" name="en" value="${esc(hhmm(slotOf(g).end_time))}" aria-label="${esc(g)}: кінець"></div>`).join('')}
+        <b>Вихідні дні в цей період</b>
+        <div id="holOffs">${offs.map(offInput).join('')}</div>
+        <button type="button" class="btn light sm" id="holOffAdd">+ Ще вихідний</button>
+        ${p && p.published_at ? '<label class="check"><input type="checkbox" name="hol_notify" checked>Надіслати спортсменам і батькам оновлений розклад</label>' : ''}
+      </div>`,
+      onSave: async obj => {
+        const f = $('#dlg form');
+        obj.days = [...f.querySelectorAll('[name=hol_wd]:checked')].map(x => Number(x.value));
+        obj.slots = [...f.querySelectorAll('.hol-g')].map(r => ({ group_name: r.dataset.g, start_time: r.querySelector('[name=st]').value, end_time: r.querySelector('[name=en]').value || null }))
+          .filter(x => x.start_time).sort((a, b) => a.start_time.localeCompare(b.start_time));
+        obj.off_dates = [...new Set([...f.querySelectorAll('[name=hol_off]')].map(x => x.value).filter(Boolean))].sort();
+        if (obj.date_to < obj.date_from) { toast('Дата «по» раніша за дату «з»', true); throw new Error('dates'); }
+        if (!obj.days.length || !obj.slots.length) { toast('Вкажіть дні тренувань і час хоча б однієї групи', true); throw new Error('empty'); }
+        const again = p && p.published_at && f.querySelector('[name=hol_notify]')?.checked;
+        if (p) await q(db.from('schedule_periods').update(obj).eq('id', p.id));
+        else await q(db.from('schedule_periods').insert(obj));
+        if (again) sendPeriod({ ...p, ...obj }, true);
+      },
+      onDelete: p ? () => q(db.from('schedule_periods').delete().eq('id', p.id)) : null,
+      deleteText: p ? 'Видалити канікулярний розклад? Знову діятиме звичайний.' : undefined,
+    });
+    const f = $('#dlg form');
+    f.querySelector('#holOffAdd').onclick = () => f.querySelector('#holOffs').insertAdjacentHTML('beforeend', offInput(''));
+    f.querySelector('#holOffs').onclick = e => { const b = e.target.closest('[data-off-rm]'); if (b) b.parentElement.remove(); };
+  }
+  // Кнопки на картках канікул (сенсей)
+  document.addEventListener('click', async e => {
+    const ed = e.target.closest('[data-hol-edit]'), pub = e.target.closest('[data-hol-pub]'), snd = e.target.closest('[data-hol-send]');
+    if (!(ed || pub || snd) || !isCoach()) return;
+    const id = Number((ed || pub || snd).dataset.holEdit || (ed || pub || snd).dataset.holPub || (ed || pub || snd).dataset.holSend);
+    await loadPeriods();
+    const p = PERIODS.find(x => x.id === id); if (!p) return;
+    if (ed) return holidayForm(p);
+    const n = new Set((p.slots || []).map(x => x.group_name)).size;
+    const ok = await confirmSheet({ title: pub ? `Опублікувати «${p.title}» · ${p.section}?` : `Надіслати «${p.title}» · ${p.section} ще раз?`,
+      text: `Спортсмени й батьки секції ${p.section} отримають у Telegram і на телефон розклад своєї групи (${n} ${n === 1 ? 'група' : 'групи'}).`, ok: pub ? 'Опублікувати' : 'Надіслати', danger: false });
+    if (!ok) return;
+    const btn = pub || snd; btn.disabled = true;
+    try {
+      if (pub) { const ts = new Date().toISOString(); await q(db.from('schedule_periods').update({ published_at: ts }).eq('id', p.id)); p.published_at = ts; }
+      await sendPeriod(p, false);
+      render();
+    } catch (err) { btn.disabled = false; }
+  });
 
   // ----- Тренування (розділ) -----
   async function trainingView() {
