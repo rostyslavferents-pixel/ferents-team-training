@@ -1575,6 +1575,16 @@
     .gy-ed-row .gy-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
     .gy-ed-del { border: 0; background: transparent; color: var(--bad); font: inherit; font-size: 13px; cursor: pointer; padding: 6px 0 0; }
     .gy-ed-add { margin-top: 10px; }
+    /* Картка гри Karate Fighting Championship на «Сьогодні» */
+    .kfc { position: relative; display: flex; align-items: flex-end; gap: 12px; min-height: 176px; margin: 12px 0; padding: 14px 14px 14px 16px; border-radius: 16px; overflow: hidden; color: #fff; text-decoration: none;
+      background: #0b1322 var(--kfc-img) center 20% / cover no-repeat; box-shadow: var(--sh-1, 0 2px 8px #0000000d); transition: transform .12s; }
+    .kfc::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,19,34,0) 34%, rgba(11,19,34,.9) 84%); }
+    .kfc:active { transform: scale(.985); }
+    .kfc > * { position: relative; }
+    .kfc-t { flex: 1; min-width: 0; }
+    .kfc-t b { display: block; font-size: 19px; font-weight: 800; line-height: 1.12; }
+    .kfc-t small { display: block; margin-top: 5px; font-size: 13px; color: #d3dcea; font-variant-numeric: tabular-nums; }
+    .kfc-go { flex: none; min-height: 46px; padding: 0 22px; display: grid; place-items: center; background: #c9252c; font-size: 16px; font-weight: 800; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
   </style>
 </head>
 
@@ -1647,7 +1657,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.18';
+  const APP_VERSION = 'v4.19';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -3549,6 +3559,7 @@ notify pgrst, 'reload schema';`;
       </div>` : ''}
       ${settings.showToday && !BETA ? `<div class="today"><strong>СЬОГОДНІ, ${fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}</strong>${todayText}${plansText}${nextEvent}</div>` : ''}
       ${settings.showBdays ? bdayBlock : ''}
+      <div id="kfcBox"></div>
       ${BETA ? '<h3>Розділи</h3>' : ''}
       <div class="tiles">
         ${tile('training', 'training', 'Тренування', 'Розклад, завдання, тести')}
@@ -3559,6 +3570,7 @@ notify pgrst, 'reload schema';`;
         ${tile('applications', 'form', 'Заяви', 'Анкети вступу з підписом', '', appN || 0)}
       </div>`;
 
+    kfcCard();
     // Перед переходом готуємо фільтри: сьогоднішня дата, поточний місяць, потрібна група
     $('#view').onclick = e => {
       const demo = e.target.closest('[data-fx-demo]');
@@ -4032,6 +4044,7 @@ notify pgrst, 'reload schema';`;
         <div><b>${icon('chat')}Особисто від сенсея${pmNew.length > 1 ? ' (' + pmNew.length + ')' : ''}</b><span>${esc(pmNew[0].body.length > 90 ? pmNew[0].body.slice(0, 90) + '…' : pmNew[0].body)}</span></div><i class="go">›</i></a>` : ''}
       ${nextBlock}
       ${holHtml}
+      <div id="kfcBox"></div>
       ${monoFeed}
       ${kids.length ? '' : noKids}
       ${pollsNow.length ? `<a class="now soon" href="#news"><i class="dot"></i>
@@ -4044,6 +4057,21 @@ notify pgrst, 'reload schema';`;
       <div>
       </div>`;
     if (kids.length) fxCheckStreaks(kids).catch(() => {});
+    if (isAthleteM()) kfcCard();
+  }
+
+  // Картка гри: сервер сам вирішує, кому її показати (Старша група і сенсей)
+  async function kfcCard() {
+    const put = g => {
+      const box = $('#kfcBox'); if (!box) return;
+      const sub = g.coach ? 'Відкрита для Старшої групи' : g.coins ? `У тебе ${Number(g.coins).toLocaleString('uk')} монет` : 'Тренуйся, збирай монети, бийся з друзями';
+      box.innerHTML = `<a class="kfc" href="${ROOTP}game/${TEST ? '?from=test' : ''}" style="--kfc-img:url('${ROOTP}game/card.webp')"><span class="kfc-t"><b>Karate Fighting Championship</b><small>${sub}</small></span><span class="kfc-go">Грати</span></a>`;
+    };
+    if (state.kfc) put(state.kfc);
+    const { data } = await db.rpc('game_me').then(x => x, () => ({}));
+    if (!data) return;
+    state.kfc = data.ok ? { coins: data.coins, coach: data.coach } : null;
+    if (data.ok) put(state.kfc); else if ($('#kfcBox')) $('#kfcBox').innerHTML = '';
   }
 
   // ----- Розділи для батьків і спортсменів -----
