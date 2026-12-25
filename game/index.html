@@ -131,7 +131,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <h3>Звук</h3>
 <div class="sw" id="sns"><span>Увесь звук</span><button id="snd" aria-pressed="true" aria-label="Звук"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 010 6M18.300 6.500a8.200 8.200 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
 <label class="sl"><span>Музика</span><output></output><input type="range" data-o="m" min="0" max="1.5" step=".05"></label>
-<label class="sl"><span>Удари й голос</span><output></output><input type="range" data-o="s" min="0" max="1.5" step=".05"></label>
+<label class="sl"><span>Удари</span><output></output><input type="range" data-o="s" min="0" max="1.5" step=".05"></label>
 <h3>Кнопки в бою</h3>
 <label class="sl"><span>Розмір</span><output></output><input type="range" data-o="z" min=".8" max="1.2" step=".05"></label>
 <label class="sl"><span>Підняти вище</span><output></output><input type="range" data-o="y" min="0" max="60" step="5"></label>
@@ -640,7 +640,7 @@ function end(w){
 function award(){
   if(!champ){banner='Нічия';sub='';return}champT=performance.now();
   const ip=champ.win>=goal;banner=ip?'Іппон!':'Вазарі!';sub=champ.name+(champ.hp>=100?': бездоганно!':'');
-  if(ip&&(champ===P||duo)&&my.win==='confetti'&&!CALM)for(let i=0;i<150;i++)bits.push({x:champ.x-420+Math.random()*840,y:-60-Math.random()*500,vx:Math.random()*120-60,vy:150+Math.random()*200,t:0,l:5,s:12+Math.random()*10,c:['#e0ae35','#2f7de0','#f3ecdd','#d8433a'][i%4],g:60,r:1});if(ip){snap(['yp'],1.3);snap(['ip'],.7,.7)}else{snap(['va'],1.25);snap(['vz'],.6,.7)}
+  if(ip&&(champ===P||duo)&&my.win==='confetti'&&!CALM)for(let i=0;i<150;i++)bits.push({x:champ.x-420+Math.random()*840,y:-60-Math.random()*500,vx:Math.random()*120-60,vy:150+Math.random()*200,t:0,l:5,s:12+Math.random()*10,c:['#e0ae35','#2f7de0','#f3ecdd','#d8433a'][i%4],g:60,r:1});if(ip){snap(['ip'],.85,.05)}else{snap(['vz'],.75,.05)}
 }
 function upd(f,o,dt,mv){
   if(f.st==='ko'&&f.t<.38&&f.t+dt>=.38){sfx.fall();shake=CALM?0:.7}
@@ -743,7 +743,7 @@ function step(dt){
   if(rei>0){rei-=dt;P.ph+=dt;E.ph+=dt;bt=Math.max(.3,bt-dt);if(rei<=0){rei=0;banner=rbn();bt=1.5;snap(['rd'],.8)}return}
   if(slow>0){slow-=dt;dt*=.35}
   if(bt>0&&(bt-=dt)<=0){
-    if(mode==='intro'){mode='fight';banner='Хаджіме!';bt=.85;snap(['hj'],1.25);snap(['go'],.7,.42)}
+    if(mode==='intro'){mode='fight';banner='Хаджіме!';bt=.85;snap(['go'],.8)}
     else if(mode==='over'){
       if(P.win>=goal||E.win>=goal){finish();return}
       round++;start();return;
@@ -1280,11 +1280,11 @@ const TM=(()=>{
       if(!ok||t0>t1)continue;const tm=(t0+t1)/2,lx=A[0]+(B[0]-A[0])*tm;hit(o,[a[0]+dx*tm,a[1]+dy*tm],ang,Math.max(-T.w*.3,Math.min(T.w*.3,lx)));if(S.st!=='go')return}
     if(performance.now()-S.hitT>260&&L>16){S.hitT=performance.now();snap(['s1','s3','s6'],.28,0,1.15)}
   }
-  function over(m){S.st='over';S.t=0;S.msg=m;for(const p of ptr.values())p.length=0;if(S.swN)endSwipe();snap(['yp'],1.1);snap(['big'],.7,.1,.9)}
+  function over(m){S.st='over';S.t=0;S.msg=m;for(const p of ptr.values())p.length=0;if(S.swN)endSwipe();snap(['ip'],.75);snap(['big'],.7,.1,.9)}
   const snapS=()=>({it:S.it.map(o=>({...o})),hv:S.hv.map(o=>({...o})),sp:S.sp.map(o=>({...o})),fr:S.fr.map(o=>({...o})),tr:[...ptr.values()].map(p=>p.map(q=>[...q]))});
   function step(d){
     S.t+=d;
-    if(S.st==='ready'){if(S.t>.9&&!S.said){S.said=1;snap(['hj'],1.25);snap(['go'],.7,.42)}if(S.t>1.7){S.st='go';S.t=0;S.gold=3}anim(d);return}
+    if(S.st==='ready'){if(S.t>.9&&!S.said){S.said=1;snap(['go'],.8)}if(S.t>1.7){S.st='go';S.t=0;S.gold=3}anim(d);return}
     if(S.st==='rep'){S.rep.i+=d*30;if(S.rep.i>=S.rep.L.length-1)finish();return}
     if(S.st==='go'){S.left-=d;S.el+=d;if(S.left<=0){S.left=0;over('Час!')}if(S.left<4&&Math.ceil(S.left)!==S.tick&&S.left>0){S.tick=Math.ceil(S.left);snap(['b2'],.35,0,1.5)}
       S.next-=d*S.ts;if(S.next<=0&&S.left>.8){wave();S.next=rnd(1.25,1.6)-S.el/S.o.dur*.62}}
