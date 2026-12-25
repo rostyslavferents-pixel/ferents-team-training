@@ -15,7 +15,8 @@
   async function drain(){
     if(qb)return;qb=true;let r=null;while(q.length){try{r=await rpc('game_gain',{p_kind:q[0]});q.shift();keep()}catch(e){if(/forbidden|no player|bad kind/.test(e.message||'')){q.shift();continue}setTimeout(drain,15000);break}}
     qb=false;if(r&&!q.length&&C.money)C.money(r)}
-  const C=window.KCLOUD={get me(){return me},token:()=>token,first:()=>me.coach?'Сенсей':(String(me.name||'').trim().split(/\s+/)[1]||String(me.name||'').trim()).slice(0,16),
+  let back='../';try{const f=new URLSearchParams(location.search).get('from');if(f)sessionStorage.setItem('kfc-from',f);if(sessionStorage.getItem('kfc-from')==='test')back='../test/'}catch(e){}
+  const C=window.KCLOUD={back,get me(){return me},token:()=>token,first:()=>me.coach?'Сенсей':(String(me.name||'').trim().split(/\s+/)[1]||String(me.name||'').trim()).slice(0,16),
     save(m){cur=strip(m);dirty=true;keep();clearTimeout(tm);tm=setTimeout(push,1500)},
     gain(k){q.push(k);keep();drain()},
     async buy(id){while(qb||q.length){if(!qb)await drain();if(q.length)throw 0;await new Promise(r=>setTimeout(r,60))}return rpc('game_buy',{p_item:id})}};
