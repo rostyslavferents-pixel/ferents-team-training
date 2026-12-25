@@ -17,7 +17,7 @@
     qb=false;if(r&&!q.length&&C.money)C.money(r)}
   let back='../';try{const f=new URLSearchParams(location.search).get('from');if(f)sessionStorage.setItem('kfc-from',f);if(sessionStorage.getItem('kfc-from')==='test')back='../test/'}catch(e){}
   const C=window.KCLOUD={back,get me(){return me},token:()=>token,first:()=>me.coach?'Сенсей':(String(me.name||'').trim().split(/\s+/)[1]||String(me.name||'').trim()).slice(0,16),
-    save(m){cur=strip(m);dirty=true;keep();clearTimeout(tm);tm=setTimeout(push,1500)},
+    save(m){cur=strip(m);dirty=true;keep();clearTimeout(tm);tm=setTimeout(push,1500)},bout(){nb++},
     gain(k){q.push(k);keep();drain()},
     async buy(id){while(qb||q.length){if(!qb)await drain();if(q.length)throw 0;await new Promise(r=>setTimeout(r,60))}return rpc('game_buy',{p_item:id})}};
   window.KFC_NET={url:URL_,key:KEY,token:()=>token};
@@ -25,14 +25,25 @@
   /* ---- екран входу ---- */
   const show=(id,t)=>{for(const x of['glog','gno','gnet'])$(x).hidden=x!==id;$('gate').hidden=!id;if(t!=null)$('gmsg').textContent=t};
   const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.body.append(e)});
+  const WHY={limit:r=>['На сьогодні все','Час гри на сьогодні вийшов'+(r.limit?': '+r.limit+' хв':'')+'. Прогрес збережено, завтра продовжиш.'],blocked:()=>['Гру зупинено','Сенсей тимчасово закрив тобі гру. Прогрес збережено.'],closed:()=>['Гру зупинено','Сенсей тимчасово закрив гру для всіх. Прогрес збережено.']};
+  function deny(r){const w=WHY[r.why]?WHY[r.why](r):['','Гра поки відкрита лише для Старшої групи, з акаунта спортсмена.'];$('gnoh').textContent=w[0];$('gnot').textContent=w[1];$('gout').hidden=!!w[0];$('gbk').hidden=!w[0];show('gno')}
+  $('gbk').onclick=()=>{location.href=back};
+  /* ---- час гри: раз на 20 секунд, поки справді грають ---- */
+  let act=0,nb=0,lock=null,lockT=0,said=0;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{act=Date.now()},{capture:true,passive:true});
+  const note=t=>{const e=$('kmsg');e.textContent=t;e.className='on';setTimeout(()=>{e.className=''},4500)};
+  async function beat(){
+    if(!started||document.hidden||lock||!(C.busy&&C.busy()||Date.now()-act<60000))return;const n=nb;nb=0;
+    try{const r=await rpc('game_beat',{p_bouts:n});if(!r.ok){lock=r;lockT=Date.now();if(C.busy&&C.busy())note(r.why==='limit'?'Час вийшов. Дограй цей бій':'Сенсей закрив гру');return}
+      if(r.left!=null){if(r.left<=60&&said<2){said=2;note('Лишилася хвилина')}else if(r.left<=300&&r.left>60&&said<1){said=1;note('Лишилося '+Math.ceil(r.left/60)+' хв гри')}}}catch(e){nb+=n}}
+  setInterval(()=>{if(lock&&$('gate').hidden&&(!(C.busy&&C.busy())||Date.now()-lockT>180000)){push();if(C.halt)C.halt();deny(lock)}},700);
   async function enter(){
     show('');
     try{
       const{data:{session}}=await db.auth.getSession();if(!session){show('glog','');return}token=session.access_token;uid=session.user.id;
-      const r=await rpc('game_me');if(!r.ok){if(r.why==='login'){show('glog','');return}show('gno');return}
+      const r=await rpc('game_me');if(!r.ok){if(r.why==='login'){show('glog','');return}deny(r);return}
       me=r;rev=r.rev;let L=null;try{L=JSON.parse(localStorage.getItem(K())||'null')}catch(e){}
       q=L&&Array.isArray(L.q)?L.q.slice(0,40):[];if(L&&L.dirty&&L.s){me.state=merge(r.state||{},L.s);cur=me.state;dirty=true}
-      if(started)return;started=true;for(const[s,n]of window.KFC_FILES){await load(s);if(n)LP(n)}load('music.js').catch(()=>{});const g=document.createElement('script');g.textContent=$('game').textContent;document.body.append(g);if(dirty)push();drain();
+      if(started)return;started=true;for(const[s,n]of window.KFC_FILES){await load(s);if(n)LP(n)}load('music.js').catch(()=>{});const g=document.createElement('script');g.textContent=$('game').textContent;document.body.append(g);if(dirty)push();drain();act=Date.now();beat();setInterval(beat,20000);
     }catch(e){if(!started||!window.duel)show('gnet')}
   }
   db&&db.auth.onAuthStateChange((e,s)=>{if(s)token=s.access_token});

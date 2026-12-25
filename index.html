@@ -1576,6 +1576,14 @@
     .gy-ed-del { border: 0; background: transparent; color: var(--bad); font: inherit; font-size: 13px; cursor: pointer; padding: 6px 0 0; }
     .gy-ed-add { margin-top: 10px; }
     /* Картка гри Karate Fighting Championship на «Сьогодні» */
+    .gm-row { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+    .gm-row .grow { min-width: 0; }
+    .gm-t { flex: none; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .gm-row span b { font-weight: 700; color: var(--ink); } .gm-row span b.gm-off { color: var(--bad, #dc2626); }
+    .gm-line { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--line); overflow: hidden; } .gm-line i { display: block; height: 100%; border-radius: 2px; background: #c9252c; }
+    .gm-acc > strong { display: block; font-size: 16px; } .gm-acc .chips { margin-top: 10px; flex-wrap: wrap; } .gm-acc p { margin: 6px 0 12px; }
+    .gm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 112px; margin: 4px 0 8px; } .gm-days div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
+    .gm-days em { font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; } .gm-days i { width: 100%; max-width: 30px; border-radius: 4px 4px 0 0; background: #c9252c; } .gm-days span { font-size: 12px; color: var(--muted); }
     .kfc { position: relative; display: flex; align-items: flex-end; gap: 12px; min-height: 176px; margin: 12px 0; padding: 14px 14px 14px 16px; border-radius: 16px; overflow: hidden; color: #fff; text-decoration: none;
       background: #0b1322 var(--kfc-img) center 20% / cover no-repeat; box-shadow: var(--sh-1, 0 2px 8px #0000000d); transition: transform .12s; }
     .kfc::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,19,34,0) 34%, rgba(11,19,34,.9) 84%); }
@@ -1657,7 +1665,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.19';
+  const APP_VERSION = 'v4.20';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -1856,7 +1864,7 @@
   const WEEKDAYS = ['', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
   const TITLES = {
     home: 'Особистий кабінет', athletes: 'Мої спортсмени', archive: 'Архів', attendance: 'Відвідування',
-    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', gym: 'Зал', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
+    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', gamestats: 'Гра: час і доступ', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', gym: 'Зал', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
   };
 
   // Стан фільтрів (зберігається між екранами)
@@ -3568,6 +3576,7 @@ notify pgrst, 'reload schema';`;
         ${tile('members', 'members', 'Учасники', 'Доступ для батьків', '', reqN || 0)}
         ${tile('stats', 'stats', 'Статистика', 'Таблиці відміток і оплат')}
         ${tile('applications', 'form', 'Заяви', 'Анкети вступу з підписом', '', appN || 0)}
+        ${tile('gamestats', 'timer', 'Гра', 'Хто скільки грає, доступ')}
       </div>`;
 
     kfcCard();
@@ -4060,18 +4069,61 @@ notify pgrst, 'reload schema';`;
     if (isAthleteM()) kfcCard();
   }
 
+  // ----- Гра: хто скільки грає і доступ (лише сенсей) -----
+  const gmDur = s => { s = Number(s) || 0; if (!s) return '0 хв'; const m = Math.max(1, Math.round(s / 60)); return m < 60 ? m + ' хв' : Math.floor(m / 60) + ' год' + (m % 60 ? ' ' + m % 60 + ' хв' : ''); };
+  const gmLast = v => { if (!v) return ''; const d = new Date(v), iso = d.toLocaleDateString('sv'), hm = d.toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }); return iso === today() ? 'сьогодні о ' + hm : iso === shiftDate(today(), -1) ? 'вчора о ' + hm : d.toLocaleDateString('uk', { day: 'numeric', month: 'long' }); };
+  const gmAccess = (p, common) => p.blocked ? 'Доступ закрито' : p.limit === 0 ? 'Без обмежень' : p.limit ? p.limit + ' хв на день' : common ? '' : '';
+  async function gameStatsView() {
+    if (!isCoach()) { location.hash = '#home'; return; }
+    setActions('');
+    const G = await q(db.rpc('game_stats')), per = state.gmPer || 'week';
+    const of = p => per === 'today' ? p.today : per === 'all' ? p.all : p.week;
+    const L = G.list.filter(p => p.opened).sort((a, b) => of(b) - of(a) || String(b.last || '').localeCompare(String(a.last || '')));
+    const rest = G.list.filter(p => !p.opened), now = L.filter(p => p.today > 0 || String(p.last || '') && new Date(p.last).toLocaleDateString('sv') === today());
+    const top = Math.max(60, ...L.map(of));
+    const row = p => { const a = gmAccess(p, G.limit), rec = [p.wins ? `${p.wins} перем.` : '', p.sv ? `виживання ${p.sv}` : '', p.tm ? `тамешіварі ${Number(p.tm).toLocaleString('uk')}` : ''].filter(Boolean).join(' · ');
+      return `<button type="button" class="row gm-row" data-gm="${esc(p.id)}"><span class="grow"><strong>${esc(p.name)}</strong><span>${esc(rec || 'Перемог ще немає')}</span><span>${p.opened ? 'Остання гра: ' + gmLast(p.last) : ''}${a ? `${p.opened ? ' · ' : ''}<b class="${p.blocked ? 'gm-off' : ''}">${a}</b>` : ''}</span>${of(p) ? `<i class="gm-line"><i style="width:${Math.round(of(p) / top * 100)}%"></i></i>` : ''}</span><b class="gm-t">${of(p) ? gmDur(of(p)) : '—'}</b></button>`; };
+    $('#view').innerHTML = `
+      <div class="stats"><div class="stat"><b>${now.length}</b><span>грали сьогодні</span></div><div class="stat"><b>${Math.round(L.reduce((s, p) => s + p.today, 0) / 60)}</b><span>хвилин сьогодні разом</span></div><div class="stat"><b>${L.length}</b><span>відкрили гру з ${G.list.length}</span></div></div>
+      <div class="card gm-acc"><strong>${G.open ? 'Скільки можна грати на день' : 'Гру закрито для всіх'}</strong>
+        ${G.open ? `<div class="chips seg">${[[0, 'Без обмеження'], [15, '15 хв'], [30, '30 хв'], [45, '45 хв'], [60, '1 год']].map(([v, l]) => `<button type="button" class="chip ${(G.limit || 0) === v ? 'on' : ''}" data-gmlim="${v}">${l}</button>`).join('')}</div>
+        <p class="muted small">Діє для всієї Старшої групи. Окремому спортсмену можна поставити свій час: торкнись його імені.</p>` : '<p class="muted small">Прогрес у всіх збережено. Картки гри в додатку зараз ні в кого немає.</p>'}
+        <button type="button" class="btn ${G.open ? 'light' : ''}" data-gmopen="${G.open ? 0 : 1}">${G.open ? 'Закрити гру для всіх' : 'Відкрити гру'}</button></div>
+      <h3>Хто скільки грає</h3>
+      <div class="chips seg">${[['today', 'Сьогодні'], ['week', '7 днів'], ['all', 'Увесь час']].map(([k, l]) => `<button type="button" class="chip ${per === k ? 'on' : ''}" data-gmper="${k}">${l}</button>`).join('')}</div>
+      ${L.length ? `<div class="list">${L.map(row).join('')}</div>` : '<div class="empty">Гру ще ніхто не відкривав</div>'}
+      <p class="muted small">Час рахується з вечора 25 грудня 2026. Те, що зіграли раніше, у хвилинах не видно.</p>
+      ${rest.length ? `<h3>Ще не відкривали</h3><div class="list">${rest.map(p => `<button type="button" class="row gm-row" data-gm="${esc(p.id)}"><span class="grow"><strong>${esc(p.name)}</strong><span>${p.account ? esc(p.section || '') : 'Немає акаунта спортсмена'}</span>${gmAccess(p) ? `<span><b class="${p.blocked ? 'gm-off' : ''}">${gmAccess(p)}</b></span>` : ''}</span><span class="chev">›</span></button>`).join('')}</div>` : ''}`;
+    $('#view').onclick = async e => {
+      const pr = e.target.closest('[data-gmper]'); if (pr) { state.gmPer = pr.dataset.gmper; gameStatsView(); return; }
+      const lm = e.target.closest('[data-gmlim]'); if (lm) { const v = Number(lm.dataset.gmlim); await q(db.rpc('game_set_common', { p_open: true, p_min: v || null })); toast(v ? 'Старша група: ' + (v === 60 ? '1 година' : v + ' хв') + ' на день' : 'Обмеження знято'); gameStatsView(); return; }
+      const op = e.target.closest('[data-gmopen]'); if (op) { const on = op.dataset.gmopen === '1'; if (!on && !await confirmSheet({ title: 'Закрити гру для всіх?', text: 'Хто грає зараз, дограє бій і вийде. Прогрес збережеться.', ok: 'Закрити' })) return; await q(db.rpc('game_set_common', { p_open: on, p_min: G.limit })); toast(on ? 'Гру відкрито' : 'Гру закрито'); gameStatsView(); return; }
+      const b = e.target.closest('[data-gm]'); if (!b) return;
+      const p = G.list.find(x => String(x.id) === b.dataset.gm); if (!p) return;
+      const days = Array.from({ length: 7 }, (_, i) => shiftDate(today(), i - 6)), mx = Math.max(600, ...days.map(d => (p.days || {})[d] || 0));
+      openForm({
+        title: p.name,
+        top: p.opened ? `<div class="gm-days">${days.map(d => { const s = (p.days || {})[d] || 0; return `<div><em>${s ? Math.max(1, Math.round(s / 60)) : ''}</em><i style="height:${s ? Math.max(4, Math.round(s / mx * 64)) : 2}px"></i><span>${fmtDate(d, { weekday: 'short' })}</span></div>`; }).join('')}</div>
+          <p class="muted small">Хвилин за день. Усього: ${gmDur(p.all)}, боїв: ${p.bouts}. ${p.path ? `«Шлях»: ${p.path} з 10.` : ''}</p>` : '<p class="muted small">Гра ще не відкрита.</p>',
+        values: { a: p.blocked ? 'x' : p.limit === null ? 'all' : String(p.limit) },
+        fields: [{ name: 'a', label: 'Доступ до гри', type: 'select', required: true, options: [['all', G.limit ? `Як у всіх (${G.limit} хв на день)` : 'Як у всіх (без обмеження)'], ['15', '15 хвилин на день'], ['30', '30 хвилин на день'], ['45', '45 хвилин на день'], ['60', '1 година на день'], ['0', 'Без обмежень'], ['x', 'Закрити доступ']] }],
+        onSave: async o => { await q(db.rpc('game_set_access', { p_athlete: p.id, p_blocked: o.a === 'x', p_min: o.a === 'x' || o.a === 'all' ? null : Number(o.a) })); },
+      });
+    };
+  }
+
   // Картка гри: сервер сам вирішує, кому її показати (Старша група і сенсей)
   async function kfcCard() {
     const put = g => {
       const box = $('#kfcBox'); if (!box) return;
-      const sub = g.coach ? 'Відкрита для Старшої групи' : g.coins ? `У тебе ${Number(g.coins).toLocaleString('uk')} монет` : 'Тренуйся, збирай монети, бийся з друзями';
-      box.innerHTML = `<a class="kfc" href="${ROOTP}game/${TEST ? '?from=test' : ''}" style="--kfc-img:url('${ROOTP}game/card.webp')"><span class="kfc-t"><b>Karate Fighting Championship</b><small>${sub}</small></span><span class="kfc-go">Грати</span></a>`;
+      const sub = g.lim ? 'На сьогодні час гри вийшов. Продовжиш завтра' : g.coach ? 'Відкрита для Старшої групи' : g.coins ? `У тебе ${Number(g.coins).toLocaleString('uk')} монет` : 'Тренуйся, збирай монети, бийся з друзями';
+      box.innerHTML = `<a class="kfc" href="${ROOTP}game/${TEST ? '?from=test' : ''}" style="--kfc-img:url('${ROOTP}game/card.webp')"><span class="kfc-t"><b>Karate Fighting Championship</b><small>${sub}</small></span>${g.lim ? '' : '<span class="kfc-go">Грати</span>'}</a>`;
     };
     if (state.kfc) put(state.kfc);
     const { data } = await db.rpc('game_me').then(x => x, () => ({}));
     if (!data) return;
-    state.kfc = data.ok ? { coins: data.coins, coach: data.coach } : null;
-    if (data.ok) put(state.kfc); else if ($('#kfcBox')) $('#kfcBox').innerHTML = '';
+    state.kfc = data.ok ? { coins: data.coins, coach: data.coach } : data.why === 'limit' ? { lim: 1 } : null;
+    if (state.kfc) put(state.kfc); else if ($('#kfcBox')) $('#kfcBox').innerHTML = '';
   }
 
   // ----- Розділи для батьків і спортсменів -----
@@ -10542,13 +10594,13 @@ end $$;\n` });
     home: homeView, athletes: athletesView, archive: archiveView, rating: ratingView, athlete: athleteView, event: eventView, attendance: attendanceView, payments: paymentsView,
     training: trainingView, plans: plansView, tests: testsView,
     schedule: scheduleView, events: eventsView, materials: materialsView,
-    links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, program: programView, results: resultsView, messages: messagesView,
+    links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, gamestats: gameStatsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, program: programView, results: resultsView, messages: messagesView,
     mtrain: memberTrainView, mteam: memberTeamView, warmup: warmupView, gym: gymView,
   };
   // Що бачать батьки і спортсмени
   // Завжди доступні; решта — за перемикачами в «Керування командою»
   function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery', 'gym'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip', 'program'] : []), 'results']; }
-  const PARENT_ROUTE = { warmup: 'training', gym: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
+  const PARENT_ROUTE = { warmup: 'training', gym: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', gamestats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
   // Нижня панель для тренера: вкладка → які екрани до неї належать
   const TABS = [['home', 'Головна'], ['attendance', 'Відмітки'], ['payments', 'Оплати'], ['athletes', 'Спортсмени'], ['chat', 'Чат']];
   const TAB_OF = { athlete: 'athletes', archive: 'athletes', rating: 'athletes' };
