@@ -26,7 +26,7 @@
   const show=(id,t)=>{for(const x of['glog','gno','gnet'])$(x).hidden=x!==id;$('gate').hidden=!id;if(t!=null)$('gmsg').textContent=t};
   const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.body.append(e)});
   const WHY={limit:r=>['На сьогодні все','Час гри на сьогодні вийшов'+(r.limit?': '+r.limit+' хв':'')+'. Прогрес збережено, завтра продовжиш.'],blocked:()=>['Гру зупинено','Сенсей тимчасово закрив тобі гру. Прогрес збережено.'],closed:()=>['Гру зупинено','Сенсей тимчасово закрив гру для всіх. Прогрес збережено.']};
-  function deny(r){const w=WHY[r.why]?WHY[r.why](r):['','Гра поки відкрита лише для Старшої групи, з акаунта спортсмена.'];$('gnoh').textContent=w[0];$('gnot').textContent=w[1];$('gout').hidden=!!w[0];$('gbk').hidden=!w[0];show('gno')}
+  function deny(r){const w=WHY[r.why]?WHY[r.why](r):['','Гра поки відкрита лише для Старшої й Середньої груп, з акаунта спортсмена.'];$('gnoh').textContent=w[0];$('gnot').textContent=w[1];$('gout').hidden=!!w[0];$('gbk').hidden=!w[0];show('gno')}
   $('gbk').onclick=()=>{location.href=back};
   /* ---- час гри: раз на 20 секунд, поки справді грають ---- */
   let act=0,nb=0,lock=null,lockT=0,said=0;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{act=Date.now()},{capture:true,passive:true});

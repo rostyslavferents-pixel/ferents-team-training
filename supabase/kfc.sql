@@ -5,7 +5,7 @@
 
 create table if not exists public.game_config (
   id          boolean primary key default true check (id),
-  groups      text[] not null default '{Старша}',        -- кому відкрита гра
+  groups      text[] not null default '{Старша,Середня}', -- кому відкрита гра
   start_date  date   not null default '2027-01-01',      -- з якого дня рахуються тренування, атестації й медалі
   prices      jsonb  not null,
   medals      jsonb  not null                            -- рівень -> [золото, срібло, бронза]

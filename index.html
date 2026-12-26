@@ -1665,7 +1665,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.20';
+  const APP_VERSION = 'v4.21';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -4087,7 +4087,7 @@ notify pgrst, 'reload schema';`;
       <div class="stats"><div class="stat"><b>${now.length}</b><span>грали сьогодні</span></div><div class="stat"><b>${Math.round(L.reduce((s, p) => s + p.today, 0) / 60)}</b><span>хвилин сьогодні разом</span></div><div class="stat"><b>${L.length}</b><span>відкрили гру з ${G.list.length}</span></div></div>
       <div class="card gm-acc"><strong>${G.open ? 'Скільки можна грати на день' : 'Гру закрито для всіх'}</strong>
         ${G.open ? `<div class="chips seg">${[[0, 'Без обмеження'], [15, '15 хв'], [30, '30 хв'], [45, '45 хв'], [60, '1 год']].map(([v, l]) => `<button type="button" class="chip ${(G.limit || 0) === v ? 'on' : ''}" data-gmlim="${v}">${l}</button>`).join('')}</div>
-        <p class="muted small">Діє для всієї Старшої групи. Окремому спортсмену можна поставити свій час: торкнись його імені.</p>` : '<p class="muted small">Прогрес у всіх збережено. Картки гри в додатку зараз ні в кого немає.</p>'}
+        <p class="muted small">Діє для Старшої й Середньої груп. Окремому спортсмену можна поставити свій час: торкнись його імені.</p>` : '<p class="muted small">Прогрес у всіх збережено. Картки гри в додатку зараз ні в кого немає.</p>'}
         <button type="button" class="btn ${G.open ? 'light' : ''}" data-gmopen="${G.open ? 0 : 1}">${G.open ? 'Закрити гру для всіх' : 'Відкрити гру'}</button></div>
       <h3>Хто скільки грає</h3>
       <div class="chips seg">${[['today', 'Сьогодні'], ['week', '7 днів'], ['all', 'Увесь час']].map(([k, l]) => `<button type="button" class="chip ${per === k ? 'on' : ''}" data-gmper="${k}">${l}</button>`).join('')}</div>
@@ -4096,7 +4096,7 @@ notify pgrst, 'reload schema';`;
       ${rest.length ? `<h3>Ще не відкривали</h3><div class="list">${rest.map(p => `<button type="button" class="row gm-row" data-gm="${esc(p.id)}"><span class="grow"><strong>${esc(p.name)}</strong><span>${p.account ? esc(p.section || '') : 'Немає акаунта спортсмена'}</span>${gmAccess(p) ? `<span><b class="${p.blocked ? 'gm-off' : ''}">${gmAccess(p)}</b></span>` : ''}</span><span class="chev">›</span></button>`).join('')}</div>` : ''}`;
     $('#view').onclick = async e => {
       const pr = e.target.closest('[data-gmper]'); if (pr) { state.gmPer = pr.dataset.gmper; gameStatsView(); return; }
-      const lm = e.target.closest('[data-gmlim]'); if (lm) { const v = Number(lm.dataset.gmlim); await q(db.rpc('game_set_common', { p_open: true, p_min: v || null })); toast(v ? 'Старша група: ' + (v === 60 ? '1 година' : v + ' хв') + ' на день' : 'Обмеження знято'); gameStatsView(); return; }
+      const lm = e.target.closest('[data-gmlim]'); if (lm) { const v = Number(lm.dataset.gmlim); await q(db.rpc('game_set_common', { p_open: true, p_min: v || null })); toast(v ? 'Для всіх: ' + (v === 60 ? '1 година' : v + ' хв') + ' на день' : 'Обмеження знято'); gameStatsView(); return; }
       const op = e.target.closest('[data-gmopen]'); if (op) { const on = op.dataset.gmopen === '1'; if (!on && !await confirmSheet({ title: 'Закрити гру для всіх?', text: 'Хто грає зараз, дограє бій і вийде. Прогрес збережеться.', ok: 'Закрити' })) return; await q(db.rpc('game_set_common', { p_open: on, p_min: G.limit })); toast(on ? 'Гру відкрито' : 'Гру закрито'); gameStatsView(); return; }
       const b = e.target.closest('[data-gm]'); if (!b) return;
       const p = G.list.find(x => String(x.id) === b.dataset.gm); if (!p) return;
@@ -4112,11 +4112,11 @@ notify pgrst, 'reload schema';`;
     };
   }
 
-  // Картка гри: сервер сам вирішує, кому її показати (Старша група і сенсей)
+  // Картка гри: сервер сам вирішує, кому її показати (групи з game_config.groups і сенсей)
   async function kfcCard() {
     const put = g => {
       const box = $('#kfcBox'); if (!box) return;
-      const sub = g.lim ? 'На сьогодні час гри вийшов. Продовжиш завтра' : g.coach ? 'Відкрита для Старшої групи' : g.coins ? `У тебе ${Number(g.coins).toLocaleString('uk')} монет` : 'Тренуйся, збирай монети, бийся з друзями';
+      const sub = g.lim ? 'На сьогодні час гри вийшов. Продовжиш завтра' : g.coach ? 'Відкрита для Старшої й Середньої груп' : g.coins ? `У тебе ${Number(g.coins).toLocaleString('uk')} монет` : 'Тренуйся, збирай монети, бийся з друзями';
       box.innerHTML = `<a class="kfc" href="${ROOTP}game/${TEST ? '?from=test' : ''}" style="--kfc-img:url('${ROOTP}game/card.webp')"><span class="kfc-t"><b>Karate Fighting Championship</b><small>${sub}</small></span>${g.lim ? '' : '<span class="kfc-go">Грати</span>'}</a>`;
     };
     if (state.kfc) put(state.kfc);
