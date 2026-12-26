@@ -1599,6 +1599,16 @@
     .kfc-t b { display: block; font-size: 19px; font-weight: 800; line-height: 1.12; }
     .kfc-t small { display: block; margin-top: 5px; font-size: 13px; color: #d3dcea; font-variant-numeric: tabular-nums; }
     .kfc-go { flex: none; min-height: 46px; padding: 0 22px; display: grid; place-items: center; background: #c9252c; font-size: 16px; font-weight: 800; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
+    /* «Сьогодні»: на темному відео завжди темні кольори, навіть у світлій темі */
+    body.homevid #view { --bg: rgb(255 255 255 / .14); --link: #93c5fd; --ok: #4ade80; --bad: #fca5a5;
+      --gold-soft: color-mix(in srgb, var(--gold) 24%, #12161f); --gold-ink: color-mix(in srgb, var(--gold) 75%, #fff); }
+    body.homevid #view .ic-box { color: var(--gold-ink); }
+    body.homevid #view .now.soon .go { background: rgb(255 255 255 / .14); color: #fff; }
+    body.homevid #view .rd-card .btn.wide { min-height: 48px; background: var(--gold); color: #1a1205; text-shadow: none; }
+    body.homevid #view .fx-more { min-height: 44px; }
+    body.homevid #view .bday { margin-bottom: 12px; }
+    .tab { font-size: 12px; }
   </style>
 </head>
 
@@ -1672,7 +1682,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.22';
+  const APP_VERSION = 'v4.23';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -3555,16 +3565,12 @@ notify pgrst, 'reload schema';`;
       ${monoTop}
       ${installCard()}
       ${pushC}
+      ${nowBlock}
       ${BETA ? '' : reqBlock}
-      ${linkBlock}
       ${BETA ? '' : appBlock}
       ${recBlock}
       ${payBlock}
-      ${expBlock}
       ${holBlock}
-      ${nowBlock}
-      ${fxCoachWin}
-      ${fxCoachCh}
       ${monoReady}
       ${monoToday}
       ${settings.showStats && !BETA ? `<div class="stats">
@@ -3574,6 +3580,10 @@ notify pgrst, 'reload schema';`;
       </div>` : ''}
       ${settings.showToday && !BETA ? `<div class="today"><strong>СЬОГОДНІ, ${fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}</strong>${todayText}${plansText}${nextEvent}</div>` : ''}
       ${settings.showBdays ? bdayBlock : ''}
+      ${fxCoachWin}
+      ${fxCoachCh}
+      ${linkBlock}
+      ${expBlock}
       <div id="kfcBox"></div>
       ${BETA ? '<h3>Розділи</h3>' : ''}
       <div class="tiles">
@@ -4048,28 +4058,28 @@ notify pgrst, 'reload schema';`;
     }
     const hi = kids.length && isAthleteM() ? `Привіт, ${esc(firstNameOf(kids[0].full_name))}` : state.name ? `Вітаю, ${esc(String(state.name).split(' ')[0])}` : '';
     if (hi && !BETA) $('#pageTitle').textContent = hi;
+    const evToday = !!myEv && evNext(myEv, t) === t;
     $('#view').innerHTML = `
       ${monoTop}
       ${bdayHtml}
-      ${winHtml}
-      ${myEvBlock}
-      ${readyHtml}
-      ${installCard()}
-      ${pushC}
+      ${evToday ? myEvBlock : ''}
+      ${nextBlock}
       ${pmNew.length ? `<a class="now" href="#messages"><i class="dot"></i>
         <div><b>${icon('chat')}Особисто від сенсея${pmNew.length > 1 ? ' (' + pmNew.length + ')' : ''}</b><span>${esc(pmNew[0].body.length > 90 ? pmNew[0].body.slice(0, 90) + '…' : pmNew[0].body)}</span></div><i class="go">›</i></a>` : ''}
-      ${nextBlock}
+      ${newsHtml}
+      ${readyHtml}
+      ${evToday ? '' : myEvBlock}
+      ${winHtml}
       ${holHtml}
-      <div id="kfcBox"></div>
+      ${installCard()}
+      ${pushC}
       ${monoFeed}
       ${kids.length ? '' : noKids}
       ${pollsNow.length ? `<a class="now soon" href="#news"><i class="dot"></i>
         <div><b>${icon('chart')}Нове опитування${pollsNow.length > 1 ? ' (' + pollsNow.length + ')' : ''}</b><span>${esc(pollsNow[0].question)} · відповісти ›</span></div><i class="go">›</i></a>` : ''}
-      ${newsHtml}
       ${kids.length && !(pmNew.length || myEvBlock || nextBlock || holHtml || pollsNow.length || newsHtml) ? '<div class="empty">На сьогодні нічого нового. Гарного дня!</div>' : ''}
       ${chHtml}
-      ${kids.length ? `<h3>Усе інше</h3>${memberTabs().slice(1).map(([href, label, ic]) => hubCard(href, ic, label,
-          href === 'mtrain' ? 'Розклад, завдання' + (isAthleteM() ? ', таймер' : '') + ', відео' : href === 'mteam' ? 'Події, рейтинг, оголошення, чат' : isAthleteM() ? 'Моя картка, повідомлення від сенсея, здоровʼя' : 'Відвідування, пояс, рейтинг')).join('')}` : ''}
+      <div id="kfcBox"></div>
       <div>
       </div>`;
     if (kids.length) fxCheckStreaks(kids).catch(() => {});
