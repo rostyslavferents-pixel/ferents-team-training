@@ -1734,6 +1734,7 @@
   <main>
     <!-- Вхід тренера -->
     <section id="loginSection" hidden>
+      <div id="loginHowto" style="max-width:420px;margin:0 auto 16px"></div>
       <form id="loginForm" class="login">
         <h2 id="loginTitle">Вхід</h2>
         <p class="muted small" id="loginHint">Для сенсеїв, батьків і спортсменів команди.</p>
@@ -1750,7 +1751,6 @@
           <button type="button" class="linkbtn" data-mode="login" hidden>← Назад до входу</button>
         </div>
       </form>
-      <div id="loginHowto" style="max-width:420px;margin:0 auto"></div>
     </section>
 
     <!-- Основний додаток -->
@@ -1782,7 +1782,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.21';
+  const APP_VERSION = 'v4.22';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
