@@ -1493,7 +1493,27 @@
     .mo-ghost > * { transition: opacity .18s ease-out; }
     .mo-ghost .row { border: 0 !important; }
 
-    .mo-in { animation: rise .38s var(--ease) both; }
+    .mo-in { animation: rise .2s var(--ease) both; }
+    #view.enter > * { animation-duration: .2s; }
+    #view.enter > :nth-child(n+4) { animation-delay: .08s; }
+    /* Повідомлення знизу: плавно з'являються і зникають */
+    #toast { transition: opacity .2s var(--ease), transform .2s var(--ease), visibility .2s; }
+    #toast[hidden] { display: flex !important; visibility: hidden; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition-duration: .15s; }
+    /* Більші зони натискання */
+    .linkbtn { position: relative; }
+    .linkbtn::after { content: ''; position: absolute; inset: -12px -8px; }
+    .stbl th[scope=row] a { display: block; margin: -7px -6px; padding: 11px 6px; }
+    .bday a.link { display: inline-block; padding: 10px 0; margin: -3px 0; }
+    .today a.link { position: relative; }
+    .today a.link::after { content: ''; position: absolute; inset: -11px -8px; }
+    /* Незбережений текст форми */
+    .dft { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--gold-soft); color: var(--ink); font-size: 14px; }
+    .dft span { flex: 1; }
+    .dft .btn { flex: none; min-height: 40px; }
+    /* Список чекає на дані після зміни фільтра */
+    #view .list, #view .st-wrap { transition: opacity .15s ease; }
+    #view.waiting .list, #view.waiting .st-wrap { opacity: .5; }
+    @media (prefers-reduced-motion: reduce) { #toast, #toast[hidden] { transform: translateX(-50%); } }
     @media (prefers-reduced-motion: reduce) { .mo-in, .mo-from-r, .mo-from-l, .mo-menu, .mo-shake, .mo-ck path { animation: none !important; } .mo-ghost { display: none; } }
     /* ===== Зал: гайд по тренуваннях у тренажерному залі ===== */
     .gy-hero { position: relative; overflow: hidden; background: var(--head); color: #fff; border-radius: 18px; padding: 16px 16px 14px; margin-bottom: 10px; }
@@ -1698,7 +1718,7 @@
   <div id="update" class="update" hidden><div>Доступна нова версія <b></b></div><button type="button" class="btn" id="updateBtn">Оновити</button></div>
   <div id="ptr" class="ptr"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></div>
   <dialog id="menu"></dialog>
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
 
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1707,7 +1727,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.24';
+  const APP_VERSION = 'v4.25';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -3157,7 +3177,26 @@ notify pgrst, 'reload schema';`;
   }
 
   // ===== Шторки знизу: анімація закриття і свайп униз =====
+  // Випадково закрили форму (торкнулися поза нею, змахнули вниз): заповнене лишається, його можна повернути
+  const drafts = new Map(); // ключ форми → сама форма з усім, що в ній введено
+  function keepDraft(d) {
+    if (d.id !== 'dlg' || !d._dirty) return;
+    const nodes = [...d.childNodes], key = d._draftKey;
+    if (key) drafts.set(key, nodes);
+    setTimeout(() => toast('Чернетку збережено', false, { label: 'Повернути', fn: async () => openDraft(d, nodes, key) }), 200);
+  }
+  function openDraft(d, nodes, key) {
+    if (d.open && !d.classList.contains('closing')) HTMLDialogElement.prototype.close.call(d);
+    d.replaceChildren(...nodes);
+    d.querySelectorAll('.dft').forEach(x => x.remove());
+    d.showModal(); d._dirty = true; d._draftKey = key;
+  }
   function sheetify(d) {
+    const nativeShow = HTMLDialogElement.prototype.showModal;
+    d.showModal = function () { this._dirty = false; this._draftKey = null; nativeShow.call(this); };
+    const mark = e => { if (e.isTrusted && !e.target.matches('[type=search], [type=range], [readonly]')) d._dirty = true; };
+    d.addEventListener('input', mark); d.addEventListener('change', mark);
+    const softClose = () => { if (d.open && !d.classList.contains('closing')) keepDraft(d); d.close(); };
     const nativeClose = HTMLDialogElement.prototype.close;
     d.close = function (v) {
       if (!this.open || this.classList.contains('closing')) return;
@@ -3165,8 +3204,8 @@ notify pgrst, 'reload schema';`;
       this.classList.add('closing');
       setTimeout(() => { this.classList.remove('closing'); this.style.transform = ''; nativeClose.call(this, v); }, 190);
     };
-    d.addEventListener('cancel', e => { e.preventDefault(); d.close(); });
-    d.addEventListener('click', e => { if (e.target === d) d.close(); }); // тап по затемненню
+    d.addEventListener('cancel', e => { if (e.target !== d) return; e.preventDefault(); softClose(); });
+    d.addEventListener('click', e => { if (e.target === d) softClose(); }); // тап по затемненню
     let y0 = null, dy = 0;
     d.addEventListener('touchstart', e => {
       if (d.scrollTop > 0 || e.target.closest('input, textarea, select, .pick-list, .chips')) { y0 = null; return; }
@@ -3186,7 +3225,7 @@ notify pgrst, 'reload schema';`;
       if (y0 === null) return;
       const v = dy / Math.max(1, Date.now() - (t0 || Date.now()));
       d.style.transition = 'transform .35s cubic-bezier(.2, 1.25, .4, 1)';
-      if (dy > 110 || (dy > 40 && v > .5)) { try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} d.close(); }
+      if (dy > 110 || (dy > 40 && v > .5)) { try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} softClose(); }
       else d.style.transform = '';
       y0 = null; t0 = 0;
     });
@@ -3314,6 +3353,7 @@ notify pgrst, 'reload schema';`;
   const EMO_QUICK = ['❗', '‼️', '⚠️', '🔥', '❌', '✅', '👉', '📌', '💪', '⏱️'];
   function openForm({ title, fields, values = {}, onSave, onDelete, deleteText, onUndo, extra = '', top = '' }) {
     const dlg = $('#dlg');
+    const draftKey = [location.hash, title, JSON.stringify(values)].join('|');
     const field = f => {
       const v = values[f.name];
       const req = f.required ? 'required' : '';
@@ -3378,7 +3418,7 @@ notify pgrst, 'reload schema';`;
       state.queued = false;
       let saved = false;
       try {
-        await onSave(obj); saved = true; await moDone(btn); dlg.close();
+        await onSave(obj); saved = true; drafts.delete(draftKey); await moDone(btn); dlg.close();
         toast(state.queued ? '⏳ Збережено на телефоні — відправлю, коли буде інтернет' : 'Збережено');
         render();
       }
@@ -3392,13 +3432,19 @@ notify pgrst, 'reload schema';`;
       if (!onUndo && !(await confirmSheet({ title: 'Видалити?', text: deleteText || 'Цю дію не можна буде скасувати.' }))) return;
       state.queued = false;
       try {
-        await onDelete(); dlg.close();
+        await onDelete(); drafts.delete(draftKey); dlg.close();
         const msg = state.queued ? '⏳ Видалено на телефоні — відправлю, коли буде інтернет' : 'Видалено';
         toast(msg, false, onUndo ? { label: 'Скасувати', fn: async () => { try { await onUndo(); toast('Повернуто'); render(); } catch (e) {} } } : null);
         render();
       } catch (err) {}
     };
     dlg.showModal();
+    dlg._draftKey = draftKey;
+    const old = drafts.get(draftKey);
+    if (old) {
+      form.querySelector('h3').insertAdjacentHTML('afterend', '<div class="dft"><span>Є незбережений текст</span><button type="button" class="btn sm">Повернути</button></div>');
+      form.querySelector('.dft .btn').onclick = () => openDraft(dlg, old, draftKey);
+    }
   }
 
   // =====================================================================
@@ -6203,7 +6249,28 @@ notify pgrst, 'reload schema';`;
   }
 
   // ----- Відвідування -----
+  // Група, яка тренується зараз (або щойно закінчила); до першого тренування — найближча сьогодні
+  function groupNow(schAll) {
+    const list = schedOn(schAll, today()).filter(s => GROUPS.includes(s.group_name));
+    const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), min = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+    return list.filter(s => min(s.start_time) <= now + 5).pop() || list[0] || null;
+  }
+  // На інших екранах фільтр лишається таким, як був до «Відміток»
+  function attAutoOff() {
+    const a = state.attAuto; state.attAuto = null; state.attWant = false;
+    if (a && state.group === a.group && state.section === a.section) { state.group = a.wasGroup; state.section = a.wasSection; }
+  }
   async function attendanceView() {
+    if (state.attWant) {
+      state.attWant = false;
+      const s = await loadSched().then(groupNow).catch(() => null);
+      if (s) {
+        const was = state.attAuto || { wasGroup: state.group, wasSection: state.section };
+        state.group = s.group_name;
+        if (SECTIONS.includes(s.section)) state.section = s.section;
+        state.attAuto = { group: state.group, section: state.section, wasGroup: was.wasGroup, wasSection: was.wasSection };
+      }
+    }
     setActions('');
     const monthStart = state.date.slice(0, 7) + '-01';
     const monthEnd = shiftMonth(state.date.slice(0, 7), 1) + '-01';
@@ -7526,7 +7593,7 @@ notify pgrst, 'reload schema';`;
   // Картка на головній: запропонувати увімкнути сповіщення
   async function pushCard() {
     let hidden = false, tgHidden = false;
-    try { hidden = localStorage.getItem('ft_push_hide') === '1'; tgHidden = localStorage.getItem('ft_tg_hide') === '1'; } catch (e) {}
+    try { hidden = localStorage.getItem('ft_push_hide') === '1'; tgHidden = Date.now() - Number(localStorage.getItem('ft_tg_hide') || 0) < 7 * 864e5; } catch (e) {}
     const tg = await tgStatus().catch(() => ({ st: 'nosql' }));
     if (tg.st === 'on') return '';
     if (tg.st === 'off' && !tgHidden) return `<div class="install" id="tgCard">
@@ -7549,7 +7616,7 @@ notify pgrst, 'reload schema';`;
     if (e.target.closest('#pushOn')) { if (await enablePush()) { const c = $('#pushCard'); if (c) c.remove(); } }
     if (e.target.closest('#tgOn')) { await linkTelegram(); return; }
     if (e.target.closest('#tgHide')) {
-      try { localStorage.setItem('ft_tg_hide', '1'); } catch (err) {}
+      try { localStorage.setItem('ft_tg_hide', String(Date.now())); } catch (err) {}
       const c = $('#tgCard'); if (c) c.remove();
     }
     if (e.target.closest('#pushHide')) {
@@ -10716,7 +10783,7 @@ end $$;\n` });
   $('#tabbar').addEventListener('click', e => {
     const t = e.target.closest('[data-tab]');
     if (!t) return;
-    if (t.dataset.tab === 'attendance') state.date = today();
+    if (t.dataset.tab === 'attendance') { state.date = today(); state.attWant = true; }
     if (t.dataset.tab === 'payments') state.month = today().slice(0, 7);
     if (location.hash === t.getAttribute('href')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); render(); }
   });
@@ -10981,7 +11048,7 @@ end $$;\n` });
     if (moCalm()) { moGhostOut(); return; }
     // каскад рядків
     document.querySelectorAll('#view .list').forEach(l => {
-      [...l.children].slice(0, 14).forEach((row, i) => { row.style.animationDelay = (.06 + i * .035).toFixed(3) + 's'; row.classList.add('mo-in'); });
+      [...l.children].slice(0, 14).forEach((row, i) => { row.style.animationDelay = Math.min(.1, i * .0125).toFixed(3) + 's'; row.classList.add('mo-in'); });
     });
     // кільця: малюються, коли їх стало видно
     if (moIO) {
@@ -10994,7 +11061,7 @@ end $$;\n` });
     setTimeout(moGhostOut, 60);
   }
 
-  async function render() {
+  async function render(backTo = 0) {
     const [key, param] = location.hash.slice(1).split('/');
     let route = VIEWS[key] ? key : 'home';
     state.param = param ? decodeURIComponent(param) : null;
@@ -11016,7 +11083,8 @@ end $$;\n` });
     $('#view').onclick = null;
     const viewKey = location.hash;
     const fresh = !$('#view').innerHTML.trim() || $('#view').dataset.key !== viewKey;
-    if (fresh) { $('#view').classList.remove('enter'); moBeforeView(); $('#view').innerHTML = skeleton(); }
+    if (route !== 'attendance' && route !== 'athlete') attAutoOff();
+    if (fresh) { state.loading = true; $('#view').classList.remove('enter'); moBeforeView(); $('#view').innerHTML = skeleton(); }
     $('#view').dataset.route = route;
     $('#view').dataset.key = viewKey;
     try {
@@ -11024,21 +11092,38 @@ end $$;\n` });
     } catch (err) {
       if (id === renderId) $('#view').innerHTML = `<p class="err">Не вдалося завантажити: ${esc(err.message)}</p>`;
     }
+    if (id === renderId) { state.loading = false; $('#view').classList.remove('waiting'); if (backTo) window.scrollTo(0, backTo); }
     if (fresh && id === renderId) { void $('#view').offsetWidth; $('#view').classList.add('enter'); countUp(); moAfterView(); hideSplash(); }
   }
 
   // Клік по фільтру групи
   document.addEventListener('click', e => {
     const chip = e.target.closest('[data-group]');
-    if (chip) { state.group = chip.dataset.group; render(); }
+    const pick = b => { const c = b.closest('.chips'); if (c) c.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); $('#view').classList.add('waiting'); };
+    if (chip) { pick(chip); state.group = chip.dataset.group; render(); }
     const sec = e.target.closest('[data-section]');
     if (sec) {
+      pick(sec);
       state.section = sec.dataset.section;
       try { localStorage.setItem('ft_section', state.section); } catch (err) {}
       render();
     }
   });
-  window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+  // «Назад» (кнопка чи жест) повертає на те місце списку, де були; новий екран відкривається згори
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  if (!history.state) history.replaceState({ ft: 1 }, '');
+  const scrollAt = new Map();
+  let scrollKey = location.hash, scrollY0 = 0, backTap = false;
+  addEventListener('scroll', () => { if (!state.loading) scrollY0 = window.scrollY; }, { passive: true });
+  $('#backLink').addEventListener('click', () => { backTap = true; });
+  window.addEventListener('hashchange', () => {
+    scrollAt.set(scrollKey, scrollY0);
+    const back = backTap || !!(history.state && history.state.ft);
+    backTap = false; scrollKey = location.hash; scrollY0 = 0;
+    if (!history.state) history.replaceState({ ft: 1 }, '');
+    window.scrollTo(0, 0);
+    render(back ? scrollAt.get(scrollKey) || 0 : 0);
+  });
 
   // Хто зайшов: тренер, учасник (батьки/спортсмен) чи ще ніхто
   async function detectRole() {
@@ -11090,7 +11175,7 @@ end $$;\n` });
       checkPrivacy().catch(() => {});
       tmRestore();
     } else {
-      hideSplash();
+      hideSplash(); drafts.clear();
       state.role = null;
       drawTabbar('home');
       document.body.classList.remove('inner');
