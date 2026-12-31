@@ -1794,7 +1794,14 @@
     .row .badge, .row div span.badge { width: fit-content; }
     .row div span.badge.ok { color: var(--ok); } .row div span.badge.gold { color: var(--gold-ink); } .row div span.badge.bad { color: var(--bad); }
 
-  </style>
+      /* Оплата на рахунок ФОП */
+    .confirm-body .pay-sum { color: var(--ink); font-size: 34px; font-weight: 800; line-height: 1.15; margin: 4px 0; }
+    .pay-d { text-align: left; border-top: 1px solid var(--line); } .pay-d summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 13px 0; }
+    .confirm-body .pay-r .btn { width: auto; flex: none; padding: 10px; }
+    .pay-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; } .pay-r div { flex: 1; min-width: 0; } .pay-r b { display: block; font-size: 14px; overflow-wrap: anywhere; } .pay-r .btn { min-width: 44px; min-height: 44px; }
+    .pay-qr { background: #fff; color: #111; border-radius: 12px; padding: 8px; width: min(250px, 100%); margin: 0 auto 12px; } .pay-qr svg { display: block; width: 100%; height: auto; }
+    .pay-f { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); } .pay-f span { flex: 1; min-width: 0; color: var(--ink); } .pay-f b { display: block; font-size: 15px; } .pay-f small { color: var(--muted); font-size: 12px; } .pay-f input { width: 96px; margin: 0; text-align: right; font-weight: 700; }
+</style>
 </head>
 
 <body>
@@ -2069,7 +2076,7 @@
   const WEEKDAYS = ['', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
   const TITLES = {
     home: 'Особистий кабінет', athletes: 'Мої спортсмени', archive: 'Архів', attendance: 'Відвідування',
-    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', gamestats: 'Гра: час і доступ', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', gym: 'Зал', game: 'Гра «Додзьо»', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
+    athlete: 'Спортсмен', rating: 'Мої спортсмени', event: 'Подія', payments: 'Оплати', links: 'Відео та посилання', chat: 'Чат команди', members: 'Учасники та доступ', settings: 'Налаштування', manage: 'Керування командою', paycfg: 'Реквізити й суми', training: 'Тренування', plans: 'Завдання', tests: 'Тестування', schedule: 'Розклад тренувань', events: 'Календар подій', materials: 'Матеріали', news: 'Оголошення', join: 'Додати дитину', applications: 'Заяви від батьків', connections: 'Хто підключився', stats: 'Статистика', gamestats: 'Гра: час і доступ', nutrition: 'Харчування і відновлення', recipes: 'Рецепти команди', readiness: 'Готовність старшої групи', sleep: 'Сон і готовність', recovery: 'Відновлення мʼязів', timer: 'Таймер', gym: 'Зал', game: 'Гра «Додзьо»', mtrain: 'Тренування', mteam: 'Команда', warmup: 'Розминка', trip: 'Памʼятка до виїзду', program: 'Розклад змагань', results: 'Результати змагань', messages: 'Особисто від сенсея'
   };
 
   // Стан фільтрів (зберігається між екранами)
@@ -4276,6 +4283,7 @@ notify pgrst, 'reload schema';`;
     const hi = kids.length && isAthleteM() ? `Привіт, ${esc(firstNameOf(kids[0].full_name))}` : state.name ? `Вітаю, ${esc(String(state.name).split(' ')[0])}` : '';
     if (hi && !BETA) $('#pageTitle').textContent = hi;
     const evToday = !!myEv && evNext(myEv, t) === t;
+    if (!isAthleteM()) PAY = await db.rpc('pay_info').then(r => r.data || null, () => null);
     $('#view').innerHTML = `
       ${monoTop}
       ${nyCard()}
@@ -4285,6 +4293,7 @@ notify pgrst, 'reload schema';`;
       ${nextBlock}
       ${pmNew.length ? `<a class="now" href="#messages"><i class="dot"></i>
         <div><b>${icon('chat')}Особисто від сенсея${pmNew.length > 1 ? ' (' + pmNew.length + ')' : ''}</b><span>${esc(pmNew[0].body.length > 90 ? pmNew[0].body.slice(0, 90) + '…' : pmNew[0].body)}</span></div><i class="go">›</i></a>` : ''}
+      ${isAthleteM() ? '' : payCardHtml()}
       ${newsHtml}
       ${readyHtml}
       ${evToday ? '' : myEvBlock}
@@ -6535,6 +6544,132 @@ notify pgrst, 'reload schema';`;
       b.onclick = () => { state.date = shiftDate(state.date, Number(b.dataset.shift)); render(); });
   }
 
+  // ----- Оплата на рахунок ФОП: реквізити, сума кожному, готовий платіж для батьків -----
+  const PAY_TPL = 'За тренування, {місяць}, {дитина}';
+  const payMonth = ym => `${MONTHS[Number(ym.slice(5, 7)) - 1].toLowerCase()} ${ym.slice(0, 4)}`;
+  const payPurpose = (tpl, name, ym) => (tpl || PAY_TPL).replace(/\{місяць\}/g, payMonth(ym)).replace(/\{дитина\}/g, name).replace(/\s+/g, ' ').trim().slice(0, 140);
+  const payIbanOk = s => /^UA\d{27}$/.test(s) && [...(s.slice(4) + '3010' + s.slice(2, 4))].reduce((r, d) => (r * 10 + Number(d)) % 97, 0) === 1;
+  const payCodeOk = s => /^\d{10}$/.test(s) && (([-1, 5, 7, 9, 4, 6, 10, 5, 7].reduce((r, w, i) => r + w * s[i], 0) % 11 + 11) % 11) % 10 === Number(s[9]);
+  // Посилання за стандартом НБУ (формат 002): відкриває застосунок банку із заповненим платежем
+  let PAY_CP = null;
+  function payLink(R, amount, purpose) {
+    if (!PAY_CP) { PAY_CP = {}; [...new TextDecoder('windows-1251').decode(Uint8Array.from({ length: 256 }, (_, i) => i))].forEach((c, i) => { PAY_CP[c] = i; }); }
+    const n = Number(amount), sum = Number.isInteger(n) ? String(n) : n.toFixed(2);
+    const t = ['BCD', '002', '2', 'UCT', '', R.name, R.iban, 'UAH' + sum, R.code, '', '', purpose, ''].join('\n').replace(/[ʼ’`]/g, "'");
+    return 'https://bank.gov.ua/qr/' + btoa([...t].map(c => String.fromCharCode(PAY_CP[c] ?? 63)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  let payQrLib = null;
+  const loadQr = () => window.qrSvg ? Promise.resolve() : (payQrLib = payQrLib || new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = ROOTP + 'qr.js'; s.onload = ok; s.onerror = () => { payQrLib = null; no(new Error('qr')); }; document.head.appendChild(s);
+  }));
+  let PAY = null; // дані для батьків: реквізити й лише свої діти
+  function paySheet(R, kid, ym0) {
+    const cur = today().slice(0, 7), months = [cur, shiftMonth(cur, 1)];
+    let ym = ym0 || months.find(m => !(kid.paid || []).includes(m)) || cur;
+    fxSheet('<div id="payBox"></div>', d => {
+      const draw = () => {
+        const p = payPurpose(R.purpose, kid.name, ym), paid = (kid.paid || []).includes(ym), url = kid.amount && !paid ? payLink(R, kid.amount, p) : '';
+        const rows = [['Отримувач', R.name], ['IBAN', R.iban], ['Код отримувача', R.code], ['Сума', kid.amount ? String(Number(kid.amount)) : ''], ['Призначення', p]];
+        d.querySelector('#payBox').innerHTML = `<h3>${icon('cash')}Оплата тренувань</h3>
+          <div class="chips seg">${months.map(m => `<button type="button" class="chip ${m === ym ? 'on' : ''}" data-pm="${m}">${fmtMonth(m)}</button>`).join('')}</div>
+          <p class="muted small" style="margin:0">${esc(kid.name)}</p>
+          <p class="pay-sum">${kid.amount ? fmtMoney(kid.amount) : 'Суму уточніть у сенсея'}</p>
+          ${paid ? `<div class="info">✓ Цей місяць уже оплачено. Дякуємо!</div>` : `<div class="info" style="margin:10px 0"><span class="muted small">Призначення вже вписане</span><br><b>${esc(p)}</b></div>
+          ${url ? `<a class="btn wide" href="${esc(url)}" target="_blank" rel="noopener">Оплатити в банку</a>
+          <p class="muted small" style="margin:8px 0">Відкриється застосунок банку із заповненим платежем. Перевірте і підтвердьте.</p>` : ''}
+          <details class="pay-d"><summary>Не відкрилося? Скопіювати реквізити</summary>${rows.filter(r => r[1]).map(([l, v]) => `<div class="pay-r"><div><span class="muted small">${l}</span><b>${esc(v)}</b></div><button type="button" class="btn light sm" data-pc="${esc(v)}" aria-label="Скопіювати: ${l}">${icon('copy')}</button></div>`).join('')}</details>
+          ${url ? '<details class="pay-d" id="payQr"><summary>QR-код для оплати з іншого телефона</summary><div class="pay-qr"></div></details>' : ''}`}
+          <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`;
+        const qr = d.querySelector('#payQr');
+        if (qr) qr.ontoggle = () => { if (qr.open) loadQr().then(() => { qr.querySelector('.pay-qr').innerHTML = window.qrSvg(url); }, () => { qr.querySelector('.pay-qr').textContent = 'Не вдалося завантажити QR. Скопіюйте реквізити вище.'; }); };
+      };
+      d.onclick = e => {
+        const m = e.target.closest('[data-pm]'), c = e.target.closest('[data-pc]');
+        if (m) { ym = m.dataset.pm; draw(); }
+        else if (c) copyText(c.dataset.pc, 'Скопійовано');
+        else if (e.target.closest('[data-no]')) d.close();
+      };
+      d.addEventListener('close', () => { d.onclick = null; }, { once: true });
+      draw();
+    });
+  }
+  // Картка на головній у батьків: по рядку на дитину
+  function payCardHtml() {
+    if (!PAY || !PAY.kids.length) return '';
+    const ym = today().slice(0, 7), nx = shiftMonth(ym, 1);
+    return `<div class="list" style="margin:12px 0">${PAY.kids.map(k => {
+      const paid = k.paid.includes(ym);
+      return `<button type="button" class="row" data-pay-kid="${esc(k.id)}"><div class="grow"><strong>${icon('cash')}Оплата за ${payMonth(paid && !k.paid.includes(nx) ? nx : ym).split(' ')[0]}</strong>
+        <span>${PAY.kids.length > 1 ? esc(firstNameOf(k.name)) + ' · ' : ''}${k.amount ? fmtMoney(k.amount) : 'суму уточніть у сенсея'}${paid ? ` · ${payMonth(ym).split(' ')[0]} оплачено ✓` : ' · до 10 числа'}</span></div><span class="chev">›</span></button>`;
+    }).join('')}</div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-pay-kid]');
+    const k = b && PAY && PAY.kids.find(x => String(x.id) === b.dataset.payKid);
+    if (k) paySheet(PAY, k);
+  });
+  const loadFees = () => db.from('pay_fees').select('athlete_id, amount').then(r => new Map((r.data || []).map(f => [String(f.athlete_id), Number(f.amount)])), () => new Map());
+
+  // Сенсей: реквізити ФОП, текст призначення і сума для кожного спортсмена
+  async function payCfgView() {
+    setActions('');
+    const from = shiftMonth(today().slice(0, 7), -3) + '-01';
+    const [R0, fees, ath, last] = await Promise.all([
+      q(db.from('pay_requisites').select('*').maybeSingle()), loadFees(),
+      q(db.from('athletes').select('*').order('full_name')),
+      q(db.from('payments').select('athlete_id, month, amount').gte('month', from).order('month')),
+    ]);
+    const R = R0 || { name: '', iban: '', code: '', purpose: PAY_TPL };
+    const lastOf = new Map(last.map(p => [String(p.athlete_id), Number(p.amount)]));
+    const list = ath.filter(isActive), fresh = list.filter(a => !fees.has(String(a.id)));
+    const ready = R.name && R.iban && R.code;
+    $('#view').innerHTML = `
+      <div class="info">${ready ? TEST ? '✓ Реквізити збережено. Це тестова версія: у головному додатку батьки оплату ще не бачать.' : '✓ Реквізити збережено. Батьки бачать оплату на головній.' : 'Поки реквізитів немає, батьки нічого не бачать. Впишіть їх нижче.'}</div>
+      <form class="set-block" id="payReq"><h3>${icon('cash')}Реквізити ФОП</h3>
+        <label>Отримувач<input id="prName" maxlength="70" placeholder="ФОП Прізвище Імʼя По батькові" value="${esc(R.name)}"></label>
+        <label>IBAN рахунку ФОП<input id="prIban" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="UA і 27 цифр" value="${esc(R.iban)}"></label>
+        <label>ІПН<input id="prCode" maxlength="10" inputmode="numeric" autocomplete="off" placeholder="10 цифр" value="${esc(R.code)}"></label>
+        <label>Призначення платежу<input id="prTpl" maxlength="110" value="${esc(R.purpose || PAY_TPL)}"></label>
+        <p class="muted small" id="prEx"></p>
+        <p class="err small" id="prErr" role="alert"></p>
+        <button class="btn wide" type="submit">${icon('save')}Зберегти реквізити</button>
+        <button class="btn light wide" type="button" id="prShow">${icon('eye')}Як це бачать батьки</button></form>
+      <div class="set-block"><h3>${icon('users')}Сума для кожного</h3>
+        <p class="muted small">${fresh.length ? 'Підставлено з останньої оплати. Перевірте й збережіть: до збереження батьки суму не бачать.' : 'Суму видно лише батькам цієї дитини.'}</p>
+        <input id="pfFind" type="search" class="search" placeholder="Знайти спортсмена" aria-label="Знайти спортсмена">
+        <div id="pfList">${list.map(a => { const id = String(a.id), v = fees.get(id) ?? lastOf.get(id) ?? '';
+          return `<label class="pay-f" data-n="${esc(a.full_name.toLowerCase())}"><span><b>${esc(a.full_name)}</b><small>${esc(groupLabel(a))}${fees.has(id) ? '' : v ? ' · не збережено' : ' · впишіть суму'}</small></span>
+            <input type="number" inputmode="numeric" min="1" max="99999" data-fid="${esc(id)}" value="${esc(v)}"></label>`; }).join('')}</div>
+        <button class="btn wide" type="button" id="pfSave">${icon('save')}Зберегти суми</button></div>`;
+    const val = () => ({ name: $('#prName').value.trim(), iban: $('#prIban').value.replace(/\s/g, '').toUpperCase(), code: $('#prCode').value.trim(), purpose: $('#prTpl').value.trim() || PAY_TPL });
+    const exName = list.length ? list[0].full_name : 'Петренко Іван';
+    const ex = () => { $('#prEx').textContent = 'Буде так: ' + payPurpose(val().purpose, exName, today().slice(0, 7)); };
+    ex(); $('#prTpl').oninput = ex;
+    const bad = v => !v.name ? 'Впишіть отримувача, як у банку' : !payIbanOk(v.iban) ? 'IBAN з помилкою: перевірте кожну цифру' : !payCodeOk(v.code) ? 'ІПН з помилкою: перевірте цифри' : !/\{дитина\}/.test(v.purpose) || !/\{місяць\}/.test(v.purpose) ? 'Залиште в призначенні {місяць} і {дитина}: вони підставляються самі' : '';
+    $('#payReq').onsubmit = async e => {
+      e.preventDefault();
+      const v = val(), err = bad(v); $('#prErr').textContent = err; if (err) return;
+      await q(db.from('pay_requisites').upsert({ id: true, ...v, updated_at: new Date().toISOString() }));
+      toast('Реквізити збережено'); render();
+    };
+    $('#prShow').onclick = () => {
+      const v = val(), err = bad(v); $('#prErr').textContent = err; if (err) return;
+      const a = list[0], inp = a && document.querySelector(`[data-fid="${a.id}"]`);
+      paySheet(v, { name: exName, amount: Number(inp && inp.value) || 1000, paid: [] });
+    };
+    $('#pfFind').oninput = e => { const f = e.target.value.trim().toLowerCase(); document.querySelectorAll('.pay-f').forEach(x => { x.hidden = !x.dataset.n.includes(f); }); };
+    $('#pfSave').onclick = async () => {
+      const all = [...document.querySelectorAll('[data-fid]')].map(i => ({ athlete_id: i.dataset.fid, amount: Number(i.value), raw: i.value.trim() }));
+      const wrong = all.find(x => x.raw && !(x.amount > 0 && x.amount < 100000));
+      if (wrong) { toast('Перевірте суму: ' + (list.find(a => String(a.id) === wrong.athlete_id) || {}).full_name, true); return; }
+      const up = all.filter(x => x.raw && fees.get(x.athlete_id) !== x.amount).map(({ athlete_id, amount }) => ({ athlete_id, amount, updated_at: new Date().toISOString() }));
+      const del = all.filter(x => !x.raw && fees.has(x.athlete_id)).map(x => x.athlete_id);
+      if (up.length) await q(db.from('pay_fees').upsert(up));
+      if (del.length) await q(db.from('pay_fees').delete().in('athlete_id', del));
+      toast(up.length + del.length ? `Збережено сум: ${up.length + del.length}` : 'Змін немає'); render();
+    };
+  }
+
   // ----- Оплати -----
   async function paymentsView() {
     setActions('');
@@ -6542,10 +6677,12 @@ notify pgrst, 'reload schema';`;
     const waitPay = pendingKeys('payments');
     let reminded = {};
     try { reminded = JSON.parse(localStorage.getItem(remindedKey(state.month)) || '{}'); } catch (e) {}
+    const feesP = loadFees();
     const [ath, pays] = await Promise.all([
       q(db.from('athletes').select('*').order('full_name')),
       q(db.from('payments').select('*').eq('month', monthStart)),
     ]).then(([a, p]) => [a, withPending('payments', p, r => r.month === monthStart)]);
+    const fees = await feesP;
     noteSection(ath);
     const rows = ath.filter(a => isActive(a) && inFilter(a));
     const payOf = new Map(pays.map(p => [String(p.athlete_id), p]));
@@ -6577,22 +6714,23 @@ notify pgrst, 'reload schema';`;
             <div><strong>${esc(a.full_name)}</strong><span>${esc(groupLabel(a))}${p && p.note ? ' · ' + esc(p.note) : ''}${!p && reminded[a.id] ? ` · <i class="rem-done">${icon('mail')}нагадано ${esc(reminded[a.id])}</i>` : ''}</span></div>
             ${waitPay.has(opKey('payments', { athlete_id: a.id, month: monthStart })) ? '<span class="badge gold">⏳</span>' : ''}
             ${p ? `<span class="badge ok">✓ ${fmtMoney(p.amount)} · ${fmtDate(p.paid_at, { day: '2-digit', month: '2-digit' })}</span>`
-                : '<span class="badge bad">Не оплачено</span>'}
+                : `<span class="badge bad">${fees.has(String(a.id)) ? fmtMoney(fees.get(String(a.id))) : "Не оплачено"}</span>`}
           </button>`;
         }).join('') || '<div class="empty">У цій групі немає активних спортсменів</div>'}
       </div>
       ${debtors.length ? `<button class="btn wide" id="remindBtn">${icon('mail')}Нагадати батькам (${debtors.length})</button>
         <button class="btn light wide" id="copyDebtors" style="margin-top:8px">Скопіювати список боржників</button>` : ''}
+      <a class="link st-link" href="#paycfg">${icon('gear')}Реквізити ФОП і сума для кожного →</a>
       <a class="link st-link" href="#stats/pay">${icon('chart')}Таблиця і статистика оплат →</a>`;
     const rb = $('#remindBtn');
-    if (rb) rb.onclick = () => remindSheet(debtors, state.month);
+    if (rb) rb.onclick = () => remindSheet(debtors, state.month, fees);
 
     $('#payList').onclick = e => {
       const r = e.target.closest('[data-id]');
       if (!r) return;
       const a = rows.find(x => String(x.id) === r.dataset.id);
       const p = payOf.get(r.dataset.id);
-      const lastAmount = defaultAmount();
+      const lastAmount = fees.get(String(a.id)) || defaultAmount();
       openForm({
         title: `${a.full_name} — ${fmtMonth(state.month).toLowerCase()}`,
         values: p || { amount: lastAmount, paid_at: today() },
@@ -6925,7 +7063,7 @@ notify pgrst, 'reload schema';`;
     return d;
   }
   function remindedKey(ym) { return 'ft_reminded_' + ym; }
-  function remindSheet(debtors, ym) {
+  function remindSheet(debtors, ym, fees = new Map()) {
     const dlg = $('#dlg');
     let tpl = REMIND_TPL, amount = '', marks = {};
     try {
@@ -6940,7 +7078,7 @@ notify pgrst, 'reload schema';`;
       .replace(/\{дитина\}/g, a.full_name)
       .replace(/\{місяць\}/g, monthWord)
       .replace(/\{секція\}/g, a.section || '')
-      .replace(/\{сума\}/g, amount || '…');
+      .replace(/\{сума\}/g, fees.get(String(a.id)) || amount || '…');
     const rowHtml = a => {
       const ph = normPhone(a.phone), done = marks[a.id];
       return `<div class="rem-row" data-rid="${esc(a.id)}">
@@ -6957,7 +7095,7 @@ notify pgrst, 'reload schema';`;
       <p class="muted small" style="margin:4px 0 0">${esc(fmtMonth(ym))} · не оплатили ${debtors.length}</p>
       <label>Текст повідомлення<textarea id="remTpl" rows="4">${esc(tpl)}</textarea></label>
       <p class="muted small" style="margin:6px 0 0">Підставляється автоматично: {батьки} {дитина} {місяць} {сума} {секція}</p>
-      <label>Сума, грн<input id="remAmount" type="number" inputmode="numeric" min="0" value="${esc(amount)}"></label>
+      <label>${fees.size ? 'Сума для тих, кому не вказано свою, грн' : 'Сума, грн'}<input id="remAmount" type="number" inputmode="numeric" min="0" value="${esc(amount)}"></label>
       <div id="tgRem" class="info" style="margin:14px 0 0" hidden></div>
       <div class="rem-list">${debtors.map(rowHtml).join('')}</div>
       <p class="muted small" style="margin:10px 0 0">Текст копіюється автоматично. Якщо месенджер не вставив його сам — утримуйте поле вводу і натисніть «Вставити».</p>
@@ -11673,7 +11811,7 @@ end $$;\n` });
   //  НАВІГАЦІЯ ТА ВХІД
   // =====================================================================
   const VIEWS = {
-    home: homeView, athletes: athletesView, archive: archiveView, rating: ratingView, athlete: athleteView, event: eventView, attendance: attendanceView, payments: paymentsView,
+    home: homeView, athletes: athletesView, archive: archiveView, rating: ratingView, athlete: athleteView, event: eventView, attendance: attendanceView, payments: paymentsView, paycfg: payCfgView,
     training: trainingView, plans: plansView, tests: testsView,
     schedule: scheduleView, events: eventsView, materials: materialsView,
     links: linksView, chat: chatView, members: membersView, settings: settingsView, news: newsView, join: joinView, manage: teamView, applications: applicationsView, connections: connectionsView, stats: statsView, gamestats: gameStatsView, nutrition: nutritionView, recipes: recipesView, readiness: readinessView, sleep: sleepView, recovery: recoveryView, timer: timerView, trip: tripView, program: programView, results: resultsView, messages: messagesView,
@@ -11682,7 +11820,7 @@ end $$;\n` });
   // Що бачать батьки і спортсмени
   // Завжди доступні; решта — за перемикачами в «Керування командою»
   function memberRoutes() { return ['home', 'athlete', 'settings', 'join', 'messages', 'mtrain', 'mteam', ...(isAthleteM() ? ['nutrition', 'sleep', 'timer', 'recovery', 'gym', 'game'] : []), ...ACCESS_PARTS.map(([p]) => p).filter(canSee), ...(canSee('events') ? ['trip', 'program'] : []), 'results']; }
-  const PARENT_ROUTE = { warmup: 'training', gym: 'training', game: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', gamestats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
+  const PARENT_ROUTE = { paycfg: 'payments', warmup: 'training', gym: 'training', game: 'training', trip: 'events', program: 'events', results: 'home', timer: 'training', readiness: 'home', sleep: 'readiness', recovery: 'readiness', recipes: 'home', stats: 'home', gamestats: 'home', connections: 'home', manage: 'home', athlete: 'athletes', archive: 'athletes', event: 'events', schedule: 'training', plans: 'training', tests: 'training', materials: 'home' };
   // Нижня панель для тренера: вкладка → які екрани до неї належать
   const TABS = [['home', 'Головна'], ['attendance', 'Відмітки'], ['payments', 'Оплати'], ['athletes', 'Спортсмени'], ['chat', 'Чат']];
   const TAB_OF = { athlete: 'athletes', archive: 'athletes', rating: 'athletes' };
