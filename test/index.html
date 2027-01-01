@@ -1799,6 +1799,9 @@
     .pay-d { text-align: left; border-top: 1px solid var(--line); } .pay-d summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 13px 0; }
     .confirm-body .pay-r .btn { width: auto; flex: none; padding: 10px; }
     .pay-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; } .pay-r div { flex: 1; min-width: 0; } .pay-r b { display: block; font-size: 14px; overflow-wrap: anywhere; } .pay-r .btn { min-width: 44px; min-height: 44px; }
+    .confirm-body .pay-h { color: var(--ink); font-weight: 700; font-size: 15px; text-align: left; margin: 14px 0 8px; }
+    .pay-banks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pay-banks .btn { width: 100%; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+    .pay-oth { border-top: 0; } .pay-oth .pay-banks { padding-bottom: 6px; }
     .pay-qr { background: #fff; color: #111; border-radius: 12px; padding: 8px; width: min(250px, 100%); margin: 0 auto 12px; } .pay-qr svg { display: block; width: 100%; height: auto; }
     .pay-f { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); } .pay-f span { flex: 1; min-width: 0; color: var(--ink); } .pay-f b { display: block; font-size: 15px; } .pay-f small { color: var(--muted); font-size: 12px; } .pay-f input { width: 96px; margin: 0; text-align: right; font-weight: 700; }
 </style>
@@ -1874,7 +1877,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.25';
+  const APP_VERSION = 'v4.26';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -6558,6 +6561,30 @@ notify pgrst, 'reload schema';`;
     const t = ['BCD', '002', '2', 'UCT', '', R.name, R.iban, 'UAH' + sum, R.code, '', '', purpose, ''].join('\n').replace(/[ʼ’`]/g, "'");
     return 'https://bank.gov.ua/qr/' + btoa([...t].map(c => String.fromCharCode(PAY_CP[c] ?? 63)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
+  // Той самий платіж, але одразу в конкретний банк: [назва, адреса для iPhone, пакет Android]
+  const PAY_BANKS = [
+    ['monobank', 'https://mbnk.app/qr/', 'com.ftband.mono'],
+    ['Приват24', 'https://www.privat24.ua/rd/send_qr/nbu/', 'ua.privatbank.ap24'],
+    ['ПУМБ', 'https://mobile-app.pumb.ua/bank.gov.ua/qr/', ''],
+    ['Райффайзен', 'https://my-raif.apps.raiffeisen.ua/qr?payload=', 'ua.raiffeisen.myraif'],
+    ['А-Банк', 'abank24://bank.gov.ua/qr/', 'ua.com.abank'],
+    ['Sense Bank', '', 'ua.alfabank.mobile.android'],
+    ['izibank', '', 'ua.izibank.app'],
+  ];
+  const payIsAndroid = () => /android/i.test(navigator.userAgent);
+  function payBankUrl([, ios, pkg], url) {
+    if (payIsAndroid()) return pkg ? `intent://${url.slice(8)}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(url)};end` : '';
+    return ios ? ios + url.slice(url.lastIndexOf('/') + 1) : '';
+  }
+  const payA = (href, label, cls) => `<a class="btn ${cls}" href="${esc(href)}"${href.startsWith('https:') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
+  function payBanksHtml(url) {
+    if (!isIOS && !payIsAndroid()) return ''; // на компʼютері показуємо QR
+    const on = PAY_BANKS.map(b => [b[0], payBankUrl(b, url)]).filter(b => b[1]);
+    return `<p class="pay-h">Оплатити через</p>
+      <div class="pay-banks">${on.slice(0, 2).map(b => payA(b[1], b[0], '')).join('')}</div>
+      <details class="pay-d pay-oth"><summary>Інший банк</summary><div class="pay-banks">${on.slice(2).map(b => payA(b[1], b[0], 'light')).join('')}${payA(url, 'Будь-який інший', 'light')}</div></details>
+      <p class="muted small" style="margin:8px 0 14px">Відкриється застосунок банку, усе вже заповнено. Перевірте і підтвердьте.</p>`;
+  }
   let payQrLib = null;
   const loadQr = () => window.qrSvg ? Promise.resolve() : (payQrLib = payQrLib || new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = ROOTP + 'qr.js'; s.onload = ok; s.onerror = () => { payQrLib = null; no(new Error('qr')); }; document.head.appendChild(s);
@@ -6574,11 +6601,12 @@ notify pgrst, 'reload schema';`;
           <div class="chips seg">${months.map(m => `<button type="button" class="chip ${m === ym ? 'on' : ''}" data-pm="${m}">${fmtMonth(m)}</button>`).join('')}</div>
           <p class="muted small" style="margin:0">${esc(kid.name)}</p>
           <p class="pay-sum">${kid.amount ? fmtMoney(kid.amount) : 'Суму уточніть у сенсея'}</p>
-          ${paid ? `<div class="info">✓ Цей місяць уже оплачено. Дякуємо!</div>` : `<div class="info" style="margin:10px 0"><span class="muted small">Призначення вже вписане</span><br><b>${esc(p)}</b></div>
-          ${url ? `<a class="btn wide" href="${esc(url)}" target="_blank" rel="noopener">Оплатити в банку</a>
-          <p class="muted small" style="margin:8px 0">Відкриється застосунок банку із заповненим платежем. Перевірте і підтвердьте.</p>` : ''}
-          <details class="pay-d"><summary>Не відкрилося? Скопіювати реквізити</summary>${rows.filter(r => r[1]).map(([l, v]) => `<div class="pay-r"><div><span class="muted small">${l}</span><b>${esc(v)}</b></div><button type="button" class="btn light sm" data-pc="${esc(v)}" aria-label="Скопіювати: ${l}">${icon('copy')}</button></div>`).join('')}</details>
-          ${url ? '<details class="pay-d" id="payQr"><summary>QR-код для оплати з іншого телефона</summary><div class="pay-qr"></div></details>' : ''}`}
+          ${paid ? `<div class="info">✓ Цей місяць уже оплачено. Дякуємо!</div>` : `
+          ${url ? payBanksHtml(url) : ''}
+          <p class="pay-h">Реквізити</p>
+          ${rows.filter(r => r[1]).map(([l, v]) => `<div class="pay-r"><div><span class="muted small">${l}</span><b>${esc(v)}</b></div><button type="button" class="btn light sm" data-pc="${esc(v)}" aria-label="Скопіювати: ${l}">${icon('copy')}</button></div>`).join('')}
+          <button type="button" class="btn light wide" style="margin:8px 0 14px" data-pc="${esc(rows.filter(r => r[1]).map(r => r.join(': ')).join('\n'))}">${icon('copy')}Скопіювати всі реквізити</button>
+          ${url ? `<details class="pay-d" id="payQr"${isIOS || payIsAndroid() ? '' : ' open'}><summary>QR-код для оплати з іншого телефона</summary><div class="pay-qr"></div></details>` : ''}`}
           <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`;
         const qr = d.querySelector('#payQr');
         if (qr) qr.ontoggle = () => { if (qr.open) loadQr().then(() => { qr.querySelector('.pay-qr').innerHTML = window.qrSvg(url); }, () => { qr.querySelector('.pay-qr').textContent = 'Не вдалося завантажити QR. Скопіюйте реквізити вище.'; }); };
