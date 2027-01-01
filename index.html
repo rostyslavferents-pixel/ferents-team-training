@@ -960,7 +960,17 @@
     .rd-sleep { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
     .rd-sleep b { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .rd-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-    .rd-scale .chip { min-height: 46px; font-size: 16px; font-weight: 800; }
+    .rd-form .rd-scale { gap: 6px; }
+    .rd-form .rd-scale .chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 62px; padding: 6px 2px; border-radius: 16px; font-size: 18px; font-weight: 800; line-height: 1; }
+    .rd-form .rd-scale small { font-size: 11px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+    .rd-form .dlg-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; } .rd-form .dlg-actions .btn { min-height: 52px; margin: 0; }
+    .rd-zone:not([hidden]) { animation: rise .2s var(--ease); }
+    .rd-bz { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 124px; margin: 0; padding: 14px 6px 12px; border: 0; border-radius: 18px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer; box-shadow: inset 0 0 0 1px var(--border); transition: transform .16s var(--ease), box-shadow .16s ease, background-color .16s ease; }
+    .rd-bz:active { transform: scale(.97); }
+    .rd-bz[aria-pressed="true"] { background: var(--gold-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+    .rd-bz .bd { width: 44px; height: 70px; fill: var(--border); } .rd-bz .bd .h { fill: var(--gold); }
+    .rd-bz .ic-svg { position: absolute; right: 9px; top: 9px; width: 18px; height: 18px; color: var(--gold-ink); opacity: 0; transition: opacity .16s ease; } .rd-bz[aria-pressed="true"] .ic-svg { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .rd-zone:not([hidden]) { animation: none; } .rd-bz { transition: none; } .rd-bz:active { transform: none; } }
     .rd-lohi { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
     /* Відновлення мʼязів: відео сенсея */
     .rd-zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
@@ -1756,7 +1766,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.26';
+  const APP_VERSION = 'v4.27';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -5705,36 +5715,41 @@ notify pgrst, 'reload schema';`;
       ${todayRow.sore >= 3 ? `<a class="rc-cta" href="#recovery/${esc(todayRow.sore_zone || 'all')}"><span class="ic-box sm">${icon('play')}</span><span><strong>Болить ${RV_ZONE_IN[todayRow.sore_zone] || 'тіло'} — вправи на відновлення</strong><small>План і відео від сенсея</small></span><span class="chev">›</span></a>` : ''}
       <div class="rd-week">${bars}</div></div>`;
   }
-  function checkinForm(a) {
+  // Фігурка з підсвіченою зоною: верх, низ або все тіло
+  const bodyPic = z => { const u = z !== 'lower' ? ' class="h"' : '', l = z !== 'upper' ? ' class="h"' : '';
+    return `<svg class="bd" viewBox="0 0 44 70" aria-hidden="true"><circle${z === 'all' ? u : ''} cx="22" cy="7" r="6"/>
+      <path${u} d="M15 15h14a7 7 0 0 1 7 7v14a2.5 2.5 0 0 1-5 0V24h-1v14H14V24h-1v12a2.5 2.5 0 0 1-5 0V22a7 7 0 0 1 7-7z"/>
+      <path${l} d="M14 40h16v25a3 3 0 0 1-6 0V48h-4v17a3 3 0 0 1-6 0z"/></svg>`; };
+  function checkinForm(a, old) {
     const age = ageOf(a);
-    const st = { sleep: 8.5, feel: 4, sore: 2, zone: null };
+    const st = old ? { sleep: Number(old.sleep_h), feel: old.feel, sore: old.sore, zone: old.sore_zone || null } : { sleep: 8.5, feel: 4, sore: 2, zone: null };
     const dlg = $('#dlg');
-    const scale = (key, title, lo, hi) => `<label>${title}</label><div class="rd-scale" data-key="${key}">${[1, 2, 3, 4, 5].map(n =>
-      `<button type="button" class="chip ${st[key] === n ? 'on' : ''}" data-n="${n}" aria-label="${title}: ${n}">${n}</button>`).join('')}</div>
-      <div class="rd-lohi"><span>${lo}</span><span>${hi}</span></div>`;
+    const scale = (key, title, words) => `<label>${title}</label><div class="rd-scale" data-key="${key}">${[1, 2, 3, 4, 5].map(n =>
+      `<button type="button" class="chip ${st[key] === n ? 'on' : ''}" data-n="${n}" aria-pressed="${st[key] === n}" aria-label="${title} ${n} з 5, ${words[n - 1]}">${n}<small>${words[n - 1]}</small></button>`).join('')}</div>`;
     dlg.innerHTML = `<form class="rd-form"><h3>Як ти сьогодні?</h3>
       <label>Скільки спав?</label>
       <div class="rd-sleep"><button type="button" class="btn light sq" data-s="-0.25" aria-label="Менше">−</button><b id="rdSleep">8:30</b><button type="button" class="btn light sq" data-s="0.25" aria-label="Більше">+</button></div>
-      ${scale('feel', 'Самопочуття', 'погано', 'чудово')}
-      ${scale('sore', 'Чи болять мʼязи?', 'не болять', 'дуже болять')}
-      <div class="rd-zone" hidden><label>Що болить?</label><div class="rd-zones">${Object.entries(RV_ZONES).map(([k, t]) => `<button type="button" class="chip" data-zone="${k}">${t}</button>`).join('')}</div>
-        <p class="rd-need" hidden>Вибери, що болить — і отримаєш вправи саме для цього</p></div>
-      <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn light" data-act="cancel">Скасувати</button><button type="submit" class="btn">Готово</button></div></form>`;
+      ${scale('feel', 'Самопочуття', ['погано', 'так собі', 'норм', 'добре', 'чудово'])}
+      ${scale('sore', 'Чи болять мʼязи?', ['ні', 'трохи', 'помірно', 'сильно', 'дуже'])}
+      <div class="rd-zone"${st.sore < 3 ? ' hidden' : ''}><label>Що болить?</label><div class="rd-zones">${Object.entries(RV_ZONES).map(([k, t]) => `<button type="button" class="rd-bz" data-zone="${k}" aria-pressed="${st.zone === k}">${icon('check')}${bodyPic(k)}${t}</button>`).join('')}</div>
+        <p class="rd-need" role="alert" hidden>Вибери, що болить — і отримаєш вправи саме для цього</p></div>
+      <div class="dlg-actions"><button type="button" class="btn light" data-act="cancel">Скасувати</button><button type="submit" class="btn">Готово</button></div></form>`;
     const form = dlg.querySelector('form');
     const drawSleep = () => { const h = Math.floor(st.sleep), m = Math.round((st.sleep - h) * 60); $('#rdSleep').textContent = h + ':' + String(m).padStart(2, '0'); };
     form.onclick = e => {
       const s = e.target.closest('[data-s]');
       if (s) { st.sleep = Math.max(3, Math.min(13, st.sleep + Number(s.dataset.s))); drawSleep(); return; }
       const b = e.target.closest('[data-n]');
-      if (b) { const box = b.parentElement; st[box.dataset.key] = Number(b.dataset.n); box.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
-        form.querySelector('.rd-zone').hidden = st.sore < 3; }
+      if (b) { const box = b.parentElement; st[box.dataset.key] = Number(b.dataset.n); box.querySelectorAll('.chip').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); });
+        const zn = form.querySelector('.rd-zone'), was = zn.hidden; zn.hidden = st.sore < 3;
+        if (was && !zn.hidden) zn.scrollIntoView({ block: 'nearest', behavior: fxStill() ? 'auto' : 'smooth' }); }
       const z = e.target.closest('[data-zone]');
-      if (z) { st.zone = z.dataset.zone; form.querySelectorAll('[data-zone]').forEach(c => c.classList.toggle('on', c === z)); form.querySelector('.rd-need').hidden = true; }
+      if (z) { st.zone = z.dataset.zone; form.querySelectorAll('[data-zone]').forEach(c => c.setAttribute('aria-pressed', c === z)); form.querySelector('.rd-need').hidden = true; }
     };
     form.querySelector('[data-act=cancel]').onclick = () => dlg.close();
     form.onsubmit = async e => {
       e.preventDefault();
-      if (st.sore >= 3 && !st.zone) { form.querySelector('.rd-need').hidden = false; return; }
+      if (st.sore >= 3 && !st.zone) { const nd = form.querySelector('.rd-need'); nd.hidden = false; nd.scrollIntoView({ block: 'nearest' }); return; }
       const zone = st.sore >= 3 ? st.zone : null;
       const row = { athlete_id: a.id, date: today(), sleep_h: st.sleep, feel: st.feel, sore: st.sore, sore_zone: zone, score: readyScore(st.sleep, st.feel, st.sore, age) };
       try { await q(db.from('readiness').upsert(row)); dlg.close(); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {}
@@ -5753,7 +5768,9 @@ notify pgrst, 'reload schema';`;
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-checkin]'); if (!b) return;
     const found = await q(db.from('athletes').select('*').eq('id', b.dataset.checkin)).catch(() => []);
-    if (found[0]) checkinForm(found[0]);
+    if (!found[0]) return;
+    const old = await db.from('readiness').select('*').eq('athlete_id', found[0].id).eq('date', today()).then(x => (x.data || [])[0], () => null);
+    checkinForm(found[0], old);
   });
   // ===================== ВІДНОВЛЕННЯ (біль у мʼязах 3–5 з 5): план і відео від тренера =====================
   // Увесь зміст пише тренер: план для зони + вправи з відео. Застосунок нічого не підказує від себе.
