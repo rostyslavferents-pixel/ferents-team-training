@@ -1820,6 +1820,11 @@
     .pay-bk[hidden] { display: none; }
     .pay-bk.more { color: var(--muted); }
     .confirm-body .pay-go { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 14px 0 0; border-radius: 18px; font-size: 17px; text-decoration: none; }
+    .confirm-body .pay-go.off { opacity: .45; }
+    .confirm-body #payErr:empty { display: none; } .confirm-body #payErr { color: var(--bad); margin-top: 6px; }
+    .pay-in-sum { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 0 18px; min-height: 72px; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--border); cursor: text; transition: box-shadow .16s ease; }
+    .pay-in-sum:focus-within { box-shadow: inset 0 0 0 2px var(--gold); } .pay-in-sum span { font-size: 15px; } .pay-in-sum i { font-style: normal; font-size: 20px; font-weight: 700; color: var(--ink); }
+    .pay-in-sum input, .pay-in-sum input:focus { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; box-shadow: none; background: none; color: var(--ink); font-size: 34px; font-weight: 800; letter-spacing: -.02em; text-align: right; font-variant-numeric: tabular-nums; }
     .confirm-body .pay-note { font-size: 13px; margin: 10px 0 0; text-align: center; }
     .pay-req { border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; margin-bottom: 14px; }
     .pay-c { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color .16s ease; }
@@ -1831,7 +1836,6 @@
     .pay-in > * { animation: rise .3s var(--ease) backwards; } .pay-in > :nth-child(3) { animation-delay: .05s; } .pay-in > :nth-child(4) { animation-delay: .09s; } .pay-in > :nth-child(n+5) { animation-delay: .12s; }
     @media (prefers-reduced-motion: reduce) { .pay-in > * { animation: none; } .pay-bk, .pay-bk .ic-svg, .pay-c i .ic-svg { transition: opacity .16s ease; transform: none !important; } }
     .pay-qr { background: #fff; color: #111; border-radius: 12px; padding: 8px; width: min(250px, 100%); margin: 0 auto 12px; } .pay-qr svg { display: block; width: 100%; height: auto; }
-    .pay-f { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); } .pay-f span { flex: 1; min-width: 0; color: var(--ink); } .pay-f b { display: block; font-size: 15px; } .pay-f small { color: var(--muted); font-size: 12px; } .pay-f input { width: 96px; margin: 0; text-align: right; font-weight: 700; }
 </style>
 </head>
 
@@ -1905,7 +1909,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.28';
+  const APP_VERSION = 'v4.29';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -6621,10 +6625,10 @@ notify pgrst, 'reload schema';`;
     return `<div><p class="pay-h">Яким банком платите?</p>
       <div class="pay-banks">${list.map((b, i) => `<button type="button" class="pay-bk" data-bk="${esc(b[0])}" aria-pressed="${b[0] === pick}"${i > 1 && !open ? ' hidden' : ''}>${b[0]}${icon('check')}</button>`).join('')}
         ${open ? '' : '<button type="button" class="pay-bk more" data-bk-more style="grid-column:1/-1;min-height:48px">Інший банк</button>'}</div>
-      <a class="btn wide pay-go" id="payGo"></a>
+      <a class="btn wide pay-go" id="payGo" role="button" tabindex="0"></a>
       <p class="pay-note">Усе заповнено. Підтвердьте в банку.</p></div>`;
   }
-  const payRow = (l, v) => `<button type="button" class="pay-c" data-pc="${esc(v)}" aria-label="Скопіювати: ${l}"><span><small>${l}</small><b>${esc(v)}</b></span><i>${icon('copy')}${icon('check')}</i></button>`;
+  const payRow = (l, v, copy = v) => `<button type="button" class="pay-c${l ? '' : ' all'}" data-pc="${esc(copy)}"${l ? ` aria-label="Скопіювати: ${l}"` : ''}><span>${l ? `<small>${l}</small>` : ''}<b>${esc(v)}</b></span><i>${icon('copy')}${icon('check')}</i></button>`;
   let payQrLib = null;
   const loadQr = () => window.qrSvg ? Promise.resolve() : (payQrLib = payQrLib || new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = ROOTP + 'qr.js'; s.onload = ok; s.onerror = () => { payQrLib = null; no(new Error('qr')); }; document.head.appendChild(s);
@@ -6634,41 +6638,59 @@ notify pgrst, 'reload schema';`;
     const cur = today().slice(0, 7), months = [cur, shiftMonth(cur, 1)];
     let ym = ym0 || months.find(m => !(kid.paid || []).includes(m)) || cur;
     fxSheet('<div id="payBox" class="pay-in"></div>', d => {
-      let list = [], pick = '';
-      const setBank = name => {
-        pick = (list.find(b => b[0] === name) || list[0])[0];
+      const key = kid.id ? 'payAmt:' + kid.id : ''; // остання сума запамʼятовується на цьому телефоні
+      let raw = '', list = [], pick = payLast(), url = '', rows = [];
+      try { raw = (key && localStorage.getItem(key)) || ''; } catch (e) {}
+      const g = x => d.querySelector(x);
+      const sumOf = () => { const t = raw.replace(/\s/g, '').replace(',', '.'); return /^\d{1,5}(\.\d{1,2})?$/.test(t) && Number(t) > 0 ? Number(t) : 0; };
+      const remember = () => { try { if (key && sumOf()) localStorage.setItem(key, String(sumOf())); } catch (e) {} };
+      const showQr = () => { const box = g('#payQr .pay-qr'), u = url; if (!box || !u || !g('#payQr').open) return;
+        loadQr().then(() => { if (u === url) box.innerHTML = window.qrSvg(u); }, () => { box.textContent = 'Не вдалося завантажити QR. Скопіюйте реквізити вище.'; }); };
+      // Сума, банк або місяць змінилися: оновлюємо посилання, реквізити і QR
+      const sync = () => {
+        const sum = sumOf(), p = payPurpose(R.purpose, kid.name, ym), go = g('#payGo');
+        url = sum ? payLink(R, sum, p) : '';
+        rows = [['Отримувач', R.name], ['IBAN', R.iban], ['Код отримувача', R.code], ['Сума', sum ? String(sum) : ''], ['Призначення', p]].filter(r => r[1]);
+        g('#payRows').innerHTML = rows.map(r => payRow(...r)).join('') + payRow('', 'Скопіювати все', rows.map(r => r.join(': ')).join('\n'));
+        if (sum) g('#payErr').textContent = '';
+        g('#payQr').hidden = !url; showQr();
+        if (!go) return;
+        list = payBanks(url || payLink(R, 1, p));
+        pick = (list.find(b => b[0] === pick) || list[0])[0];
         d.querySelectorAll('[data-bk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bk === pick));
-        const go = d.querySelector('#payGo'), href = list.find(b => b[0] === pick)[1];
+        const href = url ? list.find(b => b[0] === pick)[1] : '';
         go.textContent = pick === PAY_ANY ? 'Відкрити мій банк' : 'Відкрити ' + pick;
-        go.href = href;
+        go.classList.toggle('off', !url);
+        if (href) go.href = href; else go.removeAttribute('href');
         if (href.startsWith('https:')) { go.target = '_blank'; go.rel = 'noopener'; } else { go.removeAttribute('target'); go.removeAttribute('rel'); }
       };
       const draw = () => {
-        const p = payPurpose(R.purpose, kid.name, ym), paid = (kid.paid || []).includes(ym), url = kid.amount && !paid ? payLink(R, kid.amount, p) : '';
-        const rows = [['Отримувач', R.name], ['IBAN', R.iban], ['Код отримувача', R.code], ['Сума', kid.amount ? String(Number(kid.amount)) : ''], ['Призначення', p]].filter(r => r[1]);
-        list = url ? payBanks(url) : [];
-        if (!pick) pick = payLast();
-        d.querySelector('#payBox').innerHTML = `<h3>${icon('cash')}Оплата тренувань</h3>
+        const paid = (kid.paid || []).includes(ym), banks = payBanks('https://bank.gov.ua/qr/x');
+        g('#payBox').innerHTML = `<h3>${icon('cash')}Оплата тренувань</h3>
           <div class="chips seg">${months.map(m => `<button type="button" class="chip ${m === ym ? 'on' : ''}" data-pm="${m}">${fmtMonth(m)}</button>`).join('')}</div>
-          <div><p class="muted small" style="margin:0">${esc(kid.name)}</p>
-          <p class="pay-sum">${kid.amount ? fmtMoney(kid.amount) : 'Суму уточніть у сенсея'}</p></div>
-          ${paid ? '<div class="info" style="margin-top:12px">✓ Цей місяць уже оплачено. Дякуємо!</div>' : `${list.length ? payBanksHtml(list, pick) : ''}
-          <div><p class="pay-h">Реквізити</p>
-          <div class="pay-req">${rows.map(r => payRow(...r)).join('')}
-            <button type="button" class="pay-c all" data-pc="${esc(rows.map(r => r.join(': ')).join('\n'))}"><span><b>Скопіювати все</b></span><i>${icon('copy')}${icon('check')}</i></button></div>
-          ${url ? `<details class="pay-d" id="payQr"${list.length ? '' : ' open'}><summary>QR-код для оплати з іншого телефона</summary><div class="pay-qr"></div></details>` : ''}</div>`}
+          <p class="muted small" style="margin:0">${esc(kid.name)}</p>
+          ${paid ? '<div class="info" style="margin-top:12px">✓ Цей місяць уже оплачено. Дякуємо!</div>' : `<div><label class="pay-in-sum"><span>Сума</span><input id="paySum" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="9" placeholder="0" value="${esc(raw)}" aria-describedby="payErr"><i>грн</i></label>
+          <p class="err small" id="payErr" role="alert"></p></div>
+          ${banks.length ? payBanksHtml(banks, pick) : ''}
+          <div><p class="pay-h">Реквізити</p><div class="pay-req" id="payRows"></div>
+          <details class="pay-d" id="payQr"${banks.length ? '' : ' open'} hidden><summary>QR-код для оплати з іншого телефона</summary><div class="pay-qr"></div></details></div>`}
           <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`;
-        if (list.length) setBank(pick);
-        const qr = d.querySelector('#payQr');
-        if (qr) qr.ontoggle = () => { if (qr.open) loadQr().then(() => { qr.querySelector('.pay-qr').innerHTML = window.qrSvg(url); }, () => { qr.querySelector('.pay-qr').textContent = 'Не вдалося завантажити QR. Скопіюйте реквізити вище.'; }); };
+        if (paid) return;
+        g('#paySum').oninput = e => { raw = e.target.value; sync(); };
+        g('#paySum').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
+        g('#payQr').ontoggle = showQr;
+        sync();
       };
       d.onclick = e => {
         const hit = x => e.target.closest(x), m = hit('[data-pm]'), c = hit('[data-pc]'), b = hit('[data-bk]');
-        if (m) { ym = m.dataset.pm; d.querySelector('#payBox').classList.remove('pay-in'); draw(); }
-        else if (b) setBank(b.dataset.bk);
+        if (m) { ym = m.dataset.pm; g('#payBox').classList.remove('pay-in'); draw(); }
+        else if (b) { pick = b.dataset.bk; sync(); }
         else if (hit('[data-bk-more]')) { hit('[data-bk-more]').remove(); d.querySelectorAll('.pay-bk[hidden]').forEach(x => { x.hidden = false; }); }
-        else if (hit('#payGo')) { try { localStorage.setItem('payBank', pick); } catch (err) {} }
-        else if (c) { copyText(c.dataset.pc, 'Скопійовано'); c.classList.add('ok'); setTimeout(() => c.classList.remove('ok'), 1600); }
+        else if (hit('#payGo')) {
+          if (!url) { e.preventDefault(); g('#payErr').textContent = raw.trim() ? 'Перевірте суму: лише число, наприклад 1200' : 'Спершу впишіть суму'; g('#paySum').focus(); return; }
+          remember(); try { localStorage.setItem('payBank', pick); } catch (err) {}
+        }
+        else if (c) { remember(); copyText(c.dataset.pc, 'Скопійовано'); c.classList.add('ok'); setTimeout(() => c.classList.remove('ok'), 1600); }
         else if (hit('[data-no]')) d.close();
       };
       d.addEventListener('close', () => { d.onclick = null; }, { once: true });
@@ -6682,7 +6704,7 @@ notify pgrst, 'reload schema';`;
     return `<div class="list" style="margin:12px 0">${PAY.kids.map(k => {
       const paid = k.paid.includes(ym);
       return `<button type="button" class="row" data-pay-kid="${esc(k.id)}"><div class="grow"><strong>${icon('cash')}Оплата за ${payMonth(paid && !k.paid.includes(nx) ? nx : ym).split(' ')[0]}</strong>
-        <span>${PAY.kids.length > 1 ? esc(firstNameOf(k.name)) + ' · ' : ''}${k.amount ? fmtMoney(k.amount) : 'суму уточніть у сенсея'}${paid ? ` · ${payMonth(ym).split(' ')[0]} оплачено ✓` : ' · до 10 числа'}</span></div><span class="chev">›</span></button>`;
+        <span>${PAY.kids.length > 1 ? esc(firstNameOf(k.name)) + ' · ' : ''}${paid ? `${payMonth(ym).split(' ')[0]} оплачено ✓` : 'до 10 числа'}</span></div><span class="chev">›</span></button>`;
     }).join('')}</div>`;
   }
   document.addEventListener('click', e => {
@@ -6690,7 +6712,6 @@ notify pgrst, 'reload schema';`;
     const k = b && PAY && PAY.kids.find(x => String(x.id) === b.dataset.payKid);
     if (k) paySheet(PAY, k);
   });
-  const loadFees = () => db.from('pay_fees').select('athlete_id, amount').then(r => new Map((r.data || []).map(f => [String(f.athlete_id), Number(f.amount)])), () => new Map());
 
   // Сенсей: посилання і QR на одну оплату (тренування, інвентар, одяг), щоб надіслати батькам
   const PAY_KINDS = [['За тренування', 'Тренування'], ['За спортивний інвентар', 'Інвентар'], ['За спортивний одяг', 'Одяг']];
@@ -6739,18 +6760,18 @@ notify pgrst, 'reload schema';`;
     });
   }
 
-  // Сенсей: реквізити ФОП, текст призначення і сума для кожного спортсмена
+  // Сенсей: реквізити ФОП і текст призначення. Суму вписують батьки
   async function payCfgView() {
     setActions('');
     const from = shiftMonth(today().slice(0, 7), -3) + '-01';
-    const [R0, fees, ath, last] = await Promise.all([
-      q(db.from('pay_requisites').select('*').maybeSingle()), loadFees(),
+    const [R0, ath, last] = await Promise.all([
+      q(db.from('pay_requisites').select('*').maybeSingle()),
       q(db.from('athletes').select('*').order('full_name')),
       q(db.from('payments').select('athlete_id, month, amount').gte('month', from).order('month')),
     ]);
     const R = R0 || { name: '', iban: '', code: '', purpose: PAY_TPL };
     const lastOf = new Map(last.map(p => [String(p.athlete_id), Number(p.amount)]));
-    const list = ath.filter(isActive), fresh = list.filter(a => !fees.has(String(a.id)));
+    const list = ath.filter(isActive);
     const ready = R.name && R.iban && R.code;
     $('#view').innerHTML = `
       <div class="info">${ready ? TEST ? '✓ Реквізити збережено. Це тестова версія: у головному додатку батьки оплату ще не бачать.' : '✓ Реквізити збережено. Батьки бачать оплату на головній.' : 'Поки реквізитів немає, батьки нічого не бачать. Впишіть їх нижче.'}</div>
@@ -6763,16 +6784,9 @@ notify pgrst, 'reload schema';`;
         <p class="muted small" id="prEx"></p>
         <p class="err small" id="prErr" role="alert"></p>
         <button class="btn wide" type="submit">${icon('save')}Зберегти реквізити</button>
-        <button class="btn light wide" type="button" id="prShow">${icon('eye')}Як це бачать батьки</button></form>
-      <div class="set-block"><h3>${icon('users')}Сума для кожного</h3>
-        <p class="muted small">${fresh.length ? 'Підставлено з останньої оплати. Перевірте й збережіть: до збереження батьки суму не бачать.' : 'Суму видно лише батькам цієї дитини.'}</p>
-        <input id="pfFind" type="search" class="search" placeholder="Знайти спортсмена" aria-label="Знайти спортсмена">
-        <div id="pfList">${list.map(a => { const id = String(a.id), v = fees.get(id) ?? lastOf.get(id) ?? '';
-          return `<label class="pay-f" data-n="${esc(a.full_name.toLowerCase())}"><span><b>${esc(a.full_name)}</b><small>${esc(groupLabel(a))}${fees.has(id) ? '' : v ? ' · не збережено' : ' · впишіть суму'}</small></span>
-            <input type="number" inputmode="numeric" min="1" max="99999" data-fid="${esc(id)}" value="${esc(v)}"></label>`; }).join('')}</div>
-        <button class="btn wide" type="button" id="pfSave">${icon('save')}Зберегти суми</button></div>`;
+        <button class="btn light wide" type="button" id="prShow">${icon('eye')}Як це бачать батьки</button></form>`;
     const val = () => ({ name: $('#prName').value.trim(), iban: $('#prIban').value.replace(/\s/g, '').toUpperCase(), code: $('#prCode').value.trim(), purpose: $('#prTpl').value.trim() || PAY_TPL });
-    if (ready) $('#payMk').onclick = () => payLinkSheet(R, list, id => fees.get(id) ?? lastOf.get(id) ?? '');
+    if (ready) $('#payMk').onclick = () => payLinkSheet(R, list, id => lastOf.get(id) ?? '');
     const exName = list.length ? list[0].full_name : 'Петренко Іван';
     const ex = () => { $('#prEx').textContent = 'Буде так: ' + payPurpose(val().purpose, exName, today().slice(0, 7)); };
     ex(); $('#prTpl').oninput = ex;
@@ -6785,19 +6799,7 @@ notify pgrst, 'reload schema';`;
     };
     $('#prShow').onclick = () => {
       const v = val(), err = bad(v); $('#prErr').textContent = err; if (err) return;
-      const a = list[0], inp = a && document.querySelector(`[data-fid="${a.id}"]`);
-      paySheet(v, { name: exName, amount: Number(inp && inp.value) || 1000, paid: [] });
-    };
-    $('#pfFind').oninput = e => { const f = e.target.value.trim().toLowerCase(); document.querySelectorAll('.pay-f').forEach(x => { x.hidden = !x.dataset.n.includes(f); }); };
-    $('#pfSave').onclick = async () => {
-      const all = [...document.querySelectorAll('[data-fid]')].map(i => ({ athlete_id: i.dataset.fid, amount: Number(i.value), raw: i.value.trim() }));
-      const wrong = all.find(x => x.raw && !(x.amount > 0 && x.amount < 100000));
-      if (wrong) { toast('Перевірте суму: ' + (list.find(a => String(a.id) === wrong.athlete_id) || {}).full_name, true); return; }
-      const up = all.filter(x => x.raw && fees.get(x.athlete_id) !== x.amount).map(({ athlete_id, amount }) => ({ athlete_id, amount, updated_at: new Date().toISOString() }));
-      const del = all.filter(x => !x.raw && fees.has(x.athlete_id)).map(x => x.athlete_id);
-      if (up.length) await q(db.from('pay_fees').upsert(up));
-      if (del.length) await q(db.from('pay_fees').delete().in('athlete_id', del));
-      toast(up.length + del.length ? `Збережено сум: ${up.length + del.length}` : 'Змін немає'); render();
+      paySheet(v, { name: exName, paid: [] });
     };
   }
 
@@ -6808,12 +6810,10 @@ notify pgrst, 'reload schema';`;
     const waitPay = pendingKeys('payments');
     let reminded = {};
     try { reminded = JSON.parse(localStorage.getItem(remindedKey(state.month)) || '{}'); } catch (e) {}
-    const feesP = loadFees();
     const [ath, pays] = await Promise.all([
       q(db.from('athletes').select('*').order('full_name')),
       q(db.from('payments').select('*').eq('month', monthStart)),
     ]).then(([a, p]) => [a, withPending('payments', p, r => r.month === monthStart)]);
-    const fees = await feesP;
     noteSection(ath);
     const rows = ath.filter(a => isActive(a) && inFilter(a));
     const payOf = new Map(pays.map(p => [String(p.athlete_id), p]));
@@ -6845,23 +6845,23 @@ notify pgrst, 'reload schema';`;
             <div><strong>${esc(a.full_name)}</strong><span>${esc(groupLabel(a))}${p && p.note ? ' · ' + esc(p.note) : ''}${!p && reminded[a.id] ? ` · <i class="rem-done">${icon('mail')}нагадано ${esc(reminded[a.id])}</i>` : ''}</span></div>
             ${waitPay.has(opKey('payments', { athlete_id: a.id, month: monthStart })) ? '<span class="badge gold">⏳</span>' : ''}
             ${p ? `<span class="badge ok">✓ ${fmtMoney(p.amount)} · ${fmtDate(p.paid_at, { day: '2-digit', month: '2-digit' })}</span>`
-                : `<span class="badge bad">${fees.has(String(a.id)) ? fmtMoney(fees.get(String(a.id))) : "Не оплачено"}</span>`}
+                : `<span class="badge bad">Не оплачено</span>`}
           </button>`;
         }).join('') || '<div class="empty">У цій групі немає активних спортсменів</div>'}
       </div>
       ${debtors.length ? `<button class="btn wide" id="remindBtn">${icon('mail')}Нагадати батькам (${debtors.length})</button>
         <button class="btn light wide" id="copyDebtors" style="margin-top:8px">Скопіювати список боржників</button>` : ''}
-      <a class="link st-link" href="#paycfg">${icon('gear')}Реквізити ФОП і сума для кожного →</a>
+      <a class="link st-link" href="#paycfg">${icon('gear')}Реквізити ФОП для оплати →</a>
       <a class="link st-link" href="#stats/pay">${icon('chart')}Таблиця і статистика оплат →</a>`;
     const rb = $('#remindBtn');
-    if (rb) rb.onclick = () => remindSheet(debtors, state.month, fees);
+    if (rb) rb.onclick = () => remindSheet(debtors, state.month);
 
     $('#payList').onclick = e => {
       const r = e.target.closest('[data-id]');
       if (!r) return;
       const a = rows.find(x => String(x.id) === r.dataset.id);
       const p = payOf.get(r.dataset.id);
-      const lastAmount = fees.get(String(a.id)) || defaultAmount();
+      const lastAmount = defaultAmount();
       openForm({
         title: `${a.full_name} — ${fmtMonth(state.month).toLowerCase()}`,
         values: p || { amount: lastAmount, paid_at: today() },
@@ -7194,7 +7194,7 @@ notify pgrst, 'reload schema';`;
     return d;
   }
   function remindedKey(ym) { return 'ft_reminded_' + ym; }
-  function remindSheet(debtors, ym, fees = new Map()) {
+  function remindSheet(debtors, ym) {
     const dlg = $('#dlg');
     let tpl = REMIND_TPL, amount = '', marks = {};
     try {
@@ -7209,7 +7209,7 @@ notify pgrst, 'reload schema';`;
       .replace(/\{дитина\}/g, a.full_name)
       .replace(/\{місяць\}/g, monthWord)
       .replace(/\{секція\}/g, a.section || '')
-      .replace(/\{сума\}/g, fees.get(String(a.id)) || amount || '…');
+      .replace(/\{сума\}/g, amount || '…');
     const rowHtml = a => {
       const ph = normPhone(a.phone), done = marks[a.id];
       return `<div class="rem-row" data-rid="${esc(a.id)}">
@@ -7226,7 +7226,7 @@ notify pgrst, 'reload schema';`;
       <p class="muted small" style="margin:4px 0 0">${esc(fmtMonth(ym))} · не оплатили ${debtors.length}</p>
       <label>Текст повідомлення<textarea id="remTpl" rows="4">${esc(tpl)}</textarea></label>
       <p class="muted small" style="margin:6px 0 0">Підставляється автоматично: {батьки} {дитина} {місяць} {сума} {секція}</p>
-      <label>${fees.size ? 'Сума для тих, кому не вказано свою, грн' : 'Сума, грн'}<input id="remAmount" type="number" inputmode="numeric" min="0" value="${esc(amount)}"></label>
+      <label>Сума, грн<input id="remAmount" type="number" inputmode="numeric" min="0" value="${esc(amount)}"></label>
       <div id="tgRem" class="info" style="margin:14px 0 0" hidden></div>
       <div class="rem-list">${debtors.map(rowHtml).join('')}</div>
       <p class="muted small" style="margin:10px 0 0">Текст копіюється автоматично. Якщо месенджер не вставив його сам — утримуйте поле вводу і натисніть «Вставити».</p>
