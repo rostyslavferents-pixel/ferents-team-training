@@ -6610,6 +6610,53 @@ notify pgrst, 'reload schema';`;
   });
   const loadFees = () => db.from('pay_fees').select('athlete_id, amount').then(r => new Map((r.data || []).map(f => [String(f.athlete_id), Number(f.amount)])), () => new Map());
 
+  // Сенсей: посилання і QR на одну оплату (тренування, інвентар, одяг), щоб надіслати батькам
+  const PAY_KINDS = [['За тренування', 'Тренування'], ['За спортивний інвентар', 'Інвентар'], ['За спортивний одяг', 'Одяг']];
+  function payLinkSheet(R, list, sumOf) {
+    let kind = 0;
+    const cur = today().slice(0, 7), months = [cur, shiftMonth(cur, 1)];
+    fxSheet(`<h3>${icon('cash')}Посилання на оплату</h3>
+      <div class="chips seg">${PAY_KINDS.map(([, l], i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-pk="${i}">${l}</button>`).join('')}</div>
+      <label>Спортсмен<select id="plKid"><option value="">Виберіть</option>${list.map(a => `<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('')}</select></label>
+      <label id="plMonL">Місяць<select id="plMon">${months.map(m => `<option value="${m}">${fmtMonth(m)}</option>`).join('')}</select></label>
+      <label>Сума, грн<input id="plSum" type="number" inputmode="numeric" min="1" max="99999"></label>
+      <div class="info" id="plOut" style="margin:12px 0"></div>
+      <div class="pay-qr" id="plQr" hidden></div>
+      <div class="btns"><button type="button" class="btn" id="plMsg" disabled>${icon('copy')}Скопіювати повідомлення</button>
+        <button type="button" class="btn light" id="plUrl" disabled>Скопіювати лише посилання</button>
+        <button type="button" class="btn light" id="plShow" disabled>Показати QR-код</button>
+        <button type="button" class="btn light" data-no>Закрити</button></div>`, d => {
+      const g = x => d.querySelector(x);
+      const now = () => {
+        const a = list.find(x => String(x.id) === g('#plKid').value), sum = Number(g('#plSum').value), ym = g('#plMon').value;
+        const ok = a && sum > 0 && sum < 100000;
+        const p = a ? (kind ? `${PAY_KINDS[kind][0]}, ${a.full_name}` : payPurpose(R.purpose, a.full_name, ym)) : '';
+        return { a, sum, p, url: ok ? payLink(R, sum, p) : '' };
+      };
+      const draw = () => {
+        const n = now();
+        g('#plMonL').hidden = !!kind;
+        g('#plOut').innerHTML = n.p ? `<span class="muted small">Призначення</span><br><b>${esc(n.p)}</b>` : 'Виберіть спортсмена і впишіть суму.';
+        for (const b of ['#plMsg', '#plUrl', '#plShow']) g(b).disabled = !n.url;
+        g('#plQr').hidden = true;
+      };
+      d.onclick = e => {
+        const k = e.target.closest('[data-pk]'), n = now();
+        if (k) {
+          kind = Number(k.dataset.pk); d.querySelectorAll('[data-pk]').forEach(x => x.classList.toggle('on', x === k));
+          g('#plSum').value = kind ? '' : sumOf(g('#plKid').value); draw();
+        } else if (e.target.closest('#plMsg') && n.url) copyText(`Добрий день! Посилання для оплати, ${fmtMoney(n.sum)}:\n\n${n.url}\n\nВідкриється застосунок банку, усе вже заповнено: «${n.p}». Перевірте і підтвердьте. Якщо не відкрилося, напишіть мені, надішлю реквізити. Дякую!`, 'Повідомлення скопійовано');
+        else if (e.target.closest('#plUrl') && n.url) copyText(n.url, 'Посилання скопійовано');
+        else if (e.target.closest('#plShow') && n.url) loadQr().then(() => { g('#plQr').innerHTML = window.qrSvg(n.url); g('#plQr').hidden = false; g('#plQr').scrollIntoView({ block: 'center' }); }, () => toast('Не вдалося завантажити QR', true));
+        else if (e.target.closest('[data-no]')) d.close();
+      };
+      g('#plKid').onchange = () => { if (!kind) g('#plSum').value = sumOf(g('#plKid').value); draw(); };
+      g('#plMon').onchange = draw; g('#plSum').oninput = draw;
+      d.addEventListener('close', () => { d.onclick = null; }, { once: true });
+      draw();
+    });
+  }
+
   // Сенсей: реквізити ФОП, текст призначення і сума для кожного спортсмена
   async function payCfgView() {
     setActions('');
@@ -6625,6 +6672,7 @@ notify pgrst, 'reload schema';`;
     const ready = R.name && R.iban && R.code;
     $('#view').innerHTML = `
       <div class="info">${ready ? TEST ? '✓ Реквізити збережено. Це тестова версія: у головному додатку батьки оплату ще не бачать.' : '✓ Реквізити збережено. Батьки бачать оплату на головній.' : 'Поки реквізитів немає, батьки нічого не бачать. Впишіть їх нижче.'}</div>
+      ${ready ? `<button type="button" class="btn wide" id="payMk" style="margin-bottom:12px">${icon('cash')}Посилання або QR на оплату</button>` : ''}
       <form class="set-block" id="payReq"><h3>${icon('cash')}Реквізити ФОП</h3>
         <label>Отримувач<input id="prName" maxlength="70" placeholder="ФОП Прізвище Імʼя По батькові" value="${esc(R.name)}"></label>
         <label>IBAN рахунку ФОП<input id="prIban" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="UA і 27 цифр" value="${esc(R.iban)}"></label>
@@ -6642,6 +6690,7 @@ notify pgrst, 'reload schema';`;
             <input type="number" inputmode="numeric" min="1" max="99999" data-fid="${esc(id)}" value="${esc(v)}"></label>`; }).join('')}</div>
         <button class="btn wide" type="button" id="pfSave">${icon('save')}Зберегти суми</button></div>`;
     const val = () => ({ name: $('#prName').value.trim(), iban: $('#prIban').value.replace(/\s/g, '').toUpperCase(), code: $('#prCode').value.trim(), purpose: $('#prTpl').value.trim() || PAY_TPL });
+    if (ready) $('#payMk').onclick = () => payLinkSheet(R, list, id => fees.get(id) ?? lastOf.get(id) ?? '');
     const exName = list.length ? list[0].full_name : 'Петренко Іван';
     const ex = () => { $('#prEx').textContent = 'Буде так: ' + payPurpose(val().purpose, exName, today().slice(0, 7)); };
     ex(); $('#prTpl').oninput = ex;
