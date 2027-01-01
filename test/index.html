@@ -1799,9 +1799,27 @@
     .pay-d { text-align: left; border-top: 1px solid var(--line); } .pay-d summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 13px 0; }
     .confirm-body .pay-r .btn { width: auto; flex: none; padding: 10px; }
     .pay-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; } .pay-r div { flex: 1; min-width: 0; } .pay-r b { display: block; font-size: 14px; overflow-wrap: anywhere; } .pay-r .btn { min-width: 44px; min-height: 44px; }
-    .confirm-body .pay-h { color: var(--ink); font-weight: 700; font-size: 15px; text-align: left; margin: 14px 0 8px; }
-    .pay-banks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pay-banks .btn { width: 100%; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
-    .pay-oth { border-top: 0; } .pay-oth .pay-banks { padding-bottom: 6px; }
+    .confirm-body .pay-h { color: var(--ink); font-weight: 700; font-size: 16px; text-align: left; margin: 20px 0 10px; }
+    .confirm-body .pay-sum { font-size: 40px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 2px 0 0; }
+    .pay-banks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pay-bk { position: relative; display: flex; align-items: center; min-height: 64px; margin: 0; padding: 12px 38px 12px 16px; border: 0; border-radius: 18px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px var(--border); transition: transform .16s var(--ease), box-shadow .16s ease, background-color .16s ease; }
+    .pay-bk:active, .confirm-body .pay-go:active { transform: scale(.97); }
+    .pay-bk[aria-pressed="true"] { background: var(--gold-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+    .pay-bk .ic-svg { position: absolute; right: 13px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--gold-ink); opacity: 0; transform: scale(.9); transition: opacity .16s ease, transform .16s var(--ease); }
+    .pay-bk[aria-pressed="true"] .ic-svg { opacity: 1; transform: none; }
+    .pay-bk[hidden] { display: none; }
+    .pay-bk.more { color: var(--muted); }
+    .confirm-body .pay-go { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 14px 0 0; border-radius: 18px; font-size: 17px; text-decoration: none; }
+    .confirm-body .pay-note { font-size: 13px; margin: 10px 0 0; text-align: center; }
+    .pay-req { border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; margin-bottom: 14px; }
+    .pay-c { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color .16s ease; }
+    .pay-c:last-child { border-bottom: 0; } .pay-c:active { background: var(--gold-soft); }
+    .pay-c > span { flex: 1; min-width: 0; } .pay-c small { display: block; color: var(--muted); font-size: 12px; } .pay-c b { display: block; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+    .pay-c i { position: relative; flex: none; width: 20px; height: 20px; color: var(--muted); } .pay-c i .ic-svg { position: absolute; inset: 0; width: 20px; height: 20px; transition: opacity .16s ease, transform .16s var(--ease); }
+    .pay-c i .ic-svg + .ic-svg { color: var(--ok); opacity: 0; transform: scale(.9); } .pay-c.ok i .ic-svg { opacity: 0; transform: scale(.9); } .pay-c.ok i .ic-svg + .ic-svg { opacity: 1; transform: none; }
+    .pay-c.all b { font-size: 15px; }
+    .pay-in > * { animation: rise .3s var(--ease) backwards; } .pay-in > :nth-child(3) { animation-delay: .05s; } .pay-in > :nth-child(4) { animation-delay: .09s; } .pay-in > :nth-child(n+5) { animation-delay: .12s; }
+    @media (prefers-reduced-motion: reduce) { .pay-in > * { animation: none; } .pay-bk, .pay-bk .ic-svg, .pay-c i .ic-svg { transition: opacity .16s ease; transform: none !important; } }
     .pay-qr { background: #fff; color: #111; border-radius: 12px; padding: 8px; width: min(250px, 100%); margin: 0 auto 12px; } .pay-qr svg { display: block; width: 100%; height: auto; }
     .pay-f { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); } .pay-f span { flex: 1; min-width: 0; color: var(--ink); } .pay-f b { display: block; font-size: 15px; } .pay-f small { color: var(--muted); font-size: 12px; } .pay-f input { width: 96px; margin: 0; text-align: right; font-weight: 700; }
 </style>
@@ -1877,7 +1895,7 @@
   const SUPABASE_URL = 'https://ntmtqkioqcfjxvaxyjge.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_wv9UNSUZvcVT7_orJkec3A_475LADpx';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const APP_VERSION = 'v4.26';
+  const APP_VERSION = 'v4.27';
   // Пробна версія: адреса …/beta/ — новий вигляд (стиль Monobank) і «Готовність»
   const BETA = /\/beta(\/|$)/.test(location.pathname);
   if (BETA) document.documentElement.classList.add('mono');
@@ -6576,15 +6594,20 @@ notify pgrst, 'reload schema';`;
     if (payIsAndroid()) return pkg ? `intent://${url.slice(8)}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(url)};end` : '';
     return ios ? ios + url.slice(url.lastIndexOf('/') + 1) : '';
   }
-  const payA = (href, label, cls) => `<a class="btn ${cls}" href="${esc(href)}"${href.startsWith('https:') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
-  function payBanksHtml(url) {
-    if (!isIOS && !payIsAndroid()) return ''; // на компʼютері показуємо QR
-    const on = PAY_BANKS.map(b => [b[0], payBankUrl(b, url)]).filter(b => b[1]);
-    return `<p class="pay-h">Оплатити через</p>
-      <div class="pay-banks">${on.slice(0, 2).map(b => payA(b[1], b[0], '')).join('')}</div>
-      <details class="pay-d pay-oth"><summary>Інший банк</summary><div class="pay-banks">${on.slice(2).map(b => payA(b[1], b[0], 'light')).join('')}${payA(url, 'Будь-який інший', 'light')}</div></details>
-      <p class="muted small" style="margin:8px 0 14px">Відкриється застосунок банку, усе вже заповнено. Перевірте і підтвердьте.</p>`;
+  const PAY_ANY = 'Будь-який інший';
+  const payBanks = url => !isIOS && !payIsAndroid() ? [] : // на компʼютері показуємо QR
+    [...PAY_BANKS.map(b => [b[0], payBankUrl(b, url)]).filter(b => b[1]), [PAY_ANY, url]];
+  const payLast = () => { try { return localStorage.getItem('payBank') || ''; } catch (e) { return ''; } };
+  // Вибір банку: запамʼятовуємо, тож наступного разу лишається натиснути одну кнопку
+  function payBanksHtml(list, pick) {
+    const open = list.findIndex(b => b[0] === pick) > 1;
+    return `<div><p class="pay-h">Яким банком платите?</p>
+      <div class="pay-banks">${list.map((b, i) => `<button type="button" class="pay-bk" data-bk="${esc(b[0])}" aria-pressed="${b[0] === pick}"${i > 1 && !open ? ' hidden' : ''}>${b[0]}${icon('check')}</button>`).join('')}
+        ${open ? '' : '<button type="button" class="pay-bk more" data-bk-more style="grid-column:1/-1;min-height:48px">Інший банк</button>'}</div>
+      <a class="btn wide pay-go" id="payGo"></a>
+      <p class="pay-note">Усе заповнено. Підтвердьте в банку.</p></div>`;
   }
+  const payRow = (l, v) => `<button type="button" class="pay-c" data-pc="${esc(v)}" aria-label="Скопіювати: ${l}"><span><small>${l}</small><b>${esc(v)}</b></span><i>${icon('copy')}${icon('check')}</i></button>`;
   let payQrLib = null;
   const loadQr = () => window.qrSvg ? Promise.resolve() : (payQrLib = payQrLib || new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = ROOTP + 'qr.js'; s.onload = ok; s.onerror = () => { payQrLib = null; no(new Error('qr')); }; document.head.appendChild(s);
@@ -6593,29 +6616,43 @@ notify pgrst, 'reload schema';`;
   function paySheet(R, kid, ym0) {
     const cur = today().slice(0, 7), months = [cur, shiftMonth(cur, 1)];
     let ym = ym0 || months.find(m => !(kid.paid || []).includes(m)) || cur;
-    fxSheet('<div id="payBox"></div>', d => {
+    fxSheet('<div id="payBox" class="pay-in"></div>', d => {
+      let list = [], pick = '';
+      const setBank = name => {
+        pick = (list.find(b => b[0] === name) || list[0])[0];
+        d.querySelectorAll('[data-bk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bk === pick));
+        const go = d.querySelector('#payGo'), href = list.find(b => b[0] === pick)[1];
+        go.textContent = pick === PAY_ANY ? 'Відкрити мій банк' : 'Відкрити ' + pick;
+        go.href = href;
+        if (href.startsWith('https:')) { go.target = '_blank'; go.rel = 'noopener'; } else { go.removeAttribute('target'); go.removeAttribute('rel'); }
+      };
       const draw = () => {
         const p = payPurpose(R.purpose, kid.name, ym), paid = (kid.paid || []).includes(ym), url = kid.amount && !paid ? payLink(R, kid.amount, p) : '';
-        const rows = [['Отримувач', R.name], ['IBAN', R.iban], ['Код отримувача', R.code], ['Сума', kid.amount ? String(Number(kid.amount)) : ''], ['Призначення', p]];
+        const rows = [['Отримувач', R.name], ['IBAN', R.iban], ['Код отримувача', R.code], ['Сума', kid.amount ? String(Number(kid.amount)) : ''], ['Призначення', p]].filter(r => r[1]);
+        list = url ? payBanks(url) : [];
+        if (!pick) pick = payLast();
         d.querySelector('#payBox').innerHTML = `<h3>${icon('cash')}Оплата тренувань</h3>
           <div class="chips seg">${months.map(m => `<button type="button" class="chip ${m === ym ? 'on' : ''}" data-pm="${m}">${fmtMonth(m)}</button>`).join('')}</div>
-          <p class="muted small" style="margin:0">${esc(kid.name)}</p>
-          <p class="pay-sum">${kid.amount ? fmtMoney(kid.amount) : 'Суму уточніть у сенсея'}</p>
-          ${paid ? `<div class="info">✓ Цей місяць уже оплачено. Дякуємо!</div>` : `
-          ${url ? payBanksHtml(url) : ''}
-          <p class="pay-h">Реквізити</p>
-          ${rows.filter(r => r[1]).map(([l, v]) => `<div class="pay-r"><div><span class="muted small">${l}</span><b>${esc(v)}</b></div><button type="button" class="btn light sm" data-pc="${esc(v)}" aria-label="Скопіювати: ${l}">${icon('copy')}</button></div>`).join('')}
-          <button type="button" class="btn light wide" style="margin:8px 0 14px" data-pc="${esc(rows.filter(r => r[1]).map(r => r.join(': ')).join('\n'))}">${icon('copy')}Скопіювати всі реквізити</button>
-          ${url ? `<details class="pay-d" id="payQr"${isIOS || payIsAndroid() ? '' : ' open'}><summary>QR-код для оплати з іншого телефона</summary><div class="pay-qr"></div></details>` : ''}`}
+          <div><p class="muted small" style="margin:0">${esc(kid.name)}</p>
+          <p class="pay-sum">${kid.amount ? fmtMoney(kid.amount) : 'Суму уточніть у сенсея'}</p></div>
+          ${paid ? '<div class="info" style="margin-top:12px">✓ Цей місяць уже оплачено. Дякуємо!</div>' : `${list.length ? payBanksHtml(list, pick) : ''}
+          <div><p class="pay-h">Реквізити</p>
+          <div class="pay-req">${rows.map(r => payRow(...r)).join('')}
+            <button type="button" class="pay-c all" data-pc="${esc(rows.map(r => r.join(': ')).join('\n'))}"><span><b>Скопіювати все</b></span><i>${icon('copy')}${icon('check')}</i></button></div>
+          ${url ? `<details class="pay-d" id="payQr"${list.length ? '' : ' open'}><summary>QR-код для оплати з іншого телефона</summary><div class="pay-qr"></div></details>` : ''}</div>`}
           <div class="btns"><button type="button" class="btn light" data-no>Закрити</button></div>`;
+        if (list.length) setBank(pick);
         const qr = d.querySelector('#payQr');
         if (qr) qr.ontoggle = () => { if (qr.open) loadQr().then(() => { qr.querySelector('.pay-qr').innerHTML = window.qrSvg(url); }, () => { qr.querySelector('.pay-qr').textContent = 'Не вдалося завантажити QR. Скопіюйте реквізити вище.'; }); };
       };
       d.onclick = e => {
-        const m = e.target.closest('[data-pm]'), c = e.target.closest('[data-pc]');
-        if (m) { ym = m.dataset.pm; draw(); }
-        else if (c) copyText(c.dataset.pc, 'Скопійовано');
-        else if (e.target.closest('[data-no]')) d.close();
+        const hit = x => e.target.closest(x), m = hit('[data-pm]'), c = hit('[data-pc]'), b = hit('[data-bk]');
+        if (m) { ym = m.dataset.pm; d.querySelector('#payBox').classList.remove('pay-in'); draw(); }
+        else if (b) setBank(b.dataset.bk);
+        else if (hit('[data-bk-more]')) { hit('[data-bk-more]').remove(); d.querySelectorAll('.pay-bk[hidden]').forEach(x => { x.hidden = false; }); }
+        else if (hit('#payGo')) { try { localStorage.setItem('payBank', pick); } catch (err) {} }
+        else if (c) { copyText(c.dataset.pc, 'Скопійовано'); c.classList.add('ok'); setTimeout(() => c.classList.remove('ok'), 1600); }
+        else if (hit('[data-no]')) d.close();
       };
       d.addEventListener('close', () => { d.onclick = null; }, { once: true });
       draw();
